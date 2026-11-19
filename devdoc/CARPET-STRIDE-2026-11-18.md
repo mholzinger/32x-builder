@@ -5,18 +5,18 @@ carpet row with magnitude DIVU and sign restoration (`raycast.c`,
 `carpet_stride.h`). Disassembly of the measured baseline confirms libgcc
 `__sdivsi3` calls at these sites, with a 32-step DIV1 implementation.
 The fixed geometry and all rounding remain exact; no resolution changes.
-Diagnostic byte33 selects the candidate, default OFF. Existing flags remain OFF
-except the established shipping bytes28/30. Each generated A/B pair differs
-only at byte33. `FLOORDV1` advertises the expanded 34-byte diagnostic block.
+Diagnostic byte 33 selects the candidate, default OFF. Existing flags remain OFF
+except the established shipping bytes 28/30. Each generated A/B pair differs
+only at byte 33. `FLOORDV1` advertises the expanded 34-byte diagnostic block.
 
 The host oracle checks every signed-32-bit quotient boundary and its two
 neighbors in each direction, extrema, zero, and one million deterministic random
 inputs against native C `/320`. Clang with UndefinedBehaviorSanitizer passes.
 The existing ten host checks pass. 
 Five emulator pairs (four standing-height walking scenes plus genuine crouch)
-run 1,200 frames using the existing warm8/sample64 fixed-scene benchmark, FULL,
-fixed split160, pacing off and active audio. Both arms have solo movement OFF.
-Every compared geometry window (bank0, rows70–223) is byte-identical.
+run 1,200 frames using the existing warm 8/sample 64 fixed-scene benchmark, FULL,
+fixed split 160, pacing off and active audio. Both arms have solo movement OFF.
+Every compared geometry window (bank 0, rows 70–223) is byte-identical.
 The raw frozen means and distributions are archived in `carpet-stride-2026-11-18/`.
 Emulator R/V100: corridor 9420/500 → 9419/500; room 10092/500 → 10092/500;
 standing-height crawl 17731/767 → 17732/767; partitions 13409/600 → 13409/600;
@@ -54,31 +54,31 @@ frozen means). Absolute emulator/hardware numbers are never interchangeable.
 
 The exact same source binary and one-byte pairs were loaded fresh for every
 capture, FULL/fixed-split/pacing-off/audio-on, 28-second settle. Both arms keep
-solo mixing and wall checkpoints OFF. These are the existing warm8/sample64
+solo mixing and wall checkpoints OFF. These are the existing warm 8/sample 64
 benchmark means. Live carpet and AU are snapshots, not frozen-window averages.
 
 | Scene | Arm/take | G | R | V | W | L | Live carpet | AU |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| room | 0-t0 | 2502 | 19466 | 8.03 | 7114 | 0 | 3788 | 0 |
-| room | 1-t1 | 2502 | 19442 | 8.11 | 7110 | 0 | 3859 | 0 |
-| room | 1-t2 | 2503 | 19482 | 8.09 | 7113 | 0 | 3854 | 0 |
-| room | 0-t3 | 2500 | 19445 | 8.03 | 7099 | 0 | 3803 | 0 |
-| corridor | 0-t0 | 770 | 20450 | 8.36 | 12129 | 728 | 2751 | 0 |
-| corridor | 1-t1 | 771 | 20507 | 8.36 | 12131 | 729 | 2806 | 0 |
-| corridor | 1-t2 | 770 | 20505 | 8.36 | 12131 | 729 | 2807 | 0 |
-| corridor | 0-t3 | 770 | 20449 | 8.36 | 12129 | 729 | 2751 | 0 |
-| crawl | 0-t0 | 2157 | 29113 | 11.50 | 6834 | 0 | 6698 | 0 |
-| crawl | 1-t1 | 2159 | 29205 | 11.50 | 6856 | 0 | 6757 | 0 |
-| crawl | 1-t2 | 2152 | 29503 | 11.50 | 6855 | 0 | 6748 | 0 |
-| crawl | 0-t3 | 2152 | 29444 | 11.50 | 6858 | 0 | 6694 | 0 |
-| partitions | 0-t0 | 713 | 38344 | 14.39 | 22774 | 0 | 1881 | 106 |
-| partitions | 1-t1 | 714 | 38367 | 14.50 | 22724 | 0 | 1935 | 111 |
-| partitions | 1-t2 | 713 | 38464 | 14.61 | 22699 | 0 | 1925 | 113 |
-| partitions | 0-t3 | 713 | 38335 | 14.38 | 22785 | 0 | 1889 | 108 |
+| room | 0-t 0 | 2502 | 19466 | 8.03 | 7114 | 0 | 3788 | 0 |
+| room | 1-t 1 | 2502 | 19442 | 8.11 | 7110 | 0 | 3859 | 0 |
+| room | 1-t 2 | 2503 | 19482 | 8.09 | 7113 | 0 | 3854 | 0 |
+| room | 0-t 3 | 2500 | 19445 | 8.03 | 7099 | 0 | 3803 | 0 |
+| corridor | 0-t 0 | 770 | 20450 | 8.36 | 12129 | 728 | 2751 | 0 |
+| corridor | 1-t 1 | 771 | 20507 | 8.36 | 12131 | 729 | 2806 | 0 |
+| corridor | 1-t 2 | 770 | 20505 | 8.36 | 12131 | 729 | 2807 | 0 |
+| corridor | 0-t 3 | 770 | 20449 | 8.36 | 12129 | 729 | 2751 | 0 |
+| crawl | 0-t 0 | 2157 | 29113 | 11.50 | 6834 | 0 | 6698 | 0 |
+| crawl | 1-t 1 | 2159 | 29205 | 11.50 | 6856 | 0 | 6757 | 0 |
+| crawl | 1-t 2 | 2152 | 29503 | 11.50 | 6855 | 0 | 6748 | 0 |
+| crawl | 0-t 3 | 2152 | 29444 | 11.50 | 6858 | 0 | 6694 | 0 |
+| partitions | 0-t 0 | 713 | 38344 | 14.39 | 22774 | 0 | 1881 | 106 |
+| partitions | 1-t 1 | 714 | 38367 | 14.50 | 22724 | 0 | 1935 | 111 |
+| partitions | 1-t 2 | 713 | 38464 | 14.61 | 22699 | 0 | 1925 | 113 |
+| partitions | 0-t 3 | 713 | 38335 | 14.38 | 22785 | 0 | 1889 | 108 |
 
 No scene shows a repeatable delivery improvement. Candidate remains OFF;
 reject this substitution for promotion. All four scene/repeat geometry hashes
-match within rows70–183. Dense-partition audio underruns exist in both arms;
+match within rows 70–183. Dense-partition audio underruns exist in both arms;
 this experiment does not fix them. Native PNGs, exact decoded JSON and the
 sweep script are saved under the hardware subdirectory. The reader is exact
 pixel matching against the two project fonts, not approximate OCR.

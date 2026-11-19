@@ -1,0 +1,19 @@
+{
+  "source_commit": "2ff1d94",
+  "base_sha256": "6fa813ec197a38c2480fd4298fd9287d6b68c91266f171938748d1f347c20faf",
+  "rom": "rom/backrooms-optimized-2026-11-18.32x",
+  "sha256": "592b3cde78bbdc59a13671072134ea81a9a7c16221ac30efb8502f20dba1550f",
+  "diagnostic_patch": {
+    "32": 1,
+    "34": 2
+  },
+  "all_nonzero_flags": {
+    "28": 1,
+    "30": 1,
+    "32": 1,
+    "34": 2
+  },
+  "ramtext_identical_to_measured_binary": true,
+  "ramtext_sha256": "10e112232b43cf0a2650eea2f5a9ad846f25b2045f5ddb0bd2b2b05db4becd79",
+  "note": "Normal gameplay test ROM; source defaults unchanged. Hardware scores refer to archived fixed-scene one-byte pairs, not this gameplay ROM."
+}

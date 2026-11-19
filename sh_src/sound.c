@@ -2,6 +2,10 @@
 #include "shared.h"
 #include "sound.h"
 #include "diag_cfg.h"
+/* ROM capability for tools: byte 32 belongs to this expanded diagnostic block. */
+__attribute__((used)) const char solo_movement_capability[8] = {
+    'S','O','L','O','M','V','0','1'
+};
 /* The host mixer oracle overrides only address translation. Normal builds
  * retain the 32X cache-through view of these cross-CPU control scalars. */
 #ifndef SOUND_UC_ADDR
@@ -608,6 +612,44 @@ void amb_pump(void) {
     if (diag_cfg[DIAG_QUIET_PWM] && !walking && !hd && !neon_active &&
         !slide_active && !crt_active && hello_amp == 0) {
         for (int i = 0; i < len; ++i) amb_pwm_buf[buf_idx][i] = SAMPLE_CENTER;
+    } else if (diag_cfg[DIAG_SOLO_MOVEMENT] && walking && !hd &&
+               !neon_active && !slide_active && !crt_active && hello_amp == 0) {
+        /* No other voice can contribute or advance in this branch. With an
+         * int8 source and uint8 gain, |step_delta| <= ceil(RESCALE*255/512),
+         * currently 358 (crawl drag <=510): inside BOTH soft-clip knees (571 away).
+         * Preserve the exact resampling/wrap rules and per-fill event state.
+         * If a future bake exceeds this bound, fail the proof at build time. */
+        _Static_assert(sizeof(amb_step_samples[0])==1 && sizeof(amb_sliding_samples[0])==1,
+                       "solo movement shortcut requires 8-bit PCM sources");
+        _Static_assert(sizeof(((shared_t *)0)->step_volume)==1,"solo step gain is uint8");
+        _Static_assert((AMB_STEP_RESCALE*255+511)/512 <= SOFT_HIGH-SAMPLE_CENTER &&
+                       (AMB_STEP_RESCALE*255+511)/512 <= SAMPLE_CENTER-SOFT_LOW,
+                       "solo step shortcut requires unclipped step bounds");
+#ifdef SOUND_SOLO_MOVEMENT_HIT
+        SOUND_SOLO_MOVEMENT_HIT();
+#endif
+        _Static_assert((128*4*255+255)/256 <= SOFT_HIGH-SAMPLE_CENTER &&
+                       (128*4*255+255)/256 <= SAMPLE_CENTER-SOFT_LOW,
+                       "solo crawl shortcut requires unclipped drag bounds");
+        if (crawling) {
+            for (int i = 0; i < len; ++i) {
+                int sd = (int)amb_sliding_samples[crawl_pos] * 4;
+                amb_pwm_buf[buf_idx][i] = (uint16_t)(SAMPLE_CENTER + ((sd * step_vol) >> 8));
+                uint32_t adv = (uint32_t)crawl_frac + SLIDING_STEP_FX;
+                crawl_pos += adv >> 16;
+                crawl_frac = (uint16_t)adv;
+                if (crawl_pos >= AMB_SLIDING_SAMPLE_COUNT) crawl_pos = 0;
+            }
+        } else {
+            for (int i = 0; i < len; ++i) {
+                uint32_t step_idx = step_pos_fx >> 16;
+                int step = ((int)amb_step_samples[step_idx] * AMB_STEP_RESCALE) >> 7;
+                int step_delta = (step * step_vol) >> 9;
+                amb_pwm_buf[buf_idx][i] = (uint16_t)(SAMPLE_CENTER + step_delta);
+                step_pos_fx += step_adv;
+                if ((step_pos_fx >> 16) >= AMB_STEP_SAMPLE_COUNT) step_pos_fx = 0;
+            }
+        }
     } else {
     for (int i = 0; i < len; i++) {
         /* The bed is the YM2612 (drip-fed patch, m_main.c) — the PWM mix

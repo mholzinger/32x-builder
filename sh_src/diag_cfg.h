@@ -5,7 +5,7 @@
 
 /* DIAGNOSTIC CONFIG BLOCK
  *
- * A 32-byte array in ROM .rodata, behind the findable magic "DIAGCFG1", so a
+ * A DIAG_CFG_SIZE-byte array in ROM .rodata, behind the findable magic "DIAGCFG1", so a
  * measurement run is ONE binary plus a one-byte patch. No recompile means no
  * code layout shift, which is the only way an SH-2 A/B is trustworthy: layout
  * noise alone moves numbers 5-10%. This is what made the 2026-09-24 hardware
@@ -22,11 +22,11 @@
  * diagnostics. Everything else ships 0, and a ROM with any benchmark or
  * attribution byte set is never released.
  *
- * The array is full. Indices 8..31 are all assigned; a new flag needs
+ * Indices 8..32 are assigned; another flag needs
  * DIAG_CFG_SIZE raised here (and nowhere else, which is the point of this
  * header) plus matching zeros in the initializer in raycast.c. */
 
-#define DIAG_CFG_SIZE   32
+#define DIAG_CFG_SIZE   33
 #define DIAG_CFG_MAGIC  "DIAGCFG1"   /* bytes 0-7; flags begin at index 8 */
 
 enum {
@@ -54,7 +54,7 @@ enum {
     /* Force a WALLS mode, encoded mode+1 so 0 still means "no override".
      * Encoding it raw made 0 mean FULL and silently benchmarked the default. */
     DIAG_FORCE_RES_MODE     = 13,
-    /* Benchmark pose: 1 pins the camera standing, 2 also reports walking so the
+    /* Benchmark pose: 1 pins the camera standing, 2 reports walking, 3 crouched walking so the
      * motion-gated resolution paths arm. Defers to DIAG_GAMEPLAY_BENCH. */
     DIAG_BENCH_POSE         = 14,
     /* Disable combined-axis half-res (half columns no longer imply VERT rows). */
@@ -121,7 +121,9 @@ enum {
     DIAG_QUIET_PWM          = 30,
     /* Standalone SH2ZAM math suites: 1..7 batch sizes, 8 divider. Parks CPU2.
      * 25..26 instead run the shared-geometry lab on the secondary. */
-    DIAG_SH2ZAM_SUITE       = 31
+    DIAG_SH2ZAM_SUITE       = 31,
+    /* Exact single-voice walking/crawling mixer. Experimental; default OFF. */
+    DIAG_SOLO_MOVEMENT         = 32
 };
 
 extern const volatile uint8_t diag_cfg[DIAG_CFG_SIZE];

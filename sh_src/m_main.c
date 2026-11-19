@@ -2684,6 +2684,8 @@ static void gameplay_benchmark(void) {
             if (--warmup == 0) {dispatch_profile_reset();prof_dispatch_active=1;}
         }
         else if (samples < 64) {
+            prof_bench_render_samples[samples]=render_ticks;
+            prof_bench_vblank_samples[samples]=(uint16_t)(vb_now-vb_prev);
             grid_sum += grid_ticks;
             wall_sum += wall_ticks; lut_sum += lut_ticks; chair_sum += prof_pass_chair;
             render_sum += render_ticks;

@@ -7,13 +7,29 @@
 #undef SHARED_UC
 #define SHARED_UC (&shared)
 #define SOUND_UC_ADDR(p) ((uintptr_t)(p))
+static unsigned solo_movement_hits;
+#define SOUND_SOLO_MOVEMENT_HIT() (solo_movement_hits++)
 #include "../sh_src/sound.c"
 shared_t shared;
 uint8_t hero_scratch[71680];
 #ifndef QUIET_TEST_MODE
 #define QUIET_TEST_MODE 0
 #endif
-const volatile uint8_t diag_cfg[32] = {[30] = QUIET_TEST_MODE};
+#ifndef SOLO_MOVEMENT_TEST_MODE
+#define SOLO_MOVEMENT_TEST_MODE 0
+#endif
+const volatile uint8_t diag_cfg[DIAG_CFG_SIZE] = {
+    [DIAG_QUIET_PWM] = QUIET_TEST_MODE, [DIAG_SOLO_MOVEMENT] = SOLO_MOVEMENT_TEST_MODE
+};
+static void emit_state(void) {
+    assert(fwrite(amb_pwm_buf, sizeof amb_pwm_buf, 1, stdout) == 1);
+    uint32_t state[] = {prng_state, neon_active, neon_pos, slide_active,
+        slide_loop, slide_pos, slide_frac, slide_step_fx, crt_active,
+        crt_rev, crt_pos_fx, step_pos_fx, crawl_pos, crawl_frac,
+        death_pos_fx, death_was_active, hello_wr, hello_rd, hello_rd_frac,
+        spx_ready, amb_buf_needs_fill, shared.slide_sfx, shared.crt_sfx};
+    assert(fwrite(state, sizeof state, 1, stdout) == 1);
+}
 
 int main(void) {
     for (unsigned fixture = 0; fixture < 2048; ++fixture) {
@@ -45,7 +61,7 @@ int main(void) {
         crt_rev = !!(fixture & 1);
         crt_pos_fx = ((crt_rev ? AMB_CRT_OFF_SAMPLE_COUNT : AMB_CRT_ON_SAMPLE_COUNT) - 32) << 16;
         shared.crt_sfx = (fixture % 13 == 0) ? 1 : (fixture % 19 == 0) ? 2 : 0;
-        step_pos_fx = (AMB_STEP_SAMPLE_COUNT - 32) << 16;
+        step_pos_fx = (uint32_t)(AMB_STEP_SAMPLE_COUNT - 32) << 16;
         crawl_pos = AMB_SLIDING_SAMPLE_COUNT - 8; crawl_frac = 32000;
         death_pos_fx = 100 << 16; death_was_active = fixture & 1;
         const unsigned speed_pct[3] = {90, 100, 150};
@@ -63,14 +79,25 @@ int main(void) {
         }
         if (amb_active_storage) assert(amb_buf_needs_fill == 0);
         else assert(amb_buf_needs_fill == 3);
-        assert(fwrite(amb_pwm_buf, sizeof amb_pwm_buf, 1, stdout) == 1);
-        uint32_t state[] = {prng_state, neon_active, neon_pos, slide_active,
-            slide_loop, slide_pos, slide_frac, slide_step_fx, crt_active,
-            crt_rev, crt_pos_fx, step_pos_fx, crawl_pos, crawl_frac,
-            death_pos_fx, death_was_active, hello_wr, hello_rd, hello_rd_frac,
-            spx_ready, amb_buf_needs_fill, shared.slide_sfx, shared.crt_sfx};
-        assert(fwrite(state, sizeof state, 1, stdout) == 1);
+        emit_state();
     }
-    fprintf(stderr, "2048 mixer fixtures: samples and state emitted (mode %d)\n", QUIET_TEST_MODE);
+    /* All 256 gains, both cadences, both buffer sizes, and loop wrapping.
+     * These guarantee 4096 shortcut entries when enabled, while the mixed
+     * fixtures above exercise event-triggered fallback and inactive cursors. */
+    for(unsigned fixture=0;fixture<2048;fixture++) {
+        memset(&shared,0,sizeof shared);
+        memset(amb_pwm_buf,0x5a,sizeof amb_pwm_buf);
+        amb_active_storage=1;amb_buf_needs_fill=3;
+        amb_buf_len_storage=(fixture&512)?1024:256;
+        shared.player.x=FX(1);shared.player.y=FX(1);
+        shared.is_walking=1;shared.is_running=!!(fixture&256);
+        shared.eye_h=(fixture&1024)?64:128;shared.step_volume=(uint8_t)fixture;shared.amb_volume=128;
+        prng_state=1;neon_active=slide_active=crt_active=0;
+        step_pos_fx=(uint32_t)(AMB_STEP_SAMPLE_COUNT-32)<<16;
+        amb_pump();amb_pump();emit_state();
+    }
+    if(SOLO_MOVEMENT_TEST_MODE)assert(solo_movement_hits>=4096);
+    else assert(solo_movement_hits==0);
+    fprintf(stderr, "4096 mixer fixtures: samples/state emitted (quiet=%d solo=%d, hits=%u)\n", QUIET_TEST_MODE, SOLO_MOVEMENT_TEST_MODE, solo_movement_hits);
     return 0;
 }

@@ -454,3 +454,11 @@ sh_src/raycast.o: sh_src/furniture_mac_config.h
 dispatch-profile-test:
 	@$(CC) -std=c11 -O2 -Wall -Wextra -Werror -Ish_src tools/test_dispatch_profile.c sh_src/dispatch_profile.c -o /tmp/dispatch-profile-test
 	@/tmp/dispatch-profile-test
+
+.PHONY: solo-movement-test
+solo-movement-test:
+	@$(CC) -std=c11 -O2 -DQUIET_TEST_MODE=1 -DSOLO_MOVEMENT_TEST_MODE=0 tools/test_sound_mix.c $(SOUND_TEST_SOURCES) -o /tmp/solo-movement-reference
+	@$(CC) -std=c11 -O2 -DQUIET_TEST_MODE=1 -DSOLO_MOVEMENT_TEST_MODE=1 tools/test_sound_mix.c $(SOUND_TEST_SOURCES) -o /tmp/solo-movement-candidate
+	@/tmp/solo-movement-reference > /tmp/solo-movement-reference.bin
+	@/tmp/solo-movement-candidate > /tmp/solo-movement-candidate.bin
+	@cmp /tmp/solo-movement-reference.bin /tmp/solo-movement-candidate.bin

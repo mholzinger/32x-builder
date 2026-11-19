@@ -4,7 +4,7 @@
 #define CHECK(x) do{if(!(x)){fprintf(stderr,"line %d\n",__LINE__);exit(1);}}while(0)
 int main(void) {
     dispatch_profile_reset();
-    CHECK(prof_dispatch_version==1&&!prof_dispatch_active);
+    CHECK(prof_dispatch_version==DISPATCH_PROFILE_VERSION&&!prof_dispatch_active);
     /* ACK completed before the primary reached its barrier: subtracting
      * 200 from 10000 would invent a 9800-tick queue delay. */
     dispatch_profile_record(0,10000,200,0,0);

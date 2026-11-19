@@ -6,12 +6,15 @@ volatile dispatch_profile_t prof_dispatch_stats[2];
 volatile uint32_t prof_dispatch_version;
 volatile uint8_t prof_dispatch_active;
 volatile uint32_t prof_benchmark_values[8];
+volatile uint16_t prof_bench_render_samples[64];
+volatile uint16_t prof_bench_vblank_samples[64];
 void dispatch_profile_reset(void) {
     prof_dispatch_active=0;
     prof_dispatch_stats[0]=(dispatch_profile_t){0};
     prof_dispatch_stats[1]=(dispatch_profile_t){0};
     for(unsigned i=0;i<8;i++)prof_benchmark_values[i]=0;
-    prof_dispatch_version=1;
+    for(unsigned i=0;i<64;i++){prof_bench_render_samples[i]=0;prof_bench_vblank_samples[i]=0;}
+    prof_dispatch_version=DISPATCH_PROFILE_VERSION;
 }
 void dispatch_profile_record(unsigned phase,uint16_t observed,
     uint16_t slave_work,uint16_t barrier_wait,int waited) {

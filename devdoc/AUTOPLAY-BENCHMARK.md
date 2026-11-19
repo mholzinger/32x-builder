@@ -185,3 +185,9 @@ The hardware bundle is ready at
 no core launch or hardware measurement was performed in this pass. Bring SSH
 back on `mister.office.local` to run the prepared a–b and b–c controls before
 changing gameplay defaults.
+
+Clean-checkout verification: commit `45a1cd3` builds with the explicit installed
+MARSDEV and passes all 13 targets, including the five Python tool checks. The
+new diagnostic remains OFF; compiled default nonzero bytes remain 28/30 only.
+Clean build/test logs and hashes of the exact source files are retained with
+the results. User README and original ROM edits remain outside the commit.

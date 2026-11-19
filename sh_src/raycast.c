@@ -4,6 +4,7 @@
 #include "menu.h"
 #include "sh2_asm.h"
 #include "carpet_stride.h"
+#include "sound.h"
 #include "dispatch_profile.h"
 #include "diag_cfg.h"
 #include "furniture_lab.h"
@@ -31,7 +32,7 @@
  * bytes wide: bytes 0-7 are the magic, the remainder are flags. */
 const volatile uint8_t diag_cfg[DIAG_CFG_SIZE] = {'D','I','A','G','C','F','G','1',
                                        0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0,
-                                       0,0,0,0, 1,0,1,0, 0,0};
+                                       0,0,0,0, 1,0,1,0, 0,0,0};
 
 /* Player spawn — south end of the col-16 spine corridor in the
  * hand-tuned 32x32 Backrooms map. Walls flank tightly at cols 15/17
@@ -8713,7 +8714,11 @@ draw_door_column(uint8_t *fb, int col, int hr, fx_t along, int flip,
     }
 }
 
-RAMTEXT void raycast_draw_walls(int col_start, int col_end) {
+__attribute__((used)) const char wall_audio_capability[8] = {
+    'W','A','L','L','P','W','M','1'
+};
+RAMTEXT __attribute__((noinline,noclone)) void raycast_draw_walls(
+    int col_start, int col_end, int audio_checkpoints) {
     int dda_steps = 0, dda_fat = 0;   /* per-frame DDA profiling (HUD D/E) */
     int efg_kept = 0, runwalk = 0, ovl_cols = 0, promote_cols = 0;
     uint16_t ovl_px_acc = 0;          /* overlay pixel-loop ticks (setup = O - this) */
@@ -8847,6 +8852,11 @@ RAMTEXT void raycast_draw_walls(int col_start, int col_end) {
     int lod_near_cs = (!balanced && lod && (SHARED_UC->is_walking || SHARED_UC->is_turning
                                || SHARED_UC->wall_dense)) ? 2 : 1;
     for (int qcol = col_start; qcol < col_end; qcol += 4) {
+        /* Only the secondary may pump. Stop between complete quads, before
+         * any per-column DIVU operation starts; no renderer state is published
+         * or discarded. A long wall pass can exceed the 64ms PWM deadline.
+         * This is a column bound, not a hard elapsed-time guarantee. */
+        if (audio_checkpoints && ((qcol - col_start) & 15) == 0) amb_pump();
         int cstep_q = cstep0;
         if (lod) {
             /* QUARTER NERFED OUT OF LOD (measured 2026-08-06). The far tier used
@@ -11134,7 +11144,7 @@ void raycast_render(void) {
     { uint16_t n = prof_frt_read(); prof_pass_ceil   = (uint16_t)(n - pp); pp = n; }
     raycast_draw_carpet(g_vp_x0, split);
     { uint16_t n = prof_frt_read(); prof_pass_carpet = (uint16_t)(n - pp); pp = n; }
-    raycast_draw_walls(g_vp_x0, split);
+    raycast_draw_walls(g_vp_x0, split, 0);
     { uint16_t n = prof_frt_read(); prof_pass_walls  = (uint16_t)(n - pp); }
     /* OD — wall coverage as a percent of this half's screen area. seam_top/bot
      * hold each column's wall extent and are reset to -1 per frame, so this is a

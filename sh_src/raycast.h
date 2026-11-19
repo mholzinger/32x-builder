@@ -204,7 +204,7 @@ void raycast_peek_clear(void);
 void raycast_shimmer(void);
 void raycast_draw_ceiling_grid(int col_start, int col_end);
 void raycast_draw_carpet(int col_start, int col_end);
-void raycast_draw_walls(int col_start, int col_end);
+void raycast_draw_walls(int col_start, int col_end, int audio_checkpoints);
 /* Secondary CPU: drop stale partition-face cache lines before the wall pass so
  * it re-reads the primary's fresh per-frame writes. Primary never calls this. */
 /* Secondary CPU: purge cell_light once per map-load (gen change) before walls. */

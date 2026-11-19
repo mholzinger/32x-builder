@@ -8,9 +8,10 @@ from pathlib import Path
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('rom', type=Path)
 parser.add_argument('--output-dir', type=Path, required=True)
-parser.add_argument('--experiment', choices=['ceiling', 'quiet-audio', 'balanced-walking', 'furniture-divu', 'furniture-divu-blocking', 'furniture-mac', 'solo-movement', 'audio-dispatch', 'carpet-stride'], default='ceiling')
+parser.add_argument('--experiment', choices=['ceiling', 'quiet-audio', 'balanced-walking', 'furniture-divu', 'furniture-divu-blocking', 'furniture-mac', 'solo-movement', 'audio-dispatch', 'carpet-stride', 'wall-audio'], default='ceiling')
 parser.add_argument('--resolution', choices=['full', 'half', 'balanced'], default='full')
 parser.add_argument('--scene', type=int, choices=range(1,10), action='append')
+parser.add_argument('--with-solo-movement', action='store_true', help='enable exact solo movement mixing in BOTH arms')
 parser.add_argument('--motion', action='store_true', help='exercise walking render paths at the fixed pose')
 parser.add_argument('--crouch', action='store_true', help='fixed crouched-walking pose (eye height 64), implies motion')
 args = parser.parse_args()
@@ -19,7 +20,11 @@ if base.count(b'DIAGCFG1') != 1:
     parser.error('expected exactly one DIAGCFG1 block')
 if args.experiment == 'furniture-mac' and b'FURNMAC1' not in base:
     parser.error('requires a ROM built with make FURNITURE_MAC_EXPERIMENT=1')
-config_size = 34 if b'FLOORDV1' in base else 33 if b'SOLOMV01' in base else 32
+config_size = 35 if b'WALLPWM1' in base else 34 if b'FLOORDV1' in base else 33 if b'SOLOMV01' in base else 32
+if args.with_solo_movement and config_size < 33:
+    parser.error('--with-solo-movement requires SOLOMV01 capability')
+if args.experiment == 'wall-audio' and config_size < 35:
+    parser.error('wall-audio requires WALLPWM1 capability')
 if args.experiment == 'carpet-stride' and config_size < 34:
     parser.error('carpet-stride requires FLOORDV1 capability')
 if args.experiment == 'solo-movement' and config_size < 33:
@@ -44,11 +49,13 @@ for scene, name, arm, path in outputs:
     flags = {12: arm if args.experiment == 'audio-dispatch' else 0, 9: 1, 10: 1, 13: (1 if arm == 0 else 8) if args.experiment == 'balanced-walking' else {'full': 1, 'half': 2, 'balanced': 8}[args.resolution], 14: 3 if args.crouch else 2 if args.motion or args.experiment == 'balanced-walking' else 0, 18: 1, 27: scene,
              28: arm if args.experiment == 'ceiling' else 1,
              29: arm * 3 if args.experiment == 'furniture-mac' else (arm * (2 if args.experiment == 'furniture-divu' else 1) if args.experiment.startswith('furniture-divu') else 0),
-             30: arm if args.experiment == 'quiet-audio' else (1 if (args.experiment == 'balanced-walking' or args.experiment.startswith('furniture-divu') or args.experiment in ['furniture-mac','solo-movement','audio-dispatch','carpet-stride']) else 0)}
+             30: arm if args.experiment == 'quiet-audio' else (1 if (args.experiment == 'balanced-walking' or args.experiment.startswith('furniture-divu') or args.experiment in ['furniture-mac','solo-movement','audio-dispatch','carpet-stride','wall-audio']) else 0)}
     if config_size > 32:
-        flags[32] = arm if args.experiment == 'solo-movement' else 0
+        flags[32] = arm if args.experiment == 'solo-movement' else int(args.with_solo_movement)
     if config_size > 33:
         flags[33] = arm if args.experiment == 'carpet-stride' else 0
+    if config_size > 34:
+        flags[34] = arm if args.experiment == 'wall-audio' else 0
     for index, value in flags.items():
         data[offset + index] = value
     path.write_bytes(data)

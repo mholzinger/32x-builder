@@ -215,7 +215,7 @@ void s_main(void) {
                     SHARED_UC->sec_fill_sum += ovsum;
                 }
             }
-            raycast_draw_walls(split, g_vp_x1);
+            raycast_draw_walls(split, g_vp_x1, diag_cfg[DIAG_WALL_AUDIO]);
             SHARED_UC->secondary_render_ticks = (uint16_t)(secondary_frt_read() - t0);
             break;
         }

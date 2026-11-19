@@ -126,7 +126,7 @@ enum {
     DIAG_SOLO_MOVEMENT         = 32,
     /* Exact signed carpet stride division via DIVU; experimental, default OFF. */
     DIAG_CARPET_STRIDE_HW      = 33,
-    /* Secondary PWM service every 16 wall columns; experimental, default OFF. */
+    /* Secondary wall PWM: 1 every16 columns, 2 elapsed-time gate; default OFF. */
     DIAG_WALL_AUDIO           = 34
 };
 

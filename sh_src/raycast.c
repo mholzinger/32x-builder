@@ -8715,10 +8715,11 @@ draw_door_column(uint8_t *fb, int col, int hr, fx_t along, int flip,
 }
 
 __attribute__((used)) const char wall_audio_capability[8] = {
-    'W','A','L','L','P','W','M','1'
+    'W','A','L','L','P','W','M','2'
 };
 RAMTEXT __attribute__((noinline,noclone)) void raycast_draw_walls(
     int col_start, int col_end, int audio_checkpoints) {
+    uint16_t audio_clock = audio_checkpoints >= 2 ? prof_frt_read() : 0;
     int dda_steps = 0, dda_fat = 0;   /* per-frame DDA profiling (HUD D/E) */
     int efg_kept = 0, runwalk = 0, ovl_cols = 0, promote_cols = 0;
     uint16_t ovl_px_acc = 0;          /* overlay pixel-loop ticks (setup = O - this) */
@@ -8856,7 +8857,18 @@ RAMTEXT __attribute__((noinline,noclone)) void raycast_draw_walls(
          * any per-column DIVU operation starts; no renderer state is published
          * or discarded. A long wall pass can exceed the 64ms PWM deadline.
          * This is a column bound, not a hard elapsed-time guarantee. */
-        if (audio_checkpoints && ((qcol - col_start) & 15) == 0) amb_pump();
+        if (audio_checkpoints >= 2) {
+            /* The unconditional arm fixes starvation but charges healthy
+             * short passes for extra refills (measured crouch regression).
+             * Check the on-chip clock per quad; service only long wall spans.
+             * 8000 ticks is ~44.5ms, leaving slack inside the 64ms buffer.
+             * A single expensive quad can still exceed that slack. */
+            uint16_t now = prof_frt_read();
+            if ((uint16_t)(now - audio_clock) >= 8000u) {
+                amb_pump();
+                audio_clock = prof_frt_read();
+            }
+        } else if (audio_checkpoints && ((qcol - col_start) & 15) == 0) amb_pump();
         int cstep_q = cstep0;
         if (lod) {
             /* QUARTER NERFED OUT OF LOD (measured 2026-08-06). The far tier used

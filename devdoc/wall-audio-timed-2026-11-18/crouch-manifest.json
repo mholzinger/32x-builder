@@ -1,0 +1,51 @@
+{
+  "source_sha256": "fbe42ec81d65dd4760edcc3314d7cc22a590eeba769df822784ccc8fc95ab24f",
+  "experiment": "wall-audio-timed",
+  "resolution": "full",
+  "roms": [
+    {
+      "file": "crawl-0.32x",
+      "scene": 3,
+      "hardware_divide": true,
+      "quiet_audio_fill": true,
+      "flags": {
+        "12": 0,
+        "9": 1,
+        "10": 1,
+        "13": 1,
+        "14": 3,
+        "18": 1,
+        "27": 3,
+        "28": 1,
+        "29": 0,
+        "30": 1,
+        "32": 1,
+        "33": 0,
+        "34": 0
+      },
+      "sha256": "a31339c255d7f813ff2b6a10978cb77f55f608e24d81775a7570a13067594431"
+    },
+    {
+      "file": "crawl-1.32x",
+      "scene": 3,
+      "hardware_divide": true,
+      "quiet_audio_fill": true,
+      "flags": {
+        "12": 0,
+        "9": 1,
+        "10": 1,
+        "13": 1,
+        "14": 3,
+        "18": 1,
+        "27": 3,
+        "28": 1,
+        "29": 0,
+        "30": 1,
+        "32": 1,
+        "33": 0,
+        "34": 2
+      },
+      "sha256": "00a3937a519dc7fe4874d9f44c22800d00322d67ea503a3ac736381f55e798ab"
+    }
+  ]
+}

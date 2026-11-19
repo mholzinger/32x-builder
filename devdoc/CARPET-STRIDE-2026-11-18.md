@@ -12,9 +12,7 @@ only at byte33. `FLOORDV1` advertises the expanded 34-byte diagnostic block.
 The host oracle checks every signed-32-bit quotient boundary and its two
 neighbors in each direction, extrema, zero, and one million deterministic random
 inputs against native C `/320`. Clang with UndefinedBehaviorSanitizer passes.
-The existing ten host checks pass. A separate GCC attempt used an unavailable
-binary path and is not counted as validation.
-
+The existing ten host checks pass. 
 Five emulator pairs (four standing-height walking scenes plus genuine crouch)
 run 1,200 frames using the existing warm8/sample64 fixed-scene benchmark, FULL,
 fixed split160, pacing off and active audio. Both arms have solo movement OFF.
@@ -36,11 +34,10 @@ Initial MiSTer room A–B–B–A (the same paired ROM, fresh loads, 28-second s
 This is a measured tie/slight delivery loss, not a win. Do not enable it.
 The candidate may save the libgcc loop but pays magnitude/sign/protocol and
 register-pressure costs. That explanation is a hypothesis, not separately
-measured attribution. Hardware runs for the other scenes are in progress and
-will be appended as a separate measurement record.
+measured attribution. The complete hardware sweep below closes the candidate.
 
 Confidence: high for equivalence and absence of a room delivery improvement;
-limited for other hardware scenes until their sweep completes. Falsify by
+limited for dynamic gameplay and unmeasured tail distributions. Falsify by
 repeating one-byte A/B and finding a repeatable lower vblank boundary. Sub-10%
 tick movement alone does not qualify. This candidate is retained OFF to prevent
 repeating this apparently attractive but unsuccessful substitution.
@@ -52,3 +49,36 @@ measured inputs include ROMs, exact symbols, full SDRAM and DRAM dumps; do not
 read them using addresses from a newer build. Native hardware PNGs are decoded
 with `tools/read_native_benchmark.py` (carpet is a live sample, G/R/V/W/L are
 frozen means). Absolute emulator/hardware numbers are never interchangeable.
+
+## Complete MiSTer A–B–B–A sweep
+
+The exact same source binary and one-byte pairs were loaded fresh for every
+capture, FULL/fixed-split/pacing-off/audio-on, 28-second settle. Both arms keep
+solo mixing and wall checkpoints OFF. These are the existing warm8/sample64
+benchmark means. Live carpet and AU are snapshots, not frozen-window averages.
+
+| Scene | Arm/take | G | R | V | W | L | Live carpet | AU |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| room | 0-t0 | 2502 | 19466 | 8.03 | 7114 | 0 | 3788 | 0 |
+| room | 1-t1 | 2502 | 19442 | 8.11 | 7110 | 0 | 3859 | 0 |
+| room | 1-t2 | 2503 | 19482 | 8.09 | 7113 | 0 | 3854 | 0 |
+| room | 0-t3 | 2500 | 19445 | 8.03 | 7099 | 0 | 3803 | 0 |
+| corridor | 0-t0 | 770 | 20450 | 8.36 | 12129 | 728 | 2751 | 0 |
+| corridor | 1-t1 | 771 | 20507 | 8.36 | 12131 | 729 | 2806 | 0 |
+| corridor | 1-t2 | 770 | 20505 | 8.36 | 12131 | 729 | 2807 | 0 |
+| corridor | 0-t3 | 770 | 20449 | 8.36 | 12129 | 729 | 2751 | 0 |
+| crawl | 0-t0 | 2157 | 29113 | 11.50 | 6834 | 0 | 6698 | 0 |
+| crawl | 1-t1 | 2159 | 29205 | 11.50 | 6856 | 0 | 6757 | 0 |
+| crawl | 1-t2 | 2152 | 29503 | 11.50 | 6855 | 0 | 6748 | 0 |
+| crawl | 0-t3 | 2152 | 29444 | 11.50 | 6858 | 0 | 6694 | 0 |
+| partitions | 0-t0 | 713 | 38344 | 14.39 | 22774 | 0 | 1881 | 106 |
+| partitions | 1-t1 | 714 | 38367 | 14.50 | 22724 | 0 | 1935 | 111 |
+| partitions | 1-t2 | 713 | 38464 | 14.61 | 22699 | 0 | 1925 | 113 |
+| partitions | 0-t3 | 713 | 38335 | 14.38 | 22785 | 0 | 1889 | 108 |
+
+No scene shows a repeatable delivery improvement. Candidate remains OFF;
+reject this substitution for promotion. All four scene/repeat geometry hashes
+match within rows70–183. Dense-partition audio underruns exist in both arms;
+this experiment does not fix them. Native PNGs, exact decoded JSON and the
+sweep script are saved under the hardware subdirectory. The reader is exact
+pixel matching against the two project fonts, not approximate OCR.

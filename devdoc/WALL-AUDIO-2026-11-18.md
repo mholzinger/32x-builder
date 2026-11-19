@@ -39,7 +39,43 @@ python3 tools/gameplay_benchmark_ab.py ROM.32x --experiment wall-audio \
   --with-solo-movement --motion --output-dir /tmp/wall-pairs
 ```
 
-Use `--crouch --scene 3` for genuine crouched walking. Native hardware results
-will be appended after the exclusive rig sweep finishes. No promotion or
-performance/audio-health claim is justified before those measurements. Compare
+Use `--crouch --scene 3` for genuine crouched walking. Completed native hardware results follow below. Unconditional checkpoints
+remain OFF because of the measured crouch regression. Compare
 wall checkpoints within THIS binary; previous source layouts are not controls.
+
+## Completed unconditional hardware experiment
+
+Same binary, byte34=0/1, solo mixing ON in both arms. Four scenes A–B–B–A,
+fresh loads, settle28 seconds, native exact-font decoding. G/R/V/W/L are the
+existing frozen means; AU is the cumulative snapshot at capture.
+
+| Scene | Arm/take | G | R | V | W | L | AU |
+|---|---|---:|---:|---:|---:|---:|---:|
+| partitions | 0-t0 | 714 | 35992 | 14.00 | 23214 | 0 | 129 |
+| partitions | 1-t1 | 714 | 36169 | 14.00 | 22913 | 0 | 0 |
+| partitions | 1-t2 | 714 | 36176 | 14.00 | 22923 | 0 | 0 |
+| partitions | 0-t3 | 714 | 35964 | 14.00 | 23209 | 0 | 130 |
+| corridor | 0-t0 | 770 | 20511 | 8.36 | 12012 | 744 | 0 |
+| corridor | 1-t1 | 771 | 20354 | 8.36 | 11740 | 706 | 0 |
+| corridor | 1-t2 | 771 | 20357 | 8.36 | 11753 | 706 | 0 |
+| corridor | 0-t3 | 771 | 20504 | 8.36 | 12009 | 744 | 0 |
+| crawl | 0-t0 | 1811 | 25966 | 10.00 | 6828 | 0 | 0 |
+| crawl | 1-t1 | 1811 | 26341 | 10.45 | 6802 | 0 | 0 |
+| crawl | 1-t2 | 1811 | 26348 | 10.45 | 6796 | 0 | 0 |
+| crawl | 0-t3 | 1811 | 25961 | 10.00 | 6827 | 0 | 0 |
+| room | 0-t0 | 2503 | 18167 | 8.00 | 7126 | 0 | 0 |
+| room | 1-t1 | 2500 | 18237 | 8.00 | 7096 | 0 | 0 |
+| room | 1-t2 | 2503 | 18235 | 8.00 | 7100 | 0 | 0 |
+| room | 0-t3 | 2502 | 18199 | 8.00 | 7156 | 0 | 0 |
+
+Dense partitions: AU129/130 →0/0, delivery14.00 in all four runs. The tested
+geometry region (rows70–183) matches across every arm/repeat in all four scenes.
+Corridor remains8.36 vblanks, AU0 throughout. Crouch regresses10.00→10.45 despite
+AU0 in both arms. Therefore **do not promote unconditional checkpoints**.
+They fix one real deadline miss but move work into the critical path of a
+healthy short wall pass. Room results above also remain part of the record.
+
+A separate elapsed-time-gated refinement will be tested in the same diagnostic
+byte's mode2. Its own binary/pairs must supply the control; these absolute
+numbers are not controls for a changed layout. No frame-tail distribution or
+dynamic gameplay result has been obtained on hardware in this experiment.

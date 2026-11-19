@@ -3,6 +3,7 @@
 #include "shared.h"
 #include "menu.h"
 #include "sh2_asm.h"
+#include "carpet_stride.h"
 #include "dispatch_profile.h"
 #include "diag_cfg.h"
 #include "furniture_lab.h"
@@ -30,7 +31,7 @@
  * bytes wide: bytes 0-7 are the magic, the remainder are flags. */
 const volatile uint8_t diag_cfg[DIAG_CFG_SIZE] = {'D','I','A','G','C','F','G','1',
                                        0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0,
-                                       0,0,0,0, 1,0,1,0, 0};
+                                       0,0,0,0, 1,0,1,0, 0,0};
 
 /* Player spawn — south end of the col-16 spine corridor in the
  * hand-tuned 32x32 Backrooms map. Walls flank tightly at cols 15/17
@@ -8104,7 +8105,12 @@ void raycast_draw_tail(int col_start, int col_end) {
  * from the shared snapshot so the secondary can run it alongside the
  * ceiling grid pass on the top half (disjoint framebuffer regions,
  * no race). */
+__attribute__((used)) const char carpet_stride_capability[8] = {
+    'F','L','O','O','R','D','V','1'
+};
+
 RAMTEXT void raycast_draw_carpet(int col_start, int col_end) {
+    const int stride_hw = diag_cfg[DIAG_CARPET_STRIDE_HW];
     fx_t px = SHARED_UC->player.x;
     fx_t py = SHARED_UC->player.y;
     uint8_t angle = (uint8_t)SHARED_UC->player.angle;
@@ -8217,8 +8223,11 @@ RAMTEXT void raycast_draw_carpet(int col_start, int col_end) {
                                       (uint32_t)p);
         fx_t worldX = px + FX_MUL(rowDist, leftDirX);
         fx_t worldY = py + FX_MUL(rowDist, leftDirY);
-        fx_t stepX  = FX_MUL(rowDist, rightDirX - leftDirX) / SCREEN_W;
-        fx_t stepY  = FX_MUL(rowDist, rightDirY - leftDirY) / SCREEN_W;
+        fx_t spanX = FX_MUL(rowDist, rightDirX - leftDirX);
+        fx_t spanY = FX_MUL(rowDist, rightDirY - leftDirY);
+        _Static_assert(SCREEN_W == 320, "carpet stride divisor");
+        fx_t stepX = stride_hw ? carpet_stride_div(spanX) : spanX / SCREEN_W;
+        fx_t stepY = stride_hw ? carpet_stride_div(spanY) : spanY / SCREEN_W;
         uint8_t dark_c = (uint8_t)(FLOOR_BASE + base_shade + 2);
 
         /* Distance-based screen-stamp step (LOD). Each carpet stain is

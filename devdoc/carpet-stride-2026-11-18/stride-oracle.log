@@ -1,0 +1,3 @@
+cc -O2 -Wall -Wextra -Werror -fsanitize=undefined -Ish_src tools/test_carpet_stride.c -o /tmp/carpet_stride_test
+/tmp/carpet_stride_test
+signed carpet stride: full-range quotient boundaries and 1M random inputs pass

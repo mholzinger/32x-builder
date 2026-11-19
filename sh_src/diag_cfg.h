@@ -26,7 +26,7 @@
  * DIAG_CFG_SIZE raised here (and nowhere else, which is the point of this
  * header) plus matching zeros in the initializer in raycast.c. */
 
-#define DIAG_CFG_SIZE   33
+#define DIAG_CFG_SIZE   34
 #define DIAG_CFG_MAGIC  "DIAGCFG1"   /* bytes 0-7; flags begin at index 8 */
 
 enum {
@@ -123,7 +123,9 @@ enum {
      * 25..26 instead run the shared-geometry lab on the secondary. */
     DIAG_SH2ZAM_SUITE       = 31,
     /* Exact single-voice walking/crawling mixer. Experimental; default OFF. */
-    DIAG_SOLO_MOVEMENT         = 32
+    DIAG_SOLO_MOVEMENT         = 32,
+    /* Exact signed carpet stride division via DIVU; experimental, default OFF. */
+    DIAG_CARPET_STRIDE_HW      = 33
 };
 
 extern const volatile uint8_t diag_cfg[DIAG_CFG_SIZE];

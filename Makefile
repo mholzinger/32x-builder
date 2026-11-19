@@ -462,3 +462,10 @@ solo-movement-test:
 	@/tmp/solo-movement-reference > /tmp/solo-movement-reference.bin
 	@/tmp/solo-movement-candidate > /tmp/solo-movement-candidate.bin
 	@cmp /tmp/solo-movement-reference.bin /tmp/solo-movement-candidate.bin
+
+.PHONY: carpet-stride-test
+carpet-stride-test:
+	$(CC) -O2 -Wall -Wextra -Werror -fsanitize=undefined -Ish_src tools/test_carpet_stride.c -o /tmp/carpet_stride_test
+	/tmp/carpet_stride_test
+
+sh_src/raycast.o: sh_src/carpet_stride.h

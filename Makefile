@@ -469,3 +469,14 @@ carpet-stride-test:
 	/tmp/carpet_stride_test
 
 sh_src/raycast.o: sh_src/carpet_stride.h
+
+.PHONY: autoplay-bench-test
+autoplay-bench-test:
+	$(CC) -std=c11 -O2 -Wall -Wextra -Werror -fsanitize=undefined -Ish_src tools/test_autoplay_bench.c sh_src/autoplay_bench.c -o /tmp/autoplay-bench-test
+	/tmp/autoplay-bench-test
+
+sh_src/m_main.o sh_src/autoplay_bench.o: sh_src/autoplay_bench.h
+
+.PHONY: autoplay-tools-test
+autoplay-tools-test:
+	python3 tools/test_autoplay_tools.py

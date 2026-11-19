@@ -26,7 +26,7 @@
  * DIAG_CFG_SIZE raised here (and nowhere else, which is the point of this
  * header) plus matching zeros in the initializer in raycast.c. */
 
-#define DIAG_CFG_SIZE   35
+#define DIAG_CFG_SIZE   36
 #define DIAG_CFG_MAGIC  "DIAGCFG1"   /* bytes 0-7; flags begin at index 8 */
 
 enum {
@@ -127,7 +127,9 @@ enum {
     /* Exact signed carpet stride division via DIVU; experimental, default OFF. */
     DIAG_CARPET_STRIDE_HW      = 33,
     /* Secondary wall PWM: 1 every16 columns, 2 elapsed-time gate; default OFF. */
-    DIAG_WALL_AUDIO           = 34
+    DIAG_WALL_AUDIO           = 34,
+    /* Deterministic real autoplay: 1 record128, 2 replay128, 3 rolling soak. */
+    DIAG_AUTOPLAY_BENCH       = 35
 };
 
 extern const volatile uint8_t diag_cfg[DIAG_CFG_SIZE];

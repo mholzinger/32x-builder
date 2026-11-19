@@ -1,0 +1,13 @@
+{
+  "Makefile": "7069740735d87f49015eb6e8dfb3d982aabfcf259c49d7ade0def075af396205",
+  "sh_src/autoplay_bench.c": "cd19e5fcd510ebbd264f15e7aa13b4eb36983b2316c4a29747998e5689d9d98a",
+  "sh_src/autoplay_bench.h": "c6d9de203ef09bd966cf6384f8df7bd45ee7033a1c0a80ec31b176d93e8a613b",
+  "sh_src/m_main.c": "573d8e9814fd41994097413b57b16b19a8e6717bf7b7ef5c42d6818b458cf393",
+  "sh_src/diag_cfg.h": "8936e37944bd1c7e447dc6536d38ff32702bc4f6e748bb04d2d5f23717428e41",
+  "sh_src/raycast.c": "68224f16b8a9cce6e2f31b53d1799ccd442a462709b66b153f45534c2157ec7b",
+  "tools/autoplay_benchmark.py": "a96020abe7a9e1f1603fb181a21ebcde38885aa99c72c3aedb16086862e6b2ee",
+  "tools/read_autoplay_capture.py": "d4c4e5ab784cc3fbeea3601f0aaa7c48b678b27bf8daa0bc920e1c3abcafd1f1",
+  "tools/gameplay_benchmark_ab.py": "5a6812a88d7d6a498c9d0b2e63e1e52d56e827e8366a9d7e8a4e2cdc2bbcb174",
+  "tools/test_autoplay_bench.c": "f114a6bb5747fd431acad237482632d185049d144cd73fdaa51ed25bbec93e23",
+  "tools/test_autoplay_tools.py": "6873152271671b10a081c8217402c7bb29450797f771afbb10031fbe25baacfc"
+}

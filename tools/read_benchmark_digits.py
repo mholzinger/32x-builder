@@ -6,7 +6,10 @@ from collections import Counter
 import re,csv
 src=(Path(__file__).resolve().parents[1]/'sh_src/font.c').read_text()
 glyph={key:[int(v.strip(),16) for v in vals.split(',') if v.strip()] for key,vals in re.findall(r'/\*\s*([0-9])\s*\*/\s*\{([^}]+)\}',src)}
-def read(path,x0,y0,groups,half=False):
+# Genesis font tiles 2..11 hold digits (see mars.c:NextChr), 8 packed rows each.
+md_rows=re.findall(r'\.long\s+0x([0-9a-fA-F]{8})',(Path(__file__).resolve().parents[1]/'md_src/font.s').read_text())
+md_glyph={str(d):[sum(bool(int(row,16)&(15<<(4*(7-i))))<<(7-i) for i in range(8)) for row in md_rows[(d+2)*8:(d+3)*8]] for d in range(10)}
+def read(path,x0,y0,groups,half=False,md=False):
  im=Image.open(path).convert('RGB');colors=[c for c,_ in Counter(im.crop((x0,y0, min(im.width,x0+groups*64),y0+8)).getdata()).most_common(12)];solutions=[]
  for color in colors:
   vals=[];error=0
@@ -14,7 +17,7 @@ def read(path,x0,y0,groups,half=False):
    num=''
    for j in range(5):
     scores=[]
-    for ch,rows in glyph.items():
+    for ch,rows in (md_glyph if md else glyph).items():
      n=0
      for yy in range(y0,y0+8):
       row=((yy&~1) if half else yy)-y0
@@ -39,6 +42,7 @@ if __name__ == '__main__':
  parser.add_argument('--y',type=int,default=41)
  parser.add_argument('--groups',type=int,default=3)
  parser.add_argument('--half',action='store_true')
+ parser.add_argument('--md',action='store_true',help='use Genesis HUD digit tiles (AU at x168 y184)')
  args=parser.parse_args()
  for p in args.images:
-  print(json.dumps({'capture':str(p),'values':read(p,args.x,args.y,args.groups,args.half)}))
+  print(json.dumps({'capture':str(p),'values':read(p,args.x,args.y,args.groups,args.half,args.md)}))

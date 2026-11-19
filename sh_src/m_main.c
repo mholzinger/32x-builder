@@ -14,6 +14,7 @@
 #include "box_hero.h"
 #include "sound.h"
 #include "diag_cfg.h"
+#include "dispatch_profile.h"
 #include "sh2zam_bench.h"
 
 /* Non-static so box3d.c can drive the same swap state during the
@@ -2614,13 +2615,14 @@ static void gameplay_benchmark(void) {
     raycast_eye_settle();
     prof_init();
     g_metrics_on = 1;
-    SHARED_UC->eye_h = 128;
+    SHARED_UC->eye_h = diag_cfg[DIAG_BENCH_POSE] == 3 ? 64 : 128;
     SHARED_UC->wall_res_mode = 0;
     SHARED_UC->split_col = 160;
     SHARED_UC->pace_on = 0;
     SHARED_UC->frame_count = 64;
     amb_set_active(1);
     unsigned samples = 0, warmup = 8;
+    dispatch_profile_reset();
     uint32_t grid_sum = 0, render_sum = 0, vblank_sum = 0;
     uint32_t wall_sum = 0, lut_sum = 0, chair_sum = 0;
     uint16_t chair_avg = 0;
@@ -2678,19 +2680,25 @@ static void gameplay_benchmark(void) {
         prof_logic_t0 = prof_read_frt();
         prof_post_swap = (uint16_t)(prof_logic_t0 - n);
         uint16_t vb_now = (uint16_t)(MARS_SYS_COMM12 >> 16);
-        if (warmup) --warmup;
+        if (warmup) {
+            if (--warmup == 0) {dispatch_profile_reset();prof_dispatch_active=1;}
+        }
         else if (samples < 64) {
             grid_sum += grid_ticks;
             wall_sum += wall_ticks; lut_sum += lut_ticks; chair_sum += prof_pass_chair;
             render_sum += render_ticks;
             vblank_sum += (uint16_t)(vb_now - vb_prev);
             if (++samples == 64) {
+                prof_dispatch_active=0;
                 grid_avg = (uint16_t)((grid_sum + 32) / 64);
                 chair_avg = (uint16_t)((chair_sum + 32) / 64);
                 wall_avg = (uint16_t)((wall_sum + 32) / 64);
                 lut_avg = (uint16_t)((lut_sum + 32) / 64);
                 render_avg = (uint16_t)((render_sum + 32) / 64);
                 vb_avg = (uint16_t)((vblank_sum * 100 + 32) / 64);
+                uint32_t values[8]={grid_avg,render_avg,vb_avg,wall_avg,lut_avg,chair_avg,64,scene};
+                for(unsigned j=0;j<8;j++)if(j!=6)prof_benchmark_values[j]=values[j];
+                prof_benchmark_values[6]=64; /* publish complete packet last */
             }
         }
         vb_prev = vb_now;

@@ -1,0 +1,157 @@
+{
+  "commit": "c1f5aa467b4d57ea77f873621f99632c1ce13116",
+  "build": 332,
+  "build_date": "20261118",
+  "source_rom": "/tmp/optimization-baseline-2026-11-18.32x",
+  "roms": {
+    "software": {
+      "sha256": "e1ce055cd04593bda164dd92624e1bab91ebd4b6f4171d8de1d5bbf51f9b42e4",
+      "bytes": 1499136
+    },
+    "hardware": {
+      "sha256": "2a21d5ad4550ca566e39d26c94bf727a8cbd8ce331aaab1cf38edef7574ee133",
+      "bytes": 1499136
+    }
+  },
+  "differing_bytes": [
+    435456
+  ],
+  "symbols": {
+    "walls": "0x0600d506",
+    "carpet": "0x0600d508",
+    "ceil": "0x0600d50a"
+  },
+  "ceiling_control": {
+    "sw": {
+      "walls": 4438,
+      "carpet": 2225,
+      "ceil": 684
+    },
+    "hw": {
+      "walls": 4440,
+      "carpet": 2225,
+      "ceil": 529
+    },
+    "sw-int": {
+      "walls": 7649,
+      "carpet": 2243,
+      "ceil": 709
+    },
+    "hw-int": {
+      "walls": 7650,
+      "carpet": 2243,
+      "ceil": 541
+    }
+  },
+  "audio_diagnostics": [
+    {
+      "dispatch_last": 14,
+      "dispatch_max": 1228,
+      "dispatch_n": 161,
+      "dispatch_late_n": 42,
+      "decode_max": 403,
+      "pump_max": 982,
+      "decode_sum": 21107,
+      "decode_n": 35419,
+      "half_overhead": 4,
+      "fill_n": 17,
+      "half_n": 81,
+      "fill_sum": 16171,
+      "chunk_ticks": 77,
+      "chunk_n": 257,
+      "case": "audit-corridor-standing-600",
+      "underruns": 0
+    },
+    {
+      "dispatch_last": 1202,
+      "dispatch_max": 1228,
+      "dispatch_n": 163,
+      "dispatch_late_n": 43,
+      "decode_max": 403,
+      "pump_max": 982,
+      "decode_sum": 21356,
+      "decode_n": 35879,
+      "half_overhead": 4,
+      "fill_n": 17,
+      "half_n": 82,
+      "fill_sum": 16171,
+      "chunk_ticks": 78,
+      "chunk_n": 260,
+      "case": "audit-corridor-standing-605",
+      "underruns": 0
+    },
+    {
+      "dispatch_last": 14,
+      "dispatch_max": 1611,
+      "dispatch_n": 161,
+      "dispatch_late_n": 44,
+      "decode_max": 403,
+      "pump_max": 1365,
+      "decode_sum": 21137,
+      "decode_n": 32446,
+      "half_overhead": 5,
+      "fill_n": 17,
+      "half_n": 81,
+      "fill_sum": 22664,
+      "chunk_ticks": 77,
+      "chunk_n": 257,
+      "case": "audit-corridor-walking-600",
+      "underruns": 0
+    },
+    {
+      "dispatch_last": 18,
+      "dispatch_max": 898,
+      "dispatch_n": 105,
+      "dispatch_late_n": 0,
+      "decode_max": 18,
+      "pump_max": 883,
+      "decode_sum": 499,
+      "decode_n": 22058,
+      "half_overhead": 887,
+      "fill_n": 35,
+      "half_n": 53,
+      "fill_sum": 30975,
+      "chunk_ticks": 0,
+      "chunk_n": 0,
+      "case": "audit-crawl-walking-600",
+      "underruns": 0
+    },
+    {
+      "dispatch_last": 14,
+      "dispatch_max": 902,
+      "dispatch_n": 134,
+      "dispatch_late_n": 0,
+      "decode_max": 17,
+      "pump_max": 918,
+      "decode_sum": 644,
+      "decode_n": 23201,
+      "half_overhead": 887,
+      "fill_n": 12,
+      "half_n": 68,
+      "fill_sum": 10651,
+      "chunk_ticks": 0,
+      "chunk_n": 0,
+      "case": "audit-partitions-walking-600",
+      "underruns": 0
+    },
+    {
+      "dispatch_last": 14,
+      "dispatch_max": 900,
+      "dispatch_n": 161,
+      "dispatch_late_n": 0,
+      "decode_max": 17,
+      "pump_max": 917,
+      "decode_sum": 730,
+      "decode_n": 29602,
+      "half_overhead": 4,
+      "fill_n": 34,
+      "half_n": 81,
+      "fill_sum": 30099,
+      "chunk_ticks": 0,
+      "chunk_n": 0,
+      "case": "audit-room-walking-600",
+      "underruns": 0
+    }
+  ],
+  "hardware_tested": false
+}

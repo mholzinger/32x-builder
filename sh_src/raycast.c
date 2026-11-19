@@ -3,6 +3,7 @@
 #include "shared.h"
 #include "menu.h"
 #include "sh2_asm.h"
+#include "dispatch_profile.h"
 #include "diag_cfg.h"
 #include "furniture_lab.h"
 #include "furniture_mac_config.h"
@@ -10772,13 +10773,15 @@ RAMTEXT void raycast_clear_half(int col_start, int col_end) {
 
 void raycast_render(void) {
     uint16_t prof_start = prof_frt_read();
+    const int audit_dispatch = prof_dispatch_active;
+    uint16_t half_command_start = 0;
     vp_apply();
     /* diag_cfg[DIAG_BENCH_POSE]==2: the benchmark freezes input, so the stillness ratchet
      * would correctly ratchet to FULL and the motion-gated resolution paths
      * would never arm. Claim motion HERE, before the resolution decision
      * reads it -- asserting it later (at the pose publish) was too late and
      * made the shipping AUTO path measure as if it never engaged. */
-    if (diag_cfg[DIAG_BENCH_POSE] == 2) {
+    if (diag_cfg[DIAG_BENCH_POSE] == 2 || diag_cfg[DIAG_BENCH_POSE] == 3) {
         /* is_walking is a file static derived from real player movement, and
          * the benchmark freezes input, so it reads 0 and the stillness
          * ratchet pins FULL. Set the static itself, not just the shared
@@ -11096,6 +11099,7 @@ void raycast_render(void) {
         raycast_clear_fill();
         prof_fill_ticks = (uint16_t)(prof_frt_read() - f0);
     }
+    if (audit_dispatch) half_command_start = prof_frt_read();
     MARS_SYS_COMM4 = MARS_CMD_HALF;
 
     /* WALLS=SERL diagnostic: let the secondary finish its whole half BEFORE
@@ -11141,6 +11145,7 @@ void raycast_render(void) {
 
     uint16_t idle_start = prof_frt_read();
     prof_primary_half_ticks = (uint16_t)(idle_start - prof_start);
+    int half_waited = audit_dispatch && MARS_SYS_COMM4 != MARS_CMD_NONE;
     while (MARS_SYS_COMM4 != MARS_CMD_NONE) {
         /* Throttle the primary-side ACK wait to reduce 68K-bridge
          * pressure — bare-loop polling at ~5M reads/sec was lining
@@ -11153,7 +11158,11 @@ void raycast_render(void) {
                              "nop\n\tnop\n\tnop\n\tnop\n\t"
                              "nop\n\tnop\n\tnop\n\tnop");
     }
-    prof_primary_idle_ticks = (uint16_t)(prof_frt_read() - idle_start);
+    uint16_t half_ack_observed = prof_frt_read();
+    prof_primary_idle_ticks = (uint16_t)(half_ack_observed - idle_start);
+    if (audit_dispatch) dispatch_profile_record(0,
+        (uint16_t)(half_ack_observed-half_command_start),
+        SHARED_UC->secondary_render_ticks,prof_primary_idle_ticks,half_waited);
 
     /* Commit any reordered stores from the non-volatile draw loops before
      * the next swapBuffers() makes them visible via the VDP page flip. */
@@ -11212,6 +11221,7 @@ void raycast_render(void) {
     SHARED_UC->sprite_split = (uint16_t)sprite_split;
 
     uint16_t ps = prof_frt_read();
+    uint16_t ps_command_start = ps;
     MARS_SYS_COMM4 = MARS_CMD_TAIL;          /* secondary: tail [split,W) + sprites [sprite_split,W) */
     raycast_draw_tail(g_vp_x0, split);             /* primary:   tail        [0,split)  */
     { uint16_t n = prof_frt_read(); prof_pass_slab = (uint16_t)(n - ps); ps = n; }
@@ -11223,11 +11233,19 @@ void raycast_render(void) {
     { uint16_t n = prof_frt_read(); prof_pass_sprite = (uint16_t)(n - ps); prof_post_mark = n; }
     /* Barrier: wait for the secondary to finish its tail+sprite half before the
      * page flip makes the frame visible. */
+    uint16_t tail_wait_start = audit_dispatch ? prof_frt_read() : 0;
+    int tail_waited = audit_dispatch && MARS_SYS_COMM4 != MARS_CMD_NONE;
     while (MARS_SYS_COMM4 != MARS_CMD_NONE) {
         __asm__ __volatile__("nop\n\tnop\n\tnop\n\tnop\n\t"
                              "nop\n\tnop\n\tnop\n\tnop\n\t"
                              "nop\n\tnop\n\tnop\n\tnop\n\t"
                              "nop\n\tnop\n\tnop\n\tnop");
+    }
+
+    if (audit_dispatch) {
+        uint16_t ack = prof_frt_read();
+        dispatch_profile_record(1,(uint16_t)(ack-ps_command_start),
+            SHARED_UC->secondary_tail_ticks,(uint16_t)(ack-tail_wait_start),tail_waited);
     }
 
     /* FRAME GUARD. The four main passes clip to the viewport, but the

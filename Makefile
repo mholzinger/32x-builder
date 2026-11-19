@@ -449,3 +449,8 @@ FORCE_FURNITURE_MAC_CONFIG:
 sh_src/furniture_mac_config.h: FORCE_FURNITURE_MAC_CONFIG tools/configure_furniture_mac.py
 	@python3 tools/configure_furniture_mac.py --enabled $(FURNITURE_MAC_EXPERIMENT)
 sh_src/raycast.o: sh_src/furniture_mac_config.h
+
+.PHONY: dispatch-profile-test
+dispatch-profile-test:
+	@$(CC) -std=c11 -O2 -Wall -Wextra -Werror -Ish_src tools/test_dispatch_profile.c sh_src/dispatch_profile.c -o /tmp/dispatch-profile-test
+	@/tmp/dispatch-profile-test

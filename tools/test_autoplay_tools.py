@@ -44,6 +44,20 @@ class AutoplayTools(unittest.TestCase):
         self.assertEqual(int.from_bytes(a[216:218],'big'),4)
         self.assertEqual(json.loads(trace.read_text()),self.fixture())
 
+    def test_wall_probes_pair_changes_only_its_flag(self):
+        rom=bytearray(1000)
+        for offset,magic in [(100,b'DIAGCFG1'),(200,b'AUTOPAD1'),(600,b'PASSORD1'),(620,b'WALLPRF1')]:
+            rom[offset:offset+8]=magic
+        source=self.root/'source.32x';source.write_bytes(rom)
+        trace=self.root/'recording.json';trace.write_text(json.dumps(self.fixture()))
+        paths=[self.root/'on.32x',self.root/'off.32x']
+        for path,flags in zip(paths,[[],['--wall-timers-off']]):
+            result=self.cli('make',source,'--mode','replay','--trace',trace,'--output',path,*flags)
+            self.assertEqual(result.returncode,0,result.stderr)
+        a,b=[p.read_bytes() for p in paths]
+        self.assertEqual([i for i,(x,y) in enumerate(zip(a,b)) if x!=y],[137])
+        self.assertEqual(b[138:140],a[138:140])
+
     def test_quality_mismatch_refuses_replay(self):
         rom=bytearray(1000);rom[100:108]=b'DIAGCFG1';rom[200:208]=b'AUTOPAD1'
         source=self.root/'source.32x';source.write_bytes(rom)

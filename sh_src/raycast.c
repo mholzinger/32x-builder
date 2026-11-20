@@ -32,7 +32,7 @@
  * bytes wide: bytes 0-7 are the magic, the remainder are flags. */
 const volatile uint8_t diag_cfg[DIAG_CFG_SIZE] = {'D','I','A','G','C','F','G','1',
                                        0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0,
-                                       0,0,0,0, 1,0,1,0, 0,0,0,0,0};
+                                       0,0,0,0, 1,0,1,0, 0,0,0,0,0,0};
 
 /* Player spawn — south end of the col-16 spine corridor in the
  * hand-tuned 32x32 Backrooms map. Walls flank tightly at cols 15/17
@@ -8717,9 +8717,17 @@ draw_door_column(uint8_t *fb, int col, int hr, fx_t along, int flip,
 __attribute__((used)) const char wall_audio_capability[8] = {
     'W','A','L','L','P','W','M','2'
 };
+/* Diagnostic subpass probes never drive rendering, balancing or audio. */
+__attribute__((used)) const char wall_profile_capability[8] = {
+    'W','A','L','L','P','R','F','1'
+};
+static inline uint16_t wall_profile_clock(int enabled) {
+    return enabled ? prof_frt_read() : 0;
+}
 RAMTEXT __attribute__((noinline,noclone)) void raycast_draw_walls(
     int col_start, int col_end, int audio_checkpoints) {
     uint16_t audio_clock = audio_checkpoints >= 2 ? prof_frt_read() : 0;
+    int wall_detail = !diag_cfg[DIAG_WALL_TIMERS_OFF];
     int dda_steps = 0, dda_fat = 0;   /* per-frame DDA profiling (HUD D/E) */
     int efg_kept = 0, runwalk = 0, ovl_cols = 0, promote_cols = 0;
     uint16_t ovl_px_acc = 0;          /* overlay pixel-loop ticks (setup = O - this) */
@@ -8967,7 +8975,7 @@ RAMTEXT __attribute__((noinline,noclone)) void raycast_draw_walls(
             slab_offy = FX_MUL(rayDirX, slab_pby);
         }
         int em_valid_ = 0;
-        uint16_t dda_t0_ = prof_frt_read();
+        uint16_t dda_t0_ = wall_profile_clock(wall_detail);
         int side = 0;
         int hit = 0;
         int hit_cell = 0;          /* world_map value at the hit (2 = black exit) */
@@ -9298,7 +9306,7 @@ RAMTEXT __attribute__((noinline,noclone)) void raycast_draw_walls(
             if (world_map[mapY][mapX]) { hit = 1; hit_cell = world_map[mapY][mapX]; break; }
             if (sideDistX > MAX_VIEW_DIST && sideDistY > MAX_VIEW_DIST) break;
         }
-        dda_acc_ += (uint16_t)(prof_frt_read() - dda_t0_);
+        dda_acc_ += (uint16_t)(wall_profile_clock(wall_detail) - dda_t0_);
         /* Do NOT continue on !hit yet — even when the DDA bails because
          * the nearest wall is past MAX_VIEW_DIST, a partition can still
          * be right in front of the player. Initialize perpDist to
@@ -9799,7 +9807,7 @@ RAMTEXT __attribute__((noinline,noclone)) void raycast_draw_walls(
 
         fx_t tex_step = (fx_t)divu_read();
         fx_t tex_pos  = (fx_t)(drawStart - wall_top) * tex_step;
-        uint16_t em_=prof_frt_read(); em_valid_=1;
+        uint16_t em_=wall_profile_clock(wall_detail); em_valid_=1;
         uint8_t *p = (uint8_t *)fb + col + drawStart * SCREEN_W;
         /* Record this anchor's drawn silhouette for the SEAMS=SMOOTH post-pass.
          * We're past every void/hidden/see-over goto, so a solid wall WILL fill
@@ -10101,7 +10109,7 @@ RAMTEXT __attribute__((noinline,noclone)) void raycast_draw_walls(
          * baseboard so it reads identical — just shorter. Only reached for the
          * see-over case (lobby T-stem); free-standing dividers were promoted to
          * the fast main path above (fg_hit cleared). */
-        if (em_valid_) emit_acc_ += (uint16_t)(prof_frt_read()-em_);
+        if (em_valid_) emit_acc_ += (uint16_t)(wall_profile_clock(wall_detail)-em_);
         overlay_pass: ;
         {
             uint16_t ovl_t0 = fg_n ? prof_frt_read() : 0;

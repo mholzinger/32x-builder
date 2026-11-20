@@ -20,7 +20,7 @@ if base.count(b'DIAGCFG1') != 1:
     parser.error('expected exactly one DIAGCFG1 block')
 if args.experiment == 'furniture-mac' and b'FURNMAC1' not in base:
     parser.error('requires a ROM built with make FURNITURE_MAC_EXPERIMENT=1')
-config_size = 37 if b'PASSORD1' in base else 36 if b'AUTOPAD1' in base else 35 if b'WALLPWM1' in base or b'WALLPWM2' in base else 34 if b'FLOORDV1' in base else 33 if b'SOLOMV01' in base else 32
+config_size = 38 if b'WALLPRF1' in base else 37 if b'PASSORD1' in base else 36 if b'AUTOPAD1' in base else 35 if b'WALLPWM1' in base or b'WALLPWM2' in base else 34 if b'FLOORDV1' in base else 33 if b'SOLOMV01' in base else 32
 if args.with_solo_movement and config_size < 33:
     parser.error('--with-solo-movement requires SOLOMV01 capability')
 if args.experiment == 'wall-audio-timed' and b'WALLPWM2' not in base:

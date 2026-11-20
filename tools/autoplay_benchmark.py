@@ -41,7 +41,7 @@ def make(args):
     if data.count(b'DIAGCFG1') != 1 or data.count(b'AUTOPAD1') != 1:
         raise ValueError('requires exactly one DIAGCFG1 and AUTOPAD1 capability')
     cfg = data.index(b'DIAGCFG1'); table = data.index(b'AUTOPAD1')
-    if cfg+(37 if b'PASSORD1' in data else 36) > len(data) or table+272 > len(data):
+    if cfg+(38 if b'WALLPRF1' in data else 37 if b'PASSORD1' in data else 36) > len(data) or table+272 > len(data):
         raise ValueError('truncated diagnostic/replay block')
     mode = {'record':1, 'replay':2, 'soak':3}[args.mode]
     seed = args.seed
@@ -73,11 +73,13 @@ def make(args):
         raise ValueError('seed must fit uint32')
     if not 0 <= skip <= 65535:
         raise ValueError('skip must fit uint16')
-    config_size=37 if b'PASSORD1' in data else 36
+    config_size=38 if b'WALLPRF1' in data else 37 if b'PASSORD1' in data else 36
     if args.pass_order and config_size<37:raise ValueError('pass order requires PASSORD1 capability')
     data[cfg+8:cfg+config_size] = bytes(config_size-8)
     flags = {9:0 if args.adaptive_split else 1, 13:8 if args.resolution=='balanced' else 1, 18:0 if args.paced else 1, 28:1, 30:1, 32:args.solo, 34:args.wall_audio, 35:mode}
     if config_size>36:flags[36]=args.pass_order
+    if args.wall_timers_off and config_size<38:raise ValueError('wall timer gate requires WALLPRF1 capability')
+    if config_size>37:flags[37]=int(args.wall_timers_off)
     for k,v in flags.items(): data[cfg+k] = v
     struct.pack_into('>IHH', data, table+8, seed, N, skip)
     args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -157,7 +159,7 @@ def compare(args):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__);sub=p.add_subparsers(dest='command',required=True)
-    m=sub.add_parser('make');m.add_argument('rom',type=Path);m.add_argument('--mode',choices=['record','replay','soak'],required=True);m.add_argument('--trace',type=Path);m.add_argument('--seed',type=lambda s:int(s,0));m.add_argument('--skip',type=int,default=0);m.add_argument('--resolution',choices=['full','balanced'],default='full');m.add_argument('--adaptive-split',action='store_true');m.add_argument('--paced',action='store_true');m.add_argument('--pass-order',type=int,choices=[0,1],default=0);m.add_argument('--solo',type=int,choices=[0,1],default=0);m.add_argument('--wall-audio',type=int,choices=[0,1,2],default=0);m.add_argument('--output',type=Path,required=True);m.set_defaults(func=make)
+    m=sub.add_parser('make');m.add_argument('rom',type=Path);m.add_argument('--mode',choices=['record','replay','soak'],required=True);m.add_argument('--trace',type=Path);m.add_argument('--seed',type=lambda s:int(s,0));m.add_argument('--skip',type=int,default=0);m.add_argument('--resolution',choices=['full','balanced'],default='full');m.add_argument('--adaptive-split',action='store_true');m.add_argument('--paced',action='store_true');m.add_argument('--wall-timers-off',action='store_true');m.add_argument('--pass-order',type=int,choices=[0,1],default=0);m.add_argument('--solo',type=int,choices=[0,1],default=0);m.add_argument('--wall-audio',type=int,choices=[0,1,2],default=0);m.add_argument('--output',type=Path,required=True);m.set_defaults(func=make)
     r=sub.add_parser('read');r.add_argument('--symbols',type=Path,required=True);r.add_argument('--sdram',type=Path,required=True);r.add_argument('--output',type=Path,required=True);r.set_defaults(func=read)
     c=sub.add_parser('compare');c.add_argument('baseline',type=Path);c.add_argument('candidate',type=Path);c.set_defaults(func=compare)
     a=p.parse_args()

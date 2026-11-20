@@ -1,0 +1,300 @@
+[
+  {
+    "capture": "20261119_214859-probe19-fixed-a-t0.png",
+    "sha256": "f72b0a69660810c8f2c80d385b3a3c4dbd150a2496967a20a0f7b08d6d2ac7e6",
+    "rom_sha256": "04353104eff30ba72fb7169e2b756fd17e8ccf832e4b901944928423f26bbb52",
+    "route_verified": true,
+    "route_hash": 1496895023,
+    "completed_steps": 128,
+    "underruns": 0,
+    "invalid_render_intervals": 0,
+    "raw_render_ticks_valid": true,
+    "render_ticks": {
+      "p50_nearest_rank": 19576,
+      "p95_nearest_rank": 23139,
+      "maximum": 24356
+    },
+    "delivered_vblanks": {
+      "p50_nearest_rank": 7,
+      "p95_nearest_rank": 8,
+      "maximum": 9
+    },
+    "vblank_histogram": {
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 5,
+      "6": 25,
+      "7": 68,
+      "8": 19,
+      "9": 3,
+      "10": 0,
+      "11": 0,
+      "12": 0,
+      "13": 0,
+      "14": 0,
+      "15": 0,
+      "16+": 0
+    },
+    "last_error_step": null,
+    "last_error_seed": 0,
+    "mean_delivered_vblanks": 6.916666666666667
+  },
+  {
+    "capture": "20261119_214903-probe19-adaptive-c-t0.png",
+    "sha256": "89f7d2822ffa71d96a39d84f42d3b896a6cd851cc463b8ebcf03dba7c09d4da4",
+    "rom_sha256": "82e8b35e84ad24e40f2754537c2c039f29c1d54350357e193263d147ee9fc08a",
+    "route_verified": true,
+    "route_hash": 1496895023,
+    "completed_steps": 128,
+    "underruns": 0,
+    "invalid_render_intervals": 0,
+    "raw_render_ticks_valid": true,
+    "render_ticks": {
+      "p50_nearest_rank": 19166,
+      "p95_nearest_rank": 22605,
+      "maximum": 25284
+    },
+    "delivered_vblanks": {
+      "p50_nearest_rank": 7,
+      "p95_nearest_rank": 8,
+      "maximum": 9
+    },
+    "vblank_histogram": {
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 2,
+      "6": 31,
+      "7": 73,
+      "8": 11,
+      "9": 3,
+      "10": 0,
+      "11": 0,
+      "12": 0,
+      "13": 0,
+      "14": 0,
+      "15": 0,
+      "16+": 0
+    },
+    "last_error_step": null,
+    "last_error_seed": 0,
+    "mean_delivered_vblanks": 6.85
+  },
+  {
+    "capture": "20261119_215001-probe19-fixed-b-t1.png",
+    "sha256": "61e57d46e436f7c627e02d3ffe55cbfbf6a52f14506f2a6b5f0e668bedb61cc8",
+    "rom_sha256": "586de1ff4142a424d101decc3a4ec8b32a3784fad61aed12179ed41e2d25edee",
+    "route_verified": true,
+    "route_hash": 1496895023,
+    "completed_steps": 128,
+    "underruns": 0,
+    "invalid_render_intervals": 0,
+    "raw_render_ticks_valid": true,
+    "render_ticks": {
+      "p50_nearest_rank": 19046,
+      "p95_nearest_rank": 23005,
+      "maximum": 24469
+    },
+    "delivered_vblanks": {
+      "p50_nearest_rank": 7,
+      "p95_nearest_rank": 8,
+      "maximum": 9
+    },
+    "vblank_histogram": {
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 1,
+      "5": 5,
+      "6": 29,
+      "7": 70,
+      "8": 14,
+      "9": 1,
+      "10": 0,
+      "11": 0,
+      "12": 0,
+      "13": 0,
+      "14": 0,
+      "15": 0,
+      "16+": 0
+    },
+    "last_error_step": null,
+    "last_error_seed": 0,
+    "mean_delivered_vblanks": 6.783333333333333
+  },
+  {
+    "capture": "20261119_215005-probe19-adaptive-d-t1.png",
+    "sha256": "07ae67a05b0b5cfbae15ddaa07218b55c8c7fa73cedc53d5a948359e58cadb36",
+    "rom_sha256": "1af142661b4cc9a616c3fc06335284620389e875bebb17f2a7501fc3f8065273",
+    "route_verified": true,
+    "route_hash": 1496895023,
+    "completed_steps": 128,
+    "underruns": 0,
+    "invalid_render_intervals": 0,
+    "raw_render_ticks_valid": true,
+    "render_ticks": {
+      "p50_nearest_rank": 19016,
+      "p95_nearest_rank": 21556,
+      "maximum": 23672
+    },
+    "delivered_vblanks": {
+      "p50_nearest_rank": 7,
+      "p95_nearest_rank": 8,
+      "maximum": 8
+    },
+    "vblank_histogram": {
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 2,
+      "6": 42,
+      "7": 62,
+      "8": 14,
+      "9": 0,
+      "10": 0,
+      "11": 0,
+      "12": 0,
+      "13": 0,
+      "14": 0,
+      "15": 0,
+      "16+": 0
+    },
+    "last_error_step": null,
+    "last_error_seed": 0,
+    "mean_delivered_vblanks": 6.733333333333333
+  },
+  {
+    "capture": "20261119_215103-probe19-fixed-b-t2.png",
+    "sha256": "f634df0dbac5d6a75a1d0790bca067b864793c405c71ac158352f9384b86e6a4",
+    "rom_sha256": "586de1ff4142a424d101decc3a4ec8b32a3784fad61aed12179ed41e2d25edee",
+    "route_verified": true,
+    "route_hash": 1496895023,
+    "completed_steps": 128,
+    "underruns": 0,
+    "invalid_render_intervals": 0,
+    "raw_render_ticks_valid": true,
+    "render_ticks": {
+      "p50_nearest_rank": 18906,
+      "p95_nearest_rank": 22021,
+      "maximum": 24635
+    },
+    "delivered_vblanks": {
+      "p50_nearest_rank": 7,
+      "p95_nearest_rank": 8,
+      "maximum": 9
+    },
+    "vblank_histogram": {
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 1,
+      "5": 4,
+      "6": 33,
+      "7": 68,
+      "8": 10,
+      "9": 4,
+      "10": 0,
+      "11": 0,
+      "12": 0,
+      "13": 0,
+      "14": 0,
+      "15": 0,
+      "16+": 0
+    },
+    "last_error_step": null,
+    "last_error_seed": 0,
+    "mean_delivered_vblanks": 6.783333333333333
+  },
+  {
+    "capture": "20261119_215107-probe19-adaptive-d-t2.png",
+    "excluded": "(PosixPath('/tmp/probe-hardware/20261119_215107-probe19-adaptive-d-t2.png'), 153, [77777, 77777, 77777])"
+  },
+  {
+    "capture": "20261119_215205-probe19-fixed-a-t3.png",
+    "sha256": "664656981568d00f1ac080b357b4170c20dda73e96013d38efd34e4221fe21ae",
+    "rom_sha256": "04353104eff30ba72fb7169e2b756fd17e8ccf832e4b901944928423f26bbb52",
+    "route_verified": true,
+    "route_hash": 1496895023,
+    "completed_steps": 128,
+    "underruns": 0,
+    "invalid_render_intervals": 0,
+    "raw_render_ticks_valid": true,
+    "render_ticks": {
+      "p50_nearest_rank": 19522,
+      "p95_nearest_rank": 23142,
+      "maximum": 24355
+    },
+    "delivered_vblanks": {
+      "p50_nearest_rank": 7,
+      "p95_nearest_rank": 8,
+      "maximum": 9
+    },
+    "vblank_histogram": {
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 5,
+      "6": 25,
+      "7": 68,
+      "8": 19,
+      "9": 3,
+      "10": 0,
+      "11": 0,
+      "12": 0,
+      "13": 0,
+      "14": 0,
+      "15": 0,
+      "16+": 0
+    },
+    "last_error_step": null,
+    "last_error_seed": 0,
+    "mean_delivered_vblanks": 6.916666666666667
+  },
+  {
+    "capture": "20261119_215209-probe19-adaptive-c-t3.png",
+    "sha256": "a840f67b222354e2291c3f1b188579272bf1ee3076e1194cdd266e77ec35abea",
+    "rom_sha256": "82e8b35e84ad24e40f2754537c2c039f29c1d54350357e193263d147ee9fc08a",
+    "route_verified": true,
+    "route_hash": 1496895023,
+    "completed_steps": 128,
+    "underruns": 0,
+    "invalid_render_intervals": 0,
+    "raw_render_ticks_valid": true,
+    "render_ticks": {
+      "p50_nearest_rank": 19024,
+      "p95_nearest_rank": 22628,
+      "maximum": 25667
+    },
+    "delivered_vblanks": {
+      "p50_nearest_rank": 7,
+      "p95_nearest_rank": 8,
+      "maximum": 9
+    },
+    "vblank_histogram": {
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 1,
+      "6": 40,
+      "7": 63,
+      "8": 13,
+      "9": 3,
+      "10": 0,
+      "11": 0,
+      "12": 0,
+      "13": 0,
+      "14": 0,
+      "15": 0,
+      "16+": 0
+    },
+    "last_error_step": null,
+    "last_error_seed": 0,
+    "mean_delivered_vblanks": 6.808333333333334
+  }
+]

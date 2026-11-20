@@ -1,0 +1,36 @@
+{
+  "source_commit": "85ca6c8f1cc4f30841533d34681849a4972ed912",
+  "build": "00348",
+  "date": "20261119",
+  "rom": "rom/backrooms-optimized-2026-11-19.32x",
+  "sha256": "ab363e3f646104e4c7dd310c88b7d5c5f2af9df84b374b1cbb9fb511b0303554",
+  "bytes": 1507328,
+  "nonzero_diagnostic_flags": {
+    "28": 1,
+    "30": 1,
+    "32": 1,
+    "34": 2,
+    "37": 1
+  },
+  "normal_gameplay": true,
+  "benchmark_disabled": true,
+  "quality": "BALANCED default; native-height rows and close/door detail; adaptive split and pacing enabled",
+  "host_tests": "all 14 targets passed",
+  "hardware": "mister.office.local; S32X_20260603",
+  "measured_timer_savings": {
+    "fixed_initial_mean_interval_percent": 1.93,
+    "adaptive_initial_mean_interval_percent": 1.03,
+    "adaptive_paced_later_mean_interval_percent": 1.85
+  },
+  "notes": "Timer comparisons hold solo movement and timed wall audio enabled. Delay-slot and pass-order experiments are not enabled. Tail vblank percentiles did not improve on the later replay.",
+  "native_smoke": {
+    "loaded": true,
+    "transferred_sha256_verified": true,
+    "menu_capture": "20261119_221907-backrooms-final-348-smoke.png",
+    "ordinary_autoplay_capture": "20261119_222013-backrooms-final-348-autoplay.png",
+    "ordinary_autoplay_entered": true,
+    "left_running_on_office": true
+  },
+  "hot_code_matches_measured_reference": true,
+  "reproduce": "MARSDEV=/Users/mikeholzinger/src/marsdev/mars make TARGET=/tmp/backrooms-optimized-2026-11-19 release (source commit 85ca6c8; embedded date/build identity affects ROM hash)"
+}

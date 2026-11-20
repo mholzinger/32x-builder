@@ -1,0 +1,338 @@
+[
+  {
+    "capture": "20261119_214204-render19-fixed-p-t0.png",
+    "sha256": "83ada2c6d70fb0047ed18b7caebeab38d6162d1e04fc5a6faf2eddfea09cf7e0",
+    "rom_sha256": "526ebf735f0e5553af91cd31041a46629f9bb50c799d21ac979bc57857e714cf",
+    "route_verified": true,
+    "route_hash": 1496895023,
+    "completed_steps": 128,
+    "underruns": 0,
+    "invalid_render_intervals": 0,
+    "raw_render_ticks_valid": true,
+    "render_ticks": {
+      "p50_nearest_rank": 19415,
+      "p95_nearest_rank": 22710,
+      "maximum": 24919
+    },
+    "delivered_vblanks": {
+      "p50_nearest_rank": 7,
+      "p95_nearest_rank": 8,
+      "maximum": 9
+    },
+    "vblank_histogram": {
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 6,
+      "6": 21,
+      "7": 74,
+      "8": 16,
+      "9": 3,
+      "10": 0,
+      "11": 0,
+      "12": 0,
+      "13": 0,
+      "14": 0,
+      "15": 0,
+      "16+": 0
+    },
+    "last_error_step": null,
+    "last_error_seed": 0,
+    "mean_delivered_vblanks": 6.908333333333333
+  },
+  {
+    "capture": "20261119_214306-render19-fixed-q-t1.png",
+    "sha256": "f5826772d68cf3cede0bb03bb9c21865fb627231579c60039c6c2cdce1c26771",
+    "rom_sha256": "ff7c6b37ba55d52f039a02752c98627f8eccb71ca2e778796661ee2b2d5e8f70",
+    "route_verified": true,
+    "route_hash": 1496895023,
+    "completed_steps": 128,
+    "underruns": 0,
+    "invalid_render_intervals": 0,
+    "raw_render_ticks_valid": true,
+    "render_ticks": {
+      "p50_nearest_rank": 19367,
+      "p95_nearest_rank": 23044,
+      "maximum": 24453
+    },
+    "delivered_vblanks": {
+      "p50_nearest_rank": 7,
+      "p95_nearest_rank": 8,
+      "maximum": 9
+    },
+    "vblank_histogram": {
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 5,
+      "6": 22,
+      "7": 75,
+      "8": 15,
+      "9": 3,
+      "10": 0,
+      "11": 0,
+      "12": 0,
+      "13": 0,
+      "14": 0,
+      "15": 0,
+      "16+": 0
+    },
+    "last_error_step": null,
+    "last_error_seed": 0,
+    "mean_delivered_vblanks": 6.908333333333333
+  },
+  {
+    "capture": "20261119_214408-render19-fixed-q-t2.png",
+    "sha256": "53628223cec07dc4fcb66afcab51a360c6ee858ae5839d297070155369fe7d0f",
+    "rom_sha256": "ff7c6b37ba55d52f039a02752c98627f8eccb71ca2e778796661ee2b2d5e8f70",
+    "route_verified": true,
+    "route_hash": 1496895023,
+    "completed_steps": 128,
+    "underruns": 0,
+    "invalid_render_intervals": 0,
+    "raw_render_ticks_valid": true,
+    "render_ticks": {
+      "p50_nearest_rank": 19430,
+      "p95_nearest_rank": 22792,
+      "maximum": 24877
+    },
+    "delivered_vblanks": {
+      "p50_nearest_rank": 7,
+      "p95_nearest_rank": 8,
+      "maximum": 9
+    },
+    "vblank_histogram": {
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 6,
+      "6": 20,
+      "7": 76,
+      "8": 15,
+      "9": 3,
+      "10": 0,
+      "11": 0,
+      "12": 0,
+      "13": 0,
+      "14": 0,
+      "15": 0,
+      "16+": 0
+    },
+    "last_error_step": null,
+    "last_error_seed": 0,
+    "mean_delivered_vblanks": 6.908333333333333
+  },
+  {
+    "capture": "20261119_214510-render19-fixed-p-t3.png",
+    "sha256": "540287f015ea8656795706476558384db06158b5b4d97dfe875ec864da2411ae",
+    "rom_sha256": "526ebf735f0e5553af91cd31041a46629f9bb50c799d21ac979bc57857e714cf",
+    "route_verified": true,
+    "route_hash": 1496895023,
+    "completed_steps": 128,
+    "underruns": 0,
+    "invalid_render_intervals": 0,
+    "raw_render_ticks_valid": true,
+    "render_ticks": {
+      "p50_nearest_rank": 19394,
+      "p95_nearest_rank": 22712,
+      "maximum": 24864
+    },
+    "delivered_vblanks": {
+      "p50_nearest_rank": 7,
+      "p95_nearest_rank": 8,
+      "maximum": 9
+    },
+    "vblank_histogram": {
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 6,
+      "6": 21,
+      "7": 74,
+      "8": 16,
+      "9": 3,
+      "10": 0,
+      "11": 0,
+      "12": 0,
+      "13": 0,
+      "14": 0,
+      "15": 0,
+      "16+": 0
+    },
+    "last_error_step": null,
+    "last_error_seed": 0,
+    "mean_delivered_vblanks": 6.908333333333333
+  },
+  {
+    "capture": "20261119_214215-render19-adaptive-r-t0.png",
+    "sha256": "997d0f127dfaf137d7140662930a3b0cffa7e6a2d50f986ea45c7ca372e0fbf6",
+    "rom_sha256": "0d3042103cec26d14d40d19590f67b1ca596ee7f6481cf76c289590729b8b75d",
+    "route_verified": true,
+    "route_hash": 1496895023,
+    "completed_steps": 128,
+    "underruns": 0,
+    "invalid_render_intervals": 0,
+    "raw_render_ticks_valid": true,
+    "render_ticks": {
+      "p50_nearest_rank": 19045,
+      "p95_nearest_rank": 21846,
+      "maximum": 25693
+    },
+    "delivered_vblanks": {
+      "p50_nearest_rank": 7,
+      "p95_nearest_rank": 8,
+      "maximum": 8
+    },
+    "vblank_histogram": {
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 2,
+      "6": 33,
+      "7": 71,
+      "8": 14,
+      "9": 0,
+      "10": 0,
+      "11": 0,
+      "12": 0,
+      "13": 0,
+      "14": 0,
+      "15": 0,
+      "16+": 0
+    },
+    "last_error_step": null,
+    "last_error_seed": 0,
+    "mean_delivered_vblanks": 6.808333333333334
+  },
+  {
+    "capture": "20261119_214317-render19-adaptive-s-t1.png",
+    "sha256": "b65a247ddead74e36e1987dd7060922cbc34347bd20a02016b400bc96b118462",
+    "rom_sha256": "cc1450169fbbec65e4867c63371b27e9a0856811347c82408dc8960838c84d8b",
+    "route_verified": true,
+    "route_hash": 1496895023,
+    "completed_steps": 128,
+    "underruns": 0,
+    "invalid_render_intervals": 0,
+    "raw_render_ticks_valid": true,
+    "render_ticks": {
+      "p50_nearest_rank": 19033,
+      "p95_nearest_rank": 21874,
+      "maximum": 25702
+    },
+    "delivered_vblanks": {
+      "p50_nearest_rank": 7,
+      "p95_nearest_rank": 8,
+      "maximum": 8
+    },
+    "vblank_histogram": {
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 2,
+      "6": 33,
+      "7": 71,
+      "8": 14,
+      "9": 0,
+      "10": 0,
+      "11": 0,
+      "12": 0,
+      "13": 0,
+      "14": 0,
+      "15": 0,
+      "16+": 0
+    },
+    "last_error_step": null,
+    "last_error_seed": 0,
+    "mean_delivered_vblanks": 6.808333333333334
+  },
+  {
+    "capture": "20261119_214419-render19-adaptive-s-t2.png",
+    "sha256": "f9a64dea814d975ec85e66e30727e6a54a26e422dc5d46abad1a95703d0d0094",
+    "rom_sha256": "cc1450169fbbec65e4867c63371b27e9a0856811347c82408dc8960838c84d8b",
+    "route_verified": true,
+    "route_hash": 1496895023,
+    "completed_steps": 128,
+    "underruns": 0,
+    "invalid_render_intervals": 0,
+    "raw_render_ticks_valid": true,
+    "render_ticks": {
+      "p50_nearest_rank": 19079,
+      "p95_nearest_rank": 21650,
+      "maximum": 24033
+    },
+    "delivered_vblanks": {
+      "p50_nearest_rank": 7,
+      "p95_nearest_rank": 8,
+      "maximum": 9
+    },
+    "vblank_histogram": {
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 2,
+      "6": 36,
+      "7": 66,
+      "8": 15,
+      "9": 1,
+      "10": 0,
+      "11": 0,
+      "12": 0,
+      "13": 0,
+      "14": 0,
+      "15": 0,
+      "16+": 0
+    },
+    "last_error_step": null,
+    "last_error_seed": 0,
+    "mean_delivered_vblanks": 6.808333333333334
+  },
+  {
+    "capture": "20261119_214521-render19-adaptive-r-t3.png",
+    "sha256": "ad59a2b514e8c713b3039cd5f068628d7c745b287a1f6d8220210a1df460593f",
+    "rom_sha256": "0d3042103cec26d14d40d19590f67b1ca596ee7f6481cf76c289590729b8b75d",
+    "route_verified": true,
+    "route_hash": 1496895023,
+    "completed_steps": 128,
+    "underruns": 0,
+    "invalid_render_intervals": 0,
+    "raw_render_ticks_valid": true,
+    "render_ticks": {
+      "p50_nearest_rank": 19134,
+      "p95_nearest_rank": 22704,
+      "maximum": 24331
+    },
+    "delivered_vblanks": {
+      "p50_nearest_rank": 7,
+      "p95_nearest_rank": 8,
+      "maximum": 9
+    },
+    "vblank_histogram": {
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 2,
+      "6": 31,
+      "7": 74,
+      "8": 11,
+      "9": 2,
+      "10": 0,
+      "11": 0,
+      "12": 0,
+      "13": 0,
+      "14": 0,
+      "15": 0,
+      "16+": 0
+    },
+    "last_error_step": null,
+    "last_error_seed": 0,
+    "mean_delivered_vblanks": 6.833333333333333
+  }
+]

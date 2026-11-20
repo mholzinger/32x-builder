@@ -3369,7 +3369,8 @@ int m_main(void) {
     raycast_attract_reset();       /* new map underfoot either way */
     if (diag_cfg[DIAG_AUTOPLAY_BENCH]) {
         autoplay_begin((volatile uint8_t *)(void *)pace_ring,amb_get_underruns());
-        g_metrics_on=0;SHARED_UC->ultra_enable=0;SHARED_UC->pace_on=0;
+        g_metrics_on=0;SHARED_UC->ultra_enable=0;
+        SHARED_UC->pace_on=!diag_cfg[DIAG_PACE_BYPASS];
         SHARED_UC->wall_res_mode=0;SHARED_UC->split_col=160;
     }
     uint16_t auto_vb=0;
@@ -3379,7 +3380,7 @@ int m_main(void) {
             autoplay_close((uint16_t)(now-auto_vb),amb_get_underruns());
             if(autoplay_done()) {
                 autoplay_final(g_procgen_seed,player.x,player.y,player.angle,
-                    SHARED_UC->eye_h,SHARED_UC->wall_res_mode,
+                    SHARED_UC->eye_h,diag_cfg[DIAG_FORCE_RES_MODE]?diag_cfg[DIAG_FORCE_RES_MODE]-1:SHARED_UC->wall_res_mode,
                     (g_pullup?1:0)|(g_crawl?2:0)|(g_arrive_drop?4:0));
                 autoplay_finish_screen();
             }
@@ -3415,7 +3416,7 @@ int m_main(void) {
             /* Exact flip-to-flip ticks, including navigation/logic before this input. */
             auto_vb=(uint16_t)(lastTick>>16);
             autoplay_open(pad,g_procgen_seed,player.x,player.y,player.angle,
-                SHARED_UC->eye_h,SHARED_UC->wall_res_mode,
+                SHARED_UC->eye_h,diag_cfg[DIAG_FORCE_RES_MODE]?diag_cfg[DIAG_FORCE_RES_MODE]-1:SHARED_UC->wall_res_mode,
                 (g_pullup?1:0)|(g_crawl?2:0)|(g_arrive_drop?4:0));
         }
         menu_update(pad);

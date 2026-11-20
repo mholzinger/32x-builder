@@ -44,6 +44,14 @@ class AutoplayTools(unittest.TestCase):
         self.assertEqual(int.from_bytes(a[216:218],'big'),4)
         self.assertEqual(json.loads(trace.read_text()),self.fixture())
 
+    def test_quality_mismatch_refuses_replay(self):
+        rom=bytearray(1000);rom[100:108]=b'DIAGCFG1';rom[200:208]=b'AUTOPAD1'
+        source=self.root/'source.32x';source.write_bytes(rom)
+        trace=self.root/'trace.json';trace.write_text(json.dumps(self.fixture()))
+        result=self.cli('make',source,'--mode','replay','--trace',trace,'--resolution','balanced','--output',self.root/'out.32x')
+        self.assertNotEqual(result.returncode,0)
+        self.assertIn('effective resolution',result.stderr)
+
     def test_divergence_refuses_scores(self):
         a=self.fixture();b=copy.deepcopy(a);b['records'][37]['eye']=40
         paths=[self.root/'a.json',self.root/'b.json']

@@ -114,7 +114,7 @@ This accepts native 320 x 224 captures only, checks completion and the expected
 route fingerprint BEFORE producing scores, and rejects non-exact font matches.
 It flags raw render timings when invalid intervals occurred. Do not run it on
 aspect-corrected ares screenshots. A synthetic font fixture tests its layout
-and refusal paths; actual MiSTer output is not yet validated for this new UI.
+and refusal paths; actual MiSTer output is now validated in the [hardware follow-up](AUTOPLAY-HARDWARE-2026-11-19.md).
 
 The prepared bundle contains a/b/c ROMs, their manifests, launchers and
 `experiments/autoplay/mister-sweep.sh`. Upload ROMs to
@@ -139,8 +139,10 @@ SMS games or fully crouched movement are covered by the selected routes.
 
 Instrumentation has nonzero observer cost and can change audio phase; it is
 common to each scored pair. Only same-binary replay arms are comparable.
-Emulator timings are not hardware scores. MiSTer SSH refused connections during
-this pass, so no native replay speedup or hardware soak result is claimed.
+Emulator timings are not hardware scores. SSH was unavailable during the initial
+implementation. The subsequent [native hardware follow-up](AUTOPLAY-HARDWARE-2026-11-19.md)
+validates the replay, captions and measured audio tradeoffs; continuous hardware
+soaks and general free-play speedups remain unclaimed.
 Ordinary autoplay, player-facing defaults, the original ROM and README edits
 are preserved. The fixed-scene benchmark remains available for diagnosis.
 
@@ -181,10 +183,10 @@ layout is tested with a synthetic font fixture; the emulator summary is visually
 inspected but its aspect-corrected image is not used for OCR or hardware scoring.
 
 The hardware bundle is ready at
-`autoplay-benchmark-2026-11-19/hardware-bundle.zip`. Three SSH checks were refused;
-no core launch or hardware measurement was performed in this pass. Bring SSH
-back on `mister.office.local` to run the prepared a–b and b–c controls before
-changing gameplay defaults.
+`autoplay-benchmark-2026-11-19/hardware-bundle.zip`. Initial implementation was emulator-only because SSH was unavailable. The
+[subsequent hardware pass](AUTOPLAY-HARDWARE-2026-11-19.md) now records 16 verified
+comparisons on the TV/office units, including an actual eye 40 movement profile.
+Source defaults remain unchanged; consult the measured tradeoffs before promotion.
 
 Clean-checkout verification: commit `45a1cd3` builds with the explicit installed
 MARSDEV and passes all 13 targets, including the five Python tool checks. The

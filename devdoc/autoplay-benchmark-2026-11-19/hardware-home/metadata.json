@@ -1,0 +1,21 @@
+{
+  "date": "2026-11-19",
+  "core_file": "S32X_20260603.rbf",
+  "core_sha256": "da7694406c4268aedeb7d5789bf20eb5502c2eff45c1fdedb009f217709b9d9a",
+  "units": {
+    "TV": {
+      "host": "mister.tv.local",
+      "restored": "/media/fat/menu.rbf",
+      "verified_core_after": "MENU"
+    },
+    "office": {
+      "host": "mister.office.local",
+      "restored": "/media/fat/backrooms-optimized-2026-11-18.mgl",
+      "verified_core_after": "S32X"
+    }
+  },
+  "scored_captures": 16,
+  "pilot_captures": 1,
+  "source_defaults_changed": false,
+  "renderer_or_resolution_changed": false
+}

@@ -480,3 +480,7 @@ sh_src/m_main.o sh_src/autoplay_bench.o: sh_src/autoplay_bench.h
 .PHONY: autoplay-tools-test
 autoplay-tools-test:
 	python3 tools/test_autoplay_tools.py
+
+.PHONY: wall-pipeline-test
+wall-pipeline-test:
+	python3 tools/test_wall_emit_pipeline.py

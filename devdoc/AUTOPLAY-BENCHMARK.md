@@ -26,8 +26,11 @@ and 128 16-bit pads. Generation n uses `base + n*0x9e3779b9` modulo 2^32.
 Corridor pre-generation consumes one seed; entering that pre-generated map does
 not consume another. Timer entropy is suppressed only in benchmark mode.
 
-Supported ROM generation pins FULL, split 160, pacing off, metrics off, and audio
-on. World simulation advances normally. Intro boxes are skipped; the existing
+ROM generation defaults to FULL, split 160, pacing off, metrics off, and audio
+on. Use `--resolution balanced`, `--adaptive-split` and `--paced` to validate
+gameplay policy. The recorded quality is the effective forced mode; replay
+refuses mismatched quality. `--wall-timers-off` skips only the DDA and main wall
+emission probes, preserving pass totals, balancing and audio clocks. World simulation advances normally. Intro boxes are skipped; the existing
 lobby entry still establishes the initial player/bot state. Collection starts
 at procedural gameplay. The ULTRA rest-pair park is disabled. No source defaults,
 normal gameplay resolution or vendor code are changed.

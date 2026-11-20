@@ -17,12 +17,12 @@
  *
  * `volatile` so each gate is a real ROM read rather than a folded constant.
  *
- * SHIPPING DEFAULTS ARE NOT ALL ZERO. DIAG_CEIL_DIV_HW and DIAG_QUIET_PWM
- * default to 1: they are shipped optimizations that kept their A/B byte, not
- * diagnostics. Everything else ships 0, and a ROM with any benchmark or
- * attribution byte set is never released.
+ * SHIPPING DEFAULTS ARE NOT ALL ZERO. Ceiling DIVU, quiet PWM, solo movement
+ * mixing and low-overhead wall timers ship as 1; timed wall audio ships as 2.
+ * These measured optimizations retain their A/B bytes. Other flags ship 0;
+ * benchmark and attribution modes must remain disabled in gameplay builds.
  *
- * Indices 8..32 are assigned; another flag needs
+ * Indices 8..37 are assigned; another flag needs
  * DIAG_CFG_SIZE raised here (and nowhere else, which is the point of this
  * header) plus matching zeros in the initializer in raycast.c. */
 
@@ -122,17 +122,17 @@ enum {
     /* Standalone SH2ZAM math suites: 1..7 batch sizes, 8 divider. Parks CPU2.
      * 25..26 instead run the shared-geometry lab on the secondary. */
     DIAG_SH2ZAM_SUITE       = 31,
-    /* Exact single-voice walking/crawling mixer. Experimental; default OFF. */
+    /* Exact single-voice walking/crawling mixer. SHIPS AS 1. */
     DIAG_SOLO_MOVEMENT         = 32,
     /* Exact signed carpet stride division via DIVU; experimental, default OFF. */
     DIAG_CARPET_STRIDE_HW      = 33,
-    /* Secondary wall PWM: 1 every16 columns, 2 elapsed-time gate; default OFF. */
+    /* Secondary wall PWM: 1 every16 columns, 2 elapsed-time gate. SHIPS AS 2. */
     DIAG_WALL_AUDIO           = 34,
     /* Deterministic real autoplay: 1 record128, 2 replay128, 3 rolling soak. */
     DIAG_AUTOPLAY_BENCH       = 35,
     /* Secondary floor before ceiling to stagger shared-bus demand. Default OFF. */
     DIAG_PASS_ORDER           = 36,
-    /* Skip ray-walk / wall-emission timer register reads; experimental, default OFF. */
+    /* Skip ray-walk / wall-emission timer reads. SHIPS AS 1; 0 restores probes. */
     DIAG_WALL_TIMERS_OFF      = 37
 };
 

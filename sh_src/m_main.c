@@ -2623,7 +2623,13 @@ static void gameplay_benchmark(void) {
     raycast_init();
     raycast_eye_settle();
     prof_init();
-    g_metrics_on = 1;
+    /* The metrics HUD pushes ~208 chars/frame to the 68K through HwMdPuts,
+     * each one a blocking COMM round-trip (~1,500 SH-2 cycles, 98% of it
+     * spinning).  MEASURED on scene 4: leaving it on costs 19.9% of the
+     * frame rate (8.90 -> 10.67 fps).  Forcing it on here made every
+     * gameplay-bench number a reading of a path the shipping ROM never
+     * runs.  Follow DIAG_METRICS_AT_BOOT like the real game loop does. */
+    g_metrics_on = diag_cfg[DIAG_METRICS_AT_BOOT] ? 1 : 0;
     SHARED_UC->eye_h = diag_cfg[DIAG_BENCH_POSE] == 3 ? 64 : 128;
     SHARED_UC->wall_res_mode = 0;
     SHARED_UC->split_col = 160;
@@ -2650,8 +2656,10 @@ static void gameplay_benchmark(void) {
         uint16_t grid_ticks = prof_pass_ceil;
         uint16_t wall_ticks = prof_pass_walls, lut_ticks = prof_wall_lut_ticks;
         uint8_t *fb = (uint8_t *)((uintptr_t)&MARS_FRAMEBUFFER + 0x200);
-        prof_sample_and_draw(fb);
-        pos_draw(fb);
+        if (g_metrics_on) {        /* see the HwMdPuts note at bench entry */
+            prof_sample_and_draw(fb);
+            pos_draw(fb);
+        }
         char label[] = "BENCH S:0 DIV:0 Q:0 M:0";
         label[8] = '0' + scene;
         label[14] = '0' + !!diag_cfg[DIAG_CEIL_DIV_HW];

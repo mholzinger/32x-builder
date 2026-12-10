@@ -8,6 +8,7 @@
 #include "dispatch_profile.h"
 #include "diag_cfg.h"
 #include "furniture_lab.h"
+#include "furniture_near.h"
 #include "furniture_mac_config.h"
 #include <sh2zam/divu_experimental.h>
 #include "sin_table.h"
@@ -32,7 +33,8 @@
  * bytes wide: bytes 0-7 are the magic, the remainder are flags. */
 const volatile uint8_t diag_cfg[DIAG_CFG_SIZE] = {'D','I','A','G','C','F','G','1',
                                        0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0,
-                                       0,0,0,0, 1,0,1,0, 1,0,2,0,0,1};
+                                       0,0,0,0, 1,0,1,0, 1,0,2,0,0,1,
+                                       [DIAG_FURNITURE_NEAR_REJECT] = 1};
 
 /* Player spawn — south end of the col-16 spine corridor in the
  * hand-tuned 32x32 Backrooms map. Walls flank tightly at cols 15/17
@@ -4803,17 +4805,19 @@ static int box_nearer(const cbox_t *mb, int ia, int ib, const int32_t *e) {
     return 0;                    /* touching on every axis: order is a no-op */
 }
 
+volatile uint16_t prof_furniture_vertices; /* primary-only diagnostic count */
+
 __attribute__((noinline))
-static void boxmodel_order(const cbox_t *mb, int n, fx_t eox, fx_t eoy,
-                           fx_t fc, fx_t fs, fx_t world_h, uint8_t eye_h,
-                           uint8_t *ord) {
+static int boxmodel_order(const cbox_t *mb, int n, fx_t eox, fx_t eoy,
+                          fx_t fc, fx_t fs, fx_t world_h, int col_start,
+                          uint8_t *ord, fx_t plane_x, fx_t plane_y, fx_t inv_det) {
     /* Eye into model space: un-rotate about the object centre by the facing
      * (inverse of the per-vertex rx/rz rotation), then scale to model units.
      * Height comes from eye_h, the same value that drives `focal`. */
     fx_t inv_wh = fx_div_hw(FX_ONE, world_h);
     int32_t e[3];
     e[0] = FX_MUL(FX_MUL(eox, fc) - FX_MUL(eoy, fs), inv_wh) >> 8;
-    e[1] = FX_MUL((fx_t)eye_h << 8, inv_wh) >> 8;
+    e[1] = FX_MUL((fx_t)SHARED_UC->eye_h << 8, inv_wh) >> 8;
     e[2] = FX_MUL(FX_MUL(eox, fs) + FX_MUL(eoy, fc), inv_wh) >> 8;
     for (int i = 0; i < n; i++) ord[i] = (uint8_t)i;
     for (int i = 1; i < n; i++) {              /* insertion sort, far -> near */
@@ -4824,6 +4828,20 @@ static void boxmodel_order(const cbox_t *mb, int n, fx_t eox, fx_t eoy,
         }
         ord[j] = v;
     }
+    int visible = n;
+    if (diag_cfg[DIAG_FURNITURE_NEAR_REJECT]) {
+        /* Compact after sorting to preserve the paint order of survivors. */
+        visible = 0;
+        for (int i = 0; i < n; i++) {
+            unsigned box = ord[i];
+            if (furniture_depth_upper(&mb[box], world_h, -eox, -eoy, fc, fs,
+                    plane_x, plane_y, inv_det) >= FURNITURE_NEAR_DEPTH)
+                ord[visible++] = (uint8_t)box;
+        }
+    }
+    if (col_start == 0 && diag_cfg[DIAG_GAMEPLAY_BENCH])
+        prof_furniture_vertices += visible * 8;
+    return visible;
 }
 
 /* Forward decl: tex_tri is defined just below draw_chair_3d, but the
@@ -5018,7 +5036,7 @@ static void draw_panel_face(uint8_t *fb, int col_start, int col_end,
 #if FURNITURE_MAC_EXPERIMENT
 __attribute__((used)) const char furniture_mac_feature[8] = {'F','U','R','N','M','A','C','1'};
 #endif
-volatile uint16_t prof_furniture_vertices; /* primary-only diagnostic count */
+__attribute__((used)) const char furniture_near_feature[8] = {'F','U','R','N','N','E','A','1'};
 
 static void draw_chair_3d(int i, int col_start, int col_end,
         fx_t px, fx_t py, fx_t dirX, fx_t dirY, fx_t planeX, fx_t planeY,
@@ -5042,7 +5060,7 @@ static void draw_chair_3d(int i, int col_start, int col_end,
      * fires in legal positions — faces render all the way to contact.
      * The old 0.25 dropped the FRONT faces while the player was still
      * legally outside the hitbox: 'visually clips through the chair'. */
-    const fx_t NEARC = FX(0.08);
+    const fx_t NEARC = FURNITURE_NEAR_DEPTH;
 #if FURNITURE_MAC_EXPERIMENT
     /* Diagnostic 29=3: immutable scaled ROM mesh + prepared MAC, corrected
      * back to the engine's separate product floors. Both CPUs own their
@@ -5069,11 +5087,9 @@ static void draw_chair_3d(int i, int col_start, int col_end,
      * then appended box by box and NOT re-sorted: a convex box's visible faces
      * cannot overlap each other. See boxmodel_order. */
     uint8_t border[BX_MAXBOXES];
-    boxmodel_order(mboxes, mnboxes, px - cx, py - cy, fc, fs, world_h,
-                   SHARED_UC->eye_h, border);
-
-    if (col_start == 0 && diag_cfg[DIAG_GAMEPLAY_BENCH]) prof_furniture_vertices += mnboxes * 8;
-    for (int bo = 0; bo < mnboxes; bo++) {
+    int boxes_remaining = boxmodel_order(mboxes, mnboxes, px - cx, py - cy,
+        fc, fs, world_h, col_start, border, planeX, planeY, inv_det);
+    for (int bo = 0; bo < boxes_remaining; bo++) {
         int b = border[bo];
         const cbox_t *bx = &mboxes[b];
         int csx[8], csy[8], cclip[8];

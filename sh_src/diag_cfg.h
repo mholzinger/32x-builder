@@ -18,15 +18,16 @@
  * `volatile` so each gate is a real ROM read rather than a folded constant.
  *
  * SHIPPING DEFAULTS ARE NOT ALL ZERO. Ceiling DIVU, quiet PWM, solo movement
- * mixing and low-overhead wall timers ship as 1; timed wall audio ships as 2.
+ * mixing, low-overhead wall timers and furniture near rejection ship as 1;
+ * timed wall audio ships as 2.
  * These measured optimizations retain their A/B bytes. Other flags ship 0;
  * benchmark and attribution modes must remain disabled in gameplay builds.
  *
- * Indices 8..37 are assigned; another flag needs
+ * Indices 8..39 are assigned; another flag needs
  * DIAG_CFG_SIZE raised here (and nowhere else, which is the point of this
- * header) plus matching zeros in the initializer in raycast.c. */
+ * header) plus any nonzero defaults in the initializer in raycast.c. */
 
-#define DIAG_CFG_SIZE   38
+#define DIAG_CFG_SIZE   40
 #define DIAG_CFG_MAGIC  "DIAGCFG1"   /* bytes 0-7; flags begin at index 8 */
 
 enum {
@@ -133,7 +134,11 @@ enum {
     /* Secondary floor before ceiling to stagger shared-bus demand. Default OFF. */
     DIAG_PASS_ORDER           = 36,
     /* Skip ray-walk / wall-emission timer reads. SHIPS AS 1; 0 restores probes. */
-    DIAG_WALL_TIMERS_OFF      = 37
+    DIAG_WALL_TIMERS_OFF      = 37,
+    /* Conservative near-plane reject before projecting a furniture box. Default ON. */
+    DIAG_FURNITURE_NEAR_REJECT = 38,
+    /* Furniture benchmark only: 1 crosses the near plane, 2 is behind it. */
+    DIAG_FURNITURE_NEAR_POSE   = 39
 };
 
 extern const volatile uint8_t diag_cfg[DIAG_CFG_SIZE];

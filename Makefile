@@ -450,3 +450,7 @@ FORCE_FURNITURE_MAC_CONFIG:
 sh_src/furniture_mac_config.h: FORCE_FURNITURE_MAC_CONFIG tools/configure_furniture_mac.py
 	@python3 tools/configure_furniture_mac.py --enabled $(FURNITURE_MAC_EXPERIMENT)
 sh_src/raycast.o: sh_src/furniture_mac_config.h
+
+.PHONY: baseline-test
+baseline-test:
+	python3 tools/test_baseline.py

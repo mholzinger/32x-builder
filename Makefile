@@ -484,3 +484,7 @@ autoplay-tools-test:
 .PHONY: wall-pipeline-test
 wall-pipeline-test:
 	python3 tools/test_wall_emit_pipeline.py
+
+.PHONY: baseline-test
+baseline-test:
+	python3 tools/test_baseline.py

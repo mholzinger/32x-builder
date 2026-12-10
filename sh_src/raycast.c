@@ -9039,8 +9039,22 @@ RAMTEXT __attribute__((noinline,noclone)) void raycast_draw_walls(
              * every column of every frame and paying it only near partitions. */
             dda_steps++;
             int gb = (side << 1) | (((side == 0) ? stepX : stepY) > 0);
-            uint8_t pgate = (uint8_t)(pedge_cell[mapY][mapX] >> gb);
-            if ((pgate & 0x11) && part_diag != 2) {   /* diag 2: price the pass with no slabs */
+            /* SH-2 has no variable-shift instruction, so `cell >> gb` with a
+             * runtime gb compiles to a call to libgcc ___ashrsi3 ON EVERY DDA
+             * STEP. It is in the shipped ROM at _raycast_draw_walls+0xa42,
+             * right before the `tst #17` below. gate_both[] replaces the shift
+             * with one indexed byte load for the hot test; the shift still
+             * happens inside the branch, where it runs only near partitions.
+             * Measured on the SH7604 RTL bench: 89.7 -> 62.0 cycles per DDA
+             * step there, but that build spills four registers around the call
+             * and this one does not, so expect less here. */
+            static const uint8_t gate_both[4] = { 0x11, 0x22, 0x44, 0x88 };
+            uint8_t cellv = pedge_cell[mapY][mapX];
+            int gate_hit = diag_cfg[DIAG_PEDGE_GATE_MASK]
+                         ? ((cellv & gate_both[gb]) != 0)
+                         : (((cellv >> gb) & 0x11) != 0);
+            if (gate_hit && part_diag != 2) {   /* diag 2: price the pass with no slabs */
+                uint8_t pgate = (uint8_t)(cellv >> gb);
                 if (pgate & 0x10) dda_fat++;
                 /* SIDE FACE: the DDA just crossed a flagged centerline — the
                  * slab's near face sits PART_HALF_THICK before it along the

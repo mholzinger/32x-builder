@@ -27,7 +27,7 @@
  * DIAG_CFG_SIZE raised here (and nowhere else, which is the point of this
  * header) plus any nonzero defaults in the initializer in raycast.c. */
 
-#define DIAG_CFG_SIZE   40
+#define DIAG_CFG_SIZE   41
 #define DIAG_CFG_MAGIC  "DIAGCFG1"   /* bytes 0-7; flags begin at index 8 */
 
 enum {
@@ -138,7 +138,13 @@ enum {
     /* Conservative near-plane reject before projecting a furniture box. Default ON. */
     DIAG_FURNITURE_NEAR_REJECT = 38,
     /* Furniture benchmark only: 1 crosses the near plane, 2 is behind it. */
-    DIAG_FURNITURE_NEAR_POSE   = 39
+    DIAG_FURNITURE_NEAR_POSE   = 39,
+    /* DDA partition gate: 0 shifts pedge_cell by the runtime crossing index,
+     * 1 tests it against a 4-entry mask table instead. SH-2 has no variable
+     * shift, so the shift path calls libgcc ___ashrsi3 once per DDA step
+     * (visible in the shipped ROM at _raycast_draw_walls+0xa42). Both paths
+     * produce the same gate decision. Default 0 until measured. */
+    DIAG_PEDGE_GATE_MASK       = 40
 };
 
 extern const volatile uint8_t diag_cfg[DIAG_CFG_SIZE];

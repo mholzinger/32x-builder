@@ -25,6 +25,7 @@ extern uint16_t read_joypad(uint8_t player);
 
 uint16_t timer = 0;   // 16-bit with the tick write — see mars_comm12
 uint16_t vramOffset = 0;
+uint16_t textAttr = 0;      // latched by command 23 for the text batch
 // SMS mode active: the VDP is in mode 4, where the mode-5 vblank status
 // bit the main loop paces on NEVER sets — polling it livelocks the loop
 // BEFORE the pad-publish lines and the player can't exit (COMM8 freezes).
@@ -157,6 +158,41 @@ void vdp_color(uint16_t index, uint16_t color) {
 // exists to drag CODE off the cart and into 68K RAM, and marking data with it
 // makes gcc reject the section as both executable and not ("section type
 // conflict with sms_game_frame"). Ordinary globals already live in RAM here.
+// TEXT CHANNEL INSTRUMENT (command 26, DIAG_TX_INSTRUMENT).  HU is the
+// primary's wall clock across the HUD block, and these are the two counts
+// that make it up: round-trips serviced, and entries into this loop.  The
+// primary counts the cells itself (an increment per cell HERE cost 270 ticks
+// of the HU it was measuring, with the instrument switched off).
+//
+// IT DELIBERATELY DOES NOT TIME ANYTHING.  The first cut clocked each
+// command off the VDP H counter, which spans one 63.75us line: commands
+// measured 55-62 of the 211 steps, i.e. pinned against the limit and
+// aliasing, so the numbers moved 4x between builds that did the same work.
+// The V counter cannot rescue it either -- NTSC's runs 0x00..0xEA then
+// jumps BACK to 0xE5, and sampling it every ~140us cannot tell that jump
+// from a frame wrap.  Marginal costs come out of A/B builds against HU
+// instead, which is a 23MHz clock with no wrap inside a frame:
+//
+//   ~42us per round-trip   (288 trips -> 86 at a fixed 281 cells)
+//   ~18us per cell written (281 cells -> 562 at a fixed 86 trips)
+//   ~7.7us per VDP address re-latch
+//
+// Those three do not reconcile with the dirty-cell result, where skipping
+// ~200 writes COST 4.1ms, and that is the finding: in ares, bus accesses
+// are also synchronisation points between the 68K and the 32X side, so
+// removing them lengthens the handshake it should have shortened.  Trip
+// count is the only lever that behaved the same way in every build, and the
+// only one that is a real blocking wait on hardware too.  HU itself wants
+// reading on a MiSTer before anyone optimises against this venue again.
+// Free-running, with no armed test in either hot path: the mark command
+// snapshots them and the reads return the difference.  An `if (armed)` in
+// both paths cost 110 ticks of the HU it was measuring; two unconditional
+// adds to 68K RAM cost a fraction of that.
+static uint16_t txPollsFree = 0;    // every do_commands() entry
+static uint16_t txTripsFree = 0;    // every command serviced
+static uint16_t txPollsBase = 0;
+static uint16_t txTripsBase = 0;
+
 #define BUS_POLL_GAP_MAX 15
 static uint16_t bus_throttle = 0;   // set by command 19
 static uint16_t poll_gap = 0;       // current backoff, 0..BUS_POLL_GAP_MAX
@@ -237,6 +273,7 @@ void do_commands(void) {
 		sms_tile_rot = (uint16_t)((i + 1 >= SMS_TILE_WORDS) ? 0 : i + 1);
 	}
 	if (bus_throttle && poll_skip) { poll_skip--; return; }
+	txPollsFree++;
 	uint16_t cmd = *mars_comm0;
 	if (bus_throttle) {
 		if (cmd) {
@@ -299,6 +336,82 @@ void do_commands(void) {
 		*vdp_data_port = *mars_comm2;
 		vramOffset += 2;
 		break;
+	// DIRTY-CELL SUPPRESSION WAS TRIED HERE AND LOST (2026-12-10).  The
+	// obvious next step after batching is to keep a shadow of the plane and
+	// skip the cells that already hold the right word.  It cannot go on the
+	// SH-2 side -- a 3.5KB shadow overflowed the ram region by 3,392 bytes,
+	// and the 278 cells the HUD paints need 209 bytes packed at six bits
+	// against 192 free -- so it went here, on the writer, in 68K work RAM.
+	// Four builds, HU at scene 4's pinned pose, stable to +/-5 ticks across
+	// sample frames 450/550/650:
+	//
+	//   batch only (this code)                    HU 2158
+	//   + shadow lookup, write anyway                2262   (+104)
+	//   + forced address re-latch on every cell      2607   (+345)
+	//   + the real thing: skip the write on a hit    2999   (+737)
+	//
+	// So the lookup is cheap (~2.3us a cell) and so is re-latching the VDP
+	// address (~7.7us for 250 of them), yet skipping ~90% of the VRAM
+	// writes made the HUD 39% MORE expensive than writing every one.  NOT
+	// writing a cell costs ~16us more than writing it, which no model of
+	// this VDP explains and which I did not pin down.  What it does settle
+	// is that HU is not VRAM-write-bound, so nothing decided on this side
+	// of the wire -- after the command has already been received -- is
+	// going to buy anything back.
+	//
+	// Anything further has to come off the primary, before it sends: more
+	// glyphs per trip, a shadow there if SDRAM is ever freed for one, or a
+	// shorter HUD.  Splitting the remaining cost between per-trip and
+	// per-cell terms needs the 68K instrumented; the two data points above
+	// are nearly collinear and will not carry that weight.  A first cut
+	// with per-cell generation stamps measured HU 4305, for the record.
+	//
+	// TEXT BATCH (commands 22/23/24).  Command 6 is one COMM0 round-trip
+	// per character, and the primary BLOCKS on every one of them: a 208-
+	// character metrics HUD cost ~13.6ms of its frame, nearly all of it
+	// spinning on the ack.  These three carry a whole string in a handful
+	// of trips, and each writes the VDP control port ONCE for the run --
+	// the autoincrement is 2, which the clear-screen sweep above has
+	// relied on for as long as it has existed.
+	case 26: // TEXT INSTRUMENT: 0 marks, 2 and 3 read back trips and poll
+		// entries since that mark through COMM2.  The reads count
+		// themselves, as does the mark: the HUD's own figure is one
+		// trip and one poll per command fewer.
+		switch (cmd & 0xFF) {
+		case 0:  txTripsBase = txTripsFree;
+		         txPollsBase = txPollsFree; break;
+		case 2:  *mars_comm2 = (uint16_t)(txTripsFree - txTripsBase); break;
+		case 3:  *mars_comm2 = (uint16_t)(txPollsFree - txPollsBase); break;
+		default: break;                 // 1 (disarm) is a no-op now
+		}
+		break;
+	case 23: // TEXT ATTR: latch the palette/priority bits for 22 and 24.
+		textAttr = *mars_comm2;
+		break;
+	case 22: { // TEXT RUN: four 6-bit glyph ids packed big-end-first into
+		// the command's low byte and COMM2 (24 bits).  0x3F is the
+		// sentinel for "run ends here", so odd tails cost no extra trip.
+		uint32_t v = ((uint32_t)(cmd & 0xFF) << 16) | (uint32_t)*mars_comm2;
+		*vdp_ctrl_wide = (((uint32_t)0x6000 + ((vramOffset) & 0x3FFF)) << 16) + (((vramOffset) >> 14) | 0x03);
+		for (int16_t sh = 18; sh >= 0; sh -= 6) {
+			uint16_t g = (uint16_t)((v >> sh) & 0x3F);
+			if (g == 0x3F) break;
+			*vdp_data_port = (uint16_t)(textAttr | g);
+			vramOffset += 2;
+		}
+		break;
+	}
+	case 24: { // TEXT FILL: count in the command's low byte, glyph id in
+		// COMM2.  A 40-column blank line is one round-trip, not forty.
+		uint16_t n = (uint16_t)(cmd & 0xFF);
+		uint16_t w = (uint16_t)(textAttr | (*mars_comm2 & 0x3F));
+		*vdp_ctrl_wide = (((uint32_t)0x6000 + ((vramOffset) & 0x3FFF)) << 16) + (((vramOffset) >> 14) | 0x03);
+		while (n--) {
+			*vdp_data_port = w;
+			vramOffset += 2;
+		}
+		break;
+	}
 	case 7: // Write word to VRAM address
 		*vdp_ctrl_wide = (((uint32_t)0x4000 + ((vramOffset) & 0x3FFF)) << 16) + (((vramOffset) >> 14) | 0x00);
 		*vdp_data_port = *mars_comm2;
@@ -701,6 +814,7 @@ void do_commands(void) {
 		break;
 	}
 	}
+	if (cmd) txTripsFree++;
 	*mars_comm0 = 0;
 }
 

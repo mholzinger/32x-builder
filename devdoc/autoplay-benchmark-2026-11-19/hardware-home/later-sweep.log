@@ -1,0 +1,19 @@
+df67c5b73f3354c28f7a97e08d06da19d9f609baf2015ef1832864c213f54b81  /media/usb1/Games/S32X/autoplay-later-a.32x
+65059d23dc600702e53f5bac8c0b0a1eecd4bcc66e9c66ed63181c388691f188  /media/usb1/Games/S32X/autoplay-later-b.32x
+788f840ffbcde85f08354af36eaa758500a5897dbc70626a13297be32ce0c624  /media/usb1/Games/S32X/autoplay-later-c.32x
+settling arm=b take=0 remaining=90
+settling arm=b take=0 remaining=60
+settling arm=b take=0 remaining=30
+settling arm=b take=0 remaining=0
+settling arm=c take=1 remaining=90
+settling arm=c take=1 remaining=60
+settling arm=c take=1 remaining=30
+settling arm=c take=1 remaining=0
+settling arm=c take=2 remaining=90
+settling arm=c take=2 remaining=60
+settling arm=c take=2 remaining=30
+settling arm=c take=2 remaining=0
+settling arm=b take=3 remaining=90
+settling arm=b take=3 remaining=60
+settling arm=b take=3 remaining=30
+settling arm=b take=3 remaining=0

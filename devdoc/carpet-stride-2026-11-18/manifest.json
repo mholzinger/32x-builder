@@ -1,0 +1,175 @@
+{
+  "source_sha256": "bfaf9879c3fd7cd3d346169acc4c5702a3e5452fdbe10ad71e3210e21064eae4",
+  "experiment": "carpet-stride",
+  "resolution": "full",
+  "roms": [
+    {
+      "file": "corridor-0.32x",
+      "scene": 1,
+      "hardware_divide": true,
+      "quiet_audio_fill": true,
+      "flags": {
+        "12": 0,
+        "9": 1,
+        "10": 1,
+        "13": 1,
+        "14": 2,
+        "18": 1,
+        "27": 1,
+        "28": 1,
+        "29": 0,
+        "30": 1,
+        "32": 0,
+        "33": 0
+      },
+      "sha256": "fef2b77dcd9663817b0f065afc229c6f3528f4b1a4ee38a2c5657ec825bf122b"
+    },
+    {
+      "file": "corridor-1.32x",
+      "scene": 1,
+      "hardware_divide": true,
+      "quiet_audio_fill": true,
+      "flags": {
+        "12": 0,
+        "9": 1,
+        "10": 1,
+        "13": 1,
+        "14": 2,
+        "18": 1,
+        "27": 1,
+        "28": 1,
+        "29": 0,
+        "30": 1,
+        "32": 0,
+        "33": 1
+      },
+      "sha256": "7510afb5e17c9a302925104b79de314b9a906a13e5047faba7fd61cc787cf29d"
+    },
+    {
+      "file": "room-0.32x",
+      "scene": 2,
+      "hardware_divide": true,
+      "quiet_audio_fill": true,
+      "flags": {
+        "12": 0,
+        "9": 1,
+        "10": 1,
+        "13": 1,
+        "14": 2,
+        "18": 1,
+        "27": 2,
+        "28": 1,
+        "29": 0,
+        "30": 1,
+        "32": 0,
+        "33": 0
+      },
+      "sha256": "15fca758fb2d747e4cc9d2cbc11d5e4d535b2d8e62c4ef50da4f61dc9ae314a3"
+    },
+    {
+      "file": "room-1.32x",
+      "scene": 2,
+      "hardware_divide": true,
+      "quiet_audio_fill": true,
+      "flags": {
+        "12": 0,
+        "9": 1,
+        "10": 1,
+        "13": 1,
+        "14": 2,
+        "18": 1,
+        "27": 2,
+        "28": 1,
+        "29": 0,
+        "30": 1,
+        "32": 0,
+        "33": 1
+      },
+      "sha256": "84a1024b9ca378d72a19a348d3a7e0d15d56c3e907478f60c6c0882973c92201"
+    },
+    {
+      "file": "crawl-0.32x",
+      "scene": 3,
+      "hardware_divide": true,
+      "quiet_audio_fill": true,
+      "flags": {
+        "12": 0,
+        "9": 1,
+        "10": 1,
+        "13": 1,
+        "14": 2,
+        "18": 1,
+        "27": 3,
+        "28": 1,
+        "29": 0,
+        "30": 1,
+        "32": 0,
+        "33": 0
+      },
+      "sha256": "762c15ed1716b917f771dc10673497b22dca40f63134e682e1ad3d0bda458296"
+    },
+    {
+      "file": "crawl-1.32x",
+      "scene": 3,
+      "hardware_divide": true,
+      "quiet_audio_fill": true,
+      "flags": {
+        "12": 0,
+        "9": 1,
+        "10": 1,
+        "13": 1,
+        "14": 2,
+        "18": 1,
+        "27": 3,
+        "28": 1,
+        "29": 0,
+        "30": 1,
+        "32": 0,
+        "33": 1
+      },
+      "sha256": "1bc4eb623bdee8e9d849120d124d881d1eacc577cc338a6109d4337fbfe887bd"
+    },
+    {
+      "file": "partitions-0.32x",
+      "scene": 4,
+      "hardware_divide": true,
+      "quiet_audio_fill": true,
+      "flags": {
+        "12": 0,
+        "9": 1,
+        "10": 1,
+        "13": 1,
+        "14": 2,
+        "18": 1,
+        "27": 4,
+        "28": 1,
+        "29": 0,
+        "30": 1,
+        "32": 0,
+        "33": 0
+      },
+      "sha256": "976cc08391b4f1b4ec25c53d4fbab999f2f668b0ea295c3b445485ce64a2727b"
+    },
+    {
+      "file": "partitions-1.32x",
+      "scene": 4,
+      "hardware_divide": true,
+      "quiet_audio_fill": true,
+      "flags": {
+        "12": 0,
+        "9": 1,
+        "10": 1,
+        "13": 1,
+        "14": 2,
+        "18": 1,
+        "27": 4,
+        "28": 1,
+        "29": 0,
+        "30": 1,
+        "32": 0,
+        "33": 1
+      },
+      "sha256": "fa4a07596652b33436d4b2b56f306dfac14ac1d1eb7e94c8098ce2eb1c076383"
+    }
+  ]
+}

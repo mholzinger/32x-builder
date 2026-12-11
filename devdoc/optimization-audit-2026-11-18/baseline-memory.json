@@ -1,0 +1,71 @@
+{
+  "symbols": "/tmp/optimization-baseline-2026-11-18.lst",
+  "sdram": "/tmp/optimization-baseline-full.bin",
+  "counters": {
+    "prof_pass_clear": {
+      "address": "0x0600d50c",
+      "bytes": 2,
+      "value": 0
+    },
+    "prof_pass_ceil": {
+      "address": "0x0600d50a",
+      "bytes": 2,
+      "value": 529
+    },
+    "prof_pass_carpet": {
+      "address": "0x0600d508",
+      "bytes": 2,
+      "value": 2225
+    },
+    "prof_pass_walls": {
+      "address": "0x0600d506",
+      "bytes": 2,
+      "value": 4440
+    },
+    "prof_pass_slab": {
+      "address": "0x0600d504",
+      "bytes": 2,
+      "value": 375
+    },
+    "prof_pass_ovl": {
+      "address": "0x0600d502",
+      "bytes": 2,
+      "value": 0
+    },
+    "prof_pass_sprite": {
+      "address": "0x0600d4fe",
+      "bytes": 2,
+      "value": 290
+    },
+    "prof_pass_lights": {
+      "address": "0x0600d4fc",
+      "bytes": 2,
+      "value": 222
+    },
+    "prof_primary_idle_ticks": {
+      "address": "0x0600d510",
+      "bytes": 2,
+      "value": 2
+    },
+    "prof_primary_half_ticks": {
+      "address": "0x0600d512",
+      "bytes": 2,
+      "value": 7738
+    },
+    "prof_wall_lut_ticks": {
+      "address": "0x0600b798",
+      "bytes": 2,
+      "value": 350
+    },
+    "prof_pace_hold": {
+      "address": "0x0600c8a4",
+      "bytes": 2,
+      "value": 0
+    },
+    "prof_fill_ticks": {
+      "address": "0x0601a338",
+      "bytes": 2,
+      "value": 508
+    }
+  }
+}

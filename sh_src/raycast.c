@@ -3,8 +3,12 @@
 #include "shared.h"
 #include "menu.h"
 #include "sh2_asm.h"
+#include "carpet_stride.h"
+#include "sound.h"
+#include "dispatch_profile.h"
 #include "diag_cfg.h"
 #include "furniture_lab.h"
+#include "furniture_near.h"
 #include "furniture_mac_config.h"
 #include <sh2zam/divu_experimental.h>
 #include "sin_table.h"
@@ -26,10 +30,11 @@
 /* THE definition of the diagnostic config block. Every flag's meaning, the
  * magic-offset trap and the non-zero shipping defaults are documented once in
  * diag_cfg.h; this is only the storage. Keep the initializer DIAG_CFG_SIZE
- * bytes wide: bytes 0-7 are the magic, 8..31 the flags. */
+ * bytes wide: bytes 0-7 are the magic, the remainder are flags. */
 const volatile uint8_t diag_cfg[DIAG_CFG_SIZE] = {'D','I','A','G','C','F','G','1',
                                        0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0,
-                                       0,0,0,0, 1,0,1,0};
+                                       0,0,0,0, 1,0,1,0, 1,0,2,0,0,1,
+                                       [DIAG_FURNITURE_NEAR_REJECT] = 1};
 
 /* Player spawn — south end of the col-16 spine corridor in the
  * hand-tuned 32x32 Backrooms map. Walls flank tightly at cols 15/17
@@ -4800,17 +4805,19 @@ static int box_nearer(const cbox_t *mb, int ia, int ib, const int32_t *e) {
     return 0;                    /* touching on every axis: order is a no-op */
 }
 
+volatile uint16_t prof_furniture_vertices; /* primary-only diagnostic count */
+
 __attribute__((noinline))
-static void boxmodel_order(const cbox_t *mb, int n, fx_t eox, fx_t eoy,
-                           fx_t fc, fx_t fs, fx_t world_h, uint8_t eye_h,
-                           uint8_t *ord) {
+static int boxmodel_order(const cbox_t *mb, int n, fx_t eox, fx_t eoy,
+                          fx_t fc, fx_t fs, fx_t world_h, int col_start,
+                          uint8_t *ord, fx_t plane_x, fx_t plane_y, fx_t inv_det) {
     /* Eye into model space: un-rotate about the object centre by the facing
      * (inverse of the per-vertex rx/rz rotation), then scale to model units.
      * Height comes from eye_h, the same value that drives `focal`. */
     fx_t inv_wh = fx_div_hw(FX_ONE, world_h);
     int32_t e[3];
     e[0] = FX_MUL(FX_MUL(eox, fc) - FX_MUL(eoy, fs), inv_wh) >> 8;
-    e[1] = FX_MUL((fx_t)eye_h << 8, inv_wh) >> 8;
+    e[1] = FX_MUL((fx_t)SHARED_UC->eye_h << 8, inv_wh) >> 8;
     e[2] = FX_MUL(FX_MUL(eox, fs) + FX_MUL(eoy, fc), inv_wh) >> 8;
     for (int i = 0; i < n; i++) ord[i] = (uint8_t)i;
     for (int i = 1; i < n; i++) {              /* insertion sort, far -> near */
@@ -4821,6 +4828,20 @@ static void boxmodel_order(const cbox_t *mb, int n, fx_t eox, fx_t eoy,
         }
         ord[j] = v;
     }
+    int visible = n;
+    if (diag_cfg[DIAG_FURNITURE_NEAR_REJECT]) {
+        /* Compact after sorting to preserve the paint order of survivors. */
+        visible = 0;
+        for (int i = 0; i < n; i++) {
+            unsigned box = ord[i];
+            if (furniture_depth_upper(&mb[box], world_h, -eox, -eoy, fc, fs,
+                    plane_x, plane_y, inv_det) >= FURNITURE_NEAR_DEPTH)
+                ord[visible++] = (uint8_t)box;
+        }
+    }
+    if (col_start == 0 && diag_cfg[DIAG_GAMEPLAY_BENCH])
+        prof_furniture_vertices += visible * 8;
+    return visible;
 }
 
 /* Forward decl: tex_tri is defined just below draw_chair_3d, but the
@@ -5015,7 +5036,7 @@ static void draw_panel_face(uint8_t *fb, int col_start, int col_end,
 #if FURNITURE_MAC_EXPERIMENT
 __attribute__((used)) const char furniture_mac_feature[8] = {'F','U','R','N','M','A','C','1'};
 #endif
-volatile uint16_t prof_furniture_vertices; /* primary-only diagnostic count */
+__attribute__((used)) const char furniture_near_feature[8] = {'F','U','R','N','N','E','A','1'};
 
 static void draw_chair_3d(int i, int col_start, int col_end,
         fx_t px, fx_t py, fx_t dirX, fx_t dirY, fx_t planeX, fx_t planeY,
@@ -5039,7 +5060,7 @@ static void draw_chair_3d(int i, int col_start, int col_end,
      * fires in legal positions — faces render all the way to contact.
      * The old 0.25 dropped the FRONT faces while the player was still
      * legally outside the hitbox: 'visually clips through the chair'. */
-    const fx_t NEARC = FX(0.08);
+    const fx_t NEARC = FURNITURE_NEAR_DEPTH;
 #if FURNITURE_MAC_EXPERIMENT
     /* Diagnostic 29=3: immutable scaled ROM mesh + prepared MAC, corrected
      * back to the engine's separate product floors. Both CPUs own their
@@ -5066,11 +5087,9 @@ static void draw_chair_3d(int i, int col_start, int col_end,
      * then appended box by box and NOT re-sorted: a convex box's visible faces
      * cannot overlap each other. See boxmodel_order. */
     uint8_t border[BX_MAXBOXES];
-    boxmodel_order(mboxes, mnboxes, px - cx, py - cy, fc, fs, world_h,
-                   SHARED_UC->eye_h, border);
-
-    if (col_start == 0 && diag_cfg[DIAG_GAMEPLAY_BENCH]) prof_furniture_vertices += mnboxes * 8;
-    for (int bo = 0; bo < mnboxes; bo++) {
+    int boxes_remaining = boxmodel_order(mboxes, mnboxes, px - cx, py - cy,
+        fc, fs, world_h, col_start, border, planeX, planeY, inv_det);
+    for (int bo = 0; bo < boxes_remaining; bo++) {
         int b = border[bo];
         const cbox_t *bx = &mboxes[b];
         int csx[8], csy[8], cclip[8];
@@ -8103,7 +8122,12 @@ void raycast_draw_tail(int col_start, int col_end) {
  * from the shared snapshot so the secondary can run it alongside the
  * ceiling grid pass on the top half (disjoint framebuffer regions,
  * no race). */
+__attribute__((used)) const char carpet_stride_capability[8] = {
+    'F','L','O','O','R','D','V','1'
+};
+
 RAMTEXT void raycast_draw_carpet(int col_start, int col_end) {
+    const int stride_hw = diag_cfg[DIAG_CARPET_STRIDE_HW];
     fx_t px = SHARED_UC->player.x;
     fx_t py = SHARED_UC->player.y;
     uint8_t angle = (uint8_t)SHARED_UC->player.angle;
@@ -8216,8 +8240,11 @@ RAMTEXT void raycast_draw_carpet(int col_start, int col_end) {
                                       (uint32_t)p);
         fx_t worldX = px + FX_MUL(rowDist, leftDirX);
         fx_t worldY = py + FX_MUL(rowDist, leftDirY);
-        fx_t stepX  = FX_MUL(rowDist, rightDirX - leftDirX) / SCREEN_W;
-        fx_t stepY  = FX_MUL(rowDist, rightDirY - leftDirY) / SCREEN_W;
+        fx_t spanX = FX_MUL(rowDist, rightDirX - leftDirX);
+        fx_t spanY = FX_MUL(rowDist, rightDirY - leftDirY);
+        _Static_assert(SCREEN_W == 320, "carpet stride divisor");
+        fx_t stepX = stride_hw ? carpet_stride_div(spanX) : spanX / SCREEN_W;
+        fx_t stepY = stride_hw ? carpet_stride_div(spanY) : spanY / SCREEN_W;
         uint8_t dark_c = (uint8_t)(FLOOR_BASE + base_shade + 2);
 
         /* Distance-based screen-stamp step (LOD). Each carpet stain is
@@ -8703,7 +8730,20 @@ draw_door_column(uint8_t *fb, int col, int hr, fx_t along, int flip,
     }
 }
 
-RAMTEXT void raycast_draw_walls(int col_start, int col_end) {
+__attribute__((used)) const char wall_audio_capability[8] = {
+    'W','A','L','L','P','W','M','2'
+};
+/* Diagnostic subpass probes never drive rendering, balancing or audio. */
+__attribute__((used)) const char wall_profile_capability[8] = {
+    'W','A','L','L','P','R','F','1'
+};
+static inline uint16_t wall_profile_clock(int enabled) {
+    return enabled ? prof_frt_read() : 0;
+}
+RAMTEXT __attribute__((noinline,noclone)) void raycast_draw_walls(
+    int col_start, int col_end, int audio_checkpoints) {
+    uint16_t audio_clock = audio_checkpoints >= 2 ? prof_frt_read() : 0;
+    int wall_detail = !diag_cfg[DIAG_WALL_TIMERS_OFF];
     int dda_steps = 0, dda_fat = 0;   /* per-frame DDA profiling (HUD D/E) */
     int efg_kept = 0, runwalk = 0, ovl_cols = 0, promote_cols = 0;
     uint16_t ovl_px_acc = 0;          /* overlay pixel-loop ticks (setup = O - this) */
@@ -8837,6 +8877,22 @@ RAMTEXT void raycast_draw_walls(int col_start, int col_end) {
     int lod_near_cs = (!balanced && lod && (SHARED_UC->is_walking || SHARED_UC->is_turning
                                || SHARED_UC->wall_dense)) ? 2 : 1;
     for (int qcol = col_start; qcol < col_end; qcol += 4) {
+        /* Only the secondary may pump. Stop between complete quads, before
+         * any per-column DIVU operation starts; no renderer state is published
+         * or discarded. A long wall pass can exceed the 64ms PWM deadline.
+         * This is a column bound, not a hard elapsed-time guarantee. */
+        if (audio_checkpoints >= 2) {
+            /* The unconditional arm fixes starvation but charges healthy
+             * short passes for extra refills (measured crouch regression).
+             * Check the on-chip clock per quad; service only long wall spans.
+             * 8000 ticks is ~44.5ms, leaving slack inside the 64ms buffer.
+             * A single expensive quad can still exceed that slack. */
+            uint16_t now = prof_frt_read();
+            if ((uint16_t)(now - audio_clock) >= 8000u) {
+                amb_pump();
+                audio_clock = prof_frt_read();
+            }
+        } else if (audio_checkpoints && ((qcol - col_start) & 15) == 0) amb_pump();
         int cstep_q = cstep0;
         if (lod) {
             /* QUARTER NERFED OUT OF LOD (measured 2026-08-06). The far tier used
@@ -8935,7 +8991,7 @@ RAMTEXT void raycast_draw_walls(int col_start, int col_end) {
             slab_offy = FX_MUL(rayDirX, slab_pby);
         }
         int em_valid_ = 0;
-        uint16_t dda_t0_ = prof_frt_read();
+        uint16_t dda_t0_ = wall_profile_clock(wall_detail);
         int side = 0;
         int hit = 0;
         int hit_cell = 0;          /* world_map value at the hit (2 = black exit) */
@@ -8983,8 +9039,22 @@ RAMTEXT void raycast_draw_walls(int col_start, int col_end) {
              * every column of every frame and paying it only near partitions. */
             dda_steps++;
             int gb = (side << 1) | (((side == 0) ? stepX : stepY) > 0);
-            uint8_t pgate = (uint8_t)(pedge_cell[mapY][mapX] >> gb);
-            if ((pgate & 0x11) && part_diag != 2) {   /* diag 2: price the pass with no slabs */
+            /* SH-2 has no variable-shift instruction, so `cell >> gb` with a
+             * runtime gb compiles to a call to libgcc ___ashrsi3 ON EVERY DDA
+             * STEP. It is in the shipped ROM at _raycast_draw_walls+0xa42,
+             * right before the `tst #17` below. gate_both[] replaces the shift
+             * with one indexed byte load for the hot test; the shift still
+             * happens inside the branch, where it runs only near partitions.
+             * Measured on the SH7604 RTL bench: 89.7 -> 62.0 cycles per DDA
+             * step there, but that build spills four registers around the call
+             * and this one does not, so expect less here. */
+            static const uint8_t gate_both[4] = { 0x11, 0x22, 0x44, 0x88 };
+            uint8_t cellv = pedge_cell[mapY][mapX];
+            int gate_hit = diag_cfg[DIAG_PEDGE_GATE_MASK]
+                         ? ((cellv & gate_both[gb]) != 0)
+                         : (((cellv >> gb) & 0x11) != 0);
+            if (gate_hit && part_diag != 2) {   /* diag 2: price the pass with no slabs */
+                uint8_t pgate = (uint8_t)(cellv >> gb);
                 if (pgate & 0x10) dda_fat++;
                 /* SIDE FACE: the DDA just crossed a flagged centerline — the
                  * slab's near face sits PART_HALF_THICK before it along the
@@ -9266,7 +9336,7 @@ RAMTEXT void raycast_draw_walls(int col_start, int col_end) {
             if (world_map[mapY][mapX]) { hit = 1; hit_cell = world_map[mapY][mapX]; break; }
             if (sideDistX > MAX_VIEW_DIST && sideDistY > MAX_VIEW_DIST) break;
         }
-        dda_acc_ += (uint16_t)(prof_frt_read() - dda_t0_);
+        dda_acc_ += (uint16_t)(wall_profile_clock(wall_detail) - dda_t0_);
         /* Do NOT continue on !hit yet — even when the DDA bails because
          * the nearest wall is past MAX_VIEW_DIST, a partition can still
          * be right in front of the player. Initialize perpDist to
@@ -9767,7 +9837,7 @@ RAMTEXT void raycast_draw_walls(int col_start, int col_end) {
 
         fx_t tex_step = (fx_t)divu_read();
         fx_t tex_pos  = (fx_t)(drawStart - wall_top) * tex_step;
-        uint16_t em_=prof_frt_read(); em_valid_=1;
+        uint16_t em_=wall_profile_clock(wall_detail); em_valid_=1;
         uint8_t *p = (uint8_t *)fb + col + drawStart * SCREEN_W;
         /* Record this anchor's drawn silhouette for the SEAMS=SMOOTH post-pass.
          * We're past every void/hidden/see-over goto, so a solid wall WILL fill
@@ -10069,7 +10139,7 @@ RAMTEXT void raycast_draw_walls(int col_start, int col_end) {
          * baseboard so it reads identical — just shorter. Only reached for the
          * see-over case (lobby T-stem); free-standing dividers were promoted to
          * the fast main path above (fg_hit cleared). */
-        if (em_valid_) emit_acc_ += (uint16_t)(prof_frt_read()-em_);
+        if (em_valid_) emit_acc_ += (uint16_t)(wall_profile_clock(wall_detail)-em_);
         overlay_pass: ;
         {
             uint16_t ovl_t0 = fg_n ? prof_frt_read() : 0;
@@ -10772,13 +10842,15 @@ RAMTEXT void raycast_clear_half(int col_start, int col_end) {
 
 void raycast_render(void) {
     uint16_t prof_start = prof_frt_read();
+    const int audit_dispatch = prof_dispatch_active;
+    uint16_t half_command_start = 0;
     vp_apply();
     /* diag_cfg[DIAG_BENCH_POSE]==2: the benchmark freezes input, so the stillness ratchet
      * would correctly ratchet to FULL and the motion-gated resolution paths
      * would never arm. Claim motion HERE, before the resolution decision
      * reads it -- asserting it later (at the pose publish) was too late and
      * made the shipping AUTO path measure as if it never engaged. */
-    if (diag_cfg[DIAG_BENCH_POSE] == 2) {
+    if (diag_cfg[DIAG_BENCH_POSE] == 2 || diag_cfg[DIAG_BENCH_POSE] == 3) {
         /* is_walking is a file static derived from real player movement, and
          * the benchmark freezes input, so it reads 0 and the stillness
          * ratchet pins FULL. Set the static itself, not just the shared
@@ -11096,6 +11168,7 @@ void raycast_render(void) {
         raycast_clear_fill();
         prof_fill_ticks = (uint16_t)(prof_frt_read() - f0);
     }
+    if (audit_dispatch) half_command_start = prof_frt_read();
     MARS_SYS_COMM4 = MARS_CMD_HALF;
 
     /* WALLS=SERL diagnostic: let the secondary finish its whole half BEFORE
@@ -11121,7 +11194,7 @@ void raycast_render(void) {
     { uint16_t n = prof_frt_read(); prof_pass_ceil   = (uint16_t)(n - pp); pp = n; }
     raycast_draw_carpet(g_vp_x0, split);
     { uint16_t n = prof_frt_read(); prof_pass_carpet = (uint16_t)(n - pp); pp = n; }
-    raycast_draw_walls(g_vp_x0, split);
+    raycast_draw_walls(g_vp_x0, split, 0);
     { uint16_t n = prof_frt_read(); prof_pass_walls  = (uint16_t)(n - pp); }
     /* OD — wall coverage as a percent of this half's screen area. seam_top/bot
      * hold each column's wall extent and are reset to -1 per frame, so this is a
@@ -11141,6 +11214,7 @@ void raycast_render(void) {
 
     uint16_t idle_start = prof_frt_read();
     prof_primary_half_ticks = (uint16_t)(idle_start - prof_start);
+    int half_waited = audit_dispatch && MARS_SYS_COMM4 != MARS_CMD_NONE;
     while (MARS_SYS_COMM4 != MARS_CMD_NONE) {
         /* Throttle the primary-side ACK wait to reduce 68K-bridge
          * pressure — bare-loop polling at ~5M reads/sec was lining
@@ -11153,7 +11227,11 @@ void raycast_render(void) {
                              "nop\n\tnop\n\tnop\n\tnop\n\t"
                              "nop\n\tnop\n\tnop\n\tnop");
     }
-    prof_primary_idle_ticks = (uint16_t)(prof_frt_read() - idle_start);
+    uint16_t half_ack_observed = prof_frt_read();
+    prof_primary_idle_ticks = (uint16_t)(half_ack_observed - idle_start);
+    if (audit_dispatch) dispatch_profile_record(0,
+        (uint16_t)(half_ack_observed-half_command_start),
+        SHARED_UC->secondary_render_ticks,prof_primary_idle_ticks,half_waited);
 
     /* Commit any reordered stores from the non-volatile draw loops before
      * the next swapBuffers() makes them visible via the VDP page flip. */
@@ -11212,6 +11290,7 @@ void raycast_render(void) {
     SHARED_UC->sprite_split = (uint16_t)sprite_split;
 
     uint16_t ps = prof_frt_read();
+    uint16_t ps_command_start = ps;
     MARS_SYS_COMM4 = MARS_CMD_TAIL;          /* secondary: tail [split,W) + sprites [sprite_split,W) */
     raycast_draw_tail(g_vp_x0, split);             /* primary:   tail        [0,split)  */
     { uint16_t n = prof_frt_read(); prof_pass_slab = (uint16_t)(n - ps); ps = n; }
@@ -11223,11 +11302,19 @@ void raycast_render(void) {
     { uint16_t n = prof_frt_read(); prof_pass_sprite = (uint16_t)(n - ps); prof_post_mark = n; }
     /* Barrier: wait for the secondary to finish its tail+sprite half before the
      * page flip makes the frame visible. */
+    uint16_t tail_wait_start = audit_dispatch ? prof_frt_read() : 0;
+    int tail_waited = audit_dispatch && MARS_SYS_COMM4 != MARS_CMD_NONE;
     while (MARS_SYS_COMM4 != MARS_CMD_NONE) {
         __asm__ __volatile__("nop\n\tnop\n\tnop\n\tnop\n\t"
                              "nop\n\tnop\n\tnop\n\tnop\n\t"
                              "nop\n\tnop\n\tnop\n\tnop\n\t"
                              "nop\n\tnop\n\tnop\n\tnop");
+    }
+
+    if (audit_dispatch) {
+        uint16_t ack = prof_frt_read();
+        dispatch_profile_record(1,(uint16_t)(ack-ps_command_start),
+            SHARED_UC->secondary_tail_ticks,(uint16_t)(ack-tail_wait_start),tail_waited);
     }
 
     /* FRAME GUARD. The four main passes clip to the viewport, but the

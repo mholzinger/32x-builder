@@ -1,0 +1,172 @@
+[
+  {
+    "pose": "walking",
+    "scene": "corridor",
+    "byte_difference": [
+      436646
+    ],
+    "geometry_bank0_rows_70_223_equal": true,
+    "audio_underruns": [
+      0,
+      0
+    ],
+    "means": [
+      {
+        "G": 529,
+        "R": 9412,
+        "V100": 500,
+        "W": 4396,
+        "L": 358,
+        "C": 0,
+        "samples": 64,
+        "scene": 1
+      },
+      {
+        "G": 529,
+        "R": 9421,
+        "V100": 500,
+        "W": 4396,
+        "L": 357,
+        "C": 0,
+        "samples": 64,
+        "scene": 1
+      }
+    ]
+  },
+  {
+    "pose": "walking",
+    "scene": "crawl",
+    "byte_difference": [
+      436646
+    ],
+    "geometry_bank0_rows_70_223_equal": true,
+    "audio_underruns": [
+      0,
+      0
+    ],
+    "means": [
+      {
+        "G": 1656,
+        "R": 17149,
+        "V100": 700,
+        "W": 2263,
+        "L": 0,
+        "C": 0,
+        "samples": 64,
+        "scene": 3
+      },
+      {
+        "G": 1656,
+        "R": 17149,
+        "V100": 700,
+        "W": 2263,
+        "L": 0,
+        "C": 0,
+        "samples": 64,
+        "scene": 3
+      }
+    ]
+  },
+  {
+    "pose": "walking",
+    "scene": "partitions",
+    "byte_difference": [
+      436646
+    ],
+    "geometry_bank0_rows_70_223_equal": true,
+    "audio_underruns": [
+      0,
+      0
+    ],
+    "means": [
+      {
+        "G": 419,
+        "R": 12799,
+        "V100": 600,
+        "W": 5492,
+        "L": 0,
+        "C": 621,
+        "samples": 64,
+        "scene": 4
+      },
+      {
+        "G": 419,
+        "R": 12820,
+        "V100": 600,
+        "W": 5492,
+        "L": 0,
+        "C": 621,
+        "samples": 64,
+        "scene": 4
+      }
+    ]
+  },
+  {
+    "pose": "walking",
+    "scene": "room",
+    "byte_difference": [
+      436646
+    ],
+    "geometry_bank0_rows_70_223_equal": true,
+    "audio_underruns": [
+      0,
+      0
+    ],
+    "means": [
+      {
+        "G": 1947,
+        "R": 9680,
+        "V100": 500,
+        "W": 2291,
+        "L": 0,
+        "C": 0,
+        "samples": 64,
+        "scene": 2
+      },
+      {
+        "G": 1947,
+        "R": 9686,
+        "V100": 500,
+        "W": 2291,
+        "L": 0,
+        "C": 0,
+        "samples": 64,
+        "scene": 2
+      }
+    ]
+  },
+  {
+    "pose": "crouch",
+    "scene": "crawl",
+    "byte_difference": [
+      436646
+    ],
+    "geometry_bank0_rows_70_223_equal": true,
+    "audio_underruns": [
+      0,
+      0
+    ],
+    "means": [
+      {
+        "G": 1370,
+        "R": 16223,
+        "V100": 700,
+        "W": 2263,
+        "L": 0,
+        "C": 0,
+        "samples": 64,
+        "scene": 3
+      },
+      {
+        "G": 1370,
+        "R": 16223,
+        "V100": 700,
+        "W": 2263,
+        "L": 0,
+        "C": 0,
+        "samples": 64,
+        "scene": 3
+      }
+    ]
+  }
+]

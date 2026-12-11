@@ -1,0 +1,11 @@
+d592811d5a78ca8b6d80b7fddf92765afbc8d80a160556e0bd7b778135794b99  /media/usb1/Games/S32X/autoplay-crouch-a.32x
+3c6a5f88cb19de14dd4b15fac004c0bb80d9bbbdc5143a4f655e4535a76896ff  /media/usb1/Games/S32X/autoplay-crouch-b.32x
+25b4f4ca4bbe2b6376365ed60315cbf0c9b816c64eccd287a241e5cc05d21f4e  /media/usb1/Games/S32X/autoplay-crouch-c.32x
+settling arm=b take=0 remaining=30
+settling arm=b take=0 remaining=0
+settling arm=c take=1 remaining=30
+settling arm=c take=1 remaining=0
+settling arm=c take=2 remaining=30
+settling arm=c take=2 remaining=0
+settling arm=b take=3 remaining=30
+settling arm=b take=3 remaining=0

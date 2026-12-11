@@ -1,0 +1,259 @@
+{
+  "host": "mister.office.local",
+  "route_verified": true,
+  "expected_route_hash": 2203378607,
+  "samples_per_capture": 128,
+  "experiments": {
+    "timed-later": {
+      "baseline": {
+        "takes": [
+          0,
+          3
+        ],
+        "mean_vblanks_by_run": [
+          8.703125,
+          8.71875
+        ],
+        "p95_vblanks_by_run": [
+          11,
+          11
+        ],
+        "max_vblanks_by_run": [
+          11,
+          11
+        ],
+        "underruns_by_run": [
+          39,
+          35
+        ],
+        "render_raw_valid": true
+      },
+      "candidate": {
+        "takes": [
+          1,
+          2
+        ],
+        "mean_vblanks_by_run": [
+          8.6484375,
+          8.6328125
+        ],
+        "p95_vblanks_by_run": [
+          11,
+          10
+        ],
+        "max_vblanks_by_run": [
+          11,
+          11
+        ],
+        "underruns_by_run": [
+          0,
+          0
+        ],
+        "render_raw_valid": true
+      }
+    }
+  },
+  "captures": [
+    {
+      "capture": "20261119_205736-autoplay-later-b-t0.png",
+      "sha256": "168a83e766a9f4b90d0925950eb872d66ae88428081f958c71b756dcc5f3ed4d",
+      "rom_sha256": "65059d23dc600702e53f5bac8c0b0a1eecd4bcc66e9c66ed63181c388691f188",
+      "route_verified": true,
+      "route_hash": 2203378607,
+      "completed_steps": 640,
+      "underruns": 39,
+      "invalid_render_intervals": 0,
+      "raw_render_ticks_valid": true,
+      "render_ticks": {
+        "p50_nearest_rank": 23984,
+        "p95_nearest_rank": 29961,
+        "maximum": 30850
+      },
+      "delivered_vblanks": {
+        "p50_nearest_rank": 9,
+        "p95_nearest_rank": 11,
+        "maximum": 11
+      },
+      "vblank_histogram": {
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 0,
+        "6": 0,
+        "7": 18,
+        "8": 45,
+        "9": 29,
+        "10": 29,
+        "11": 7,
+        "12": 0,
+        "13": 0,
+        "14": 0,
+        "15": 0,
+        "16+": 0
+      },
+      "last_error_step": 639,
+      "last_error_seed": 2673524512,
+      "arm": "b",
+      "take": 0,
+      "distribution": {
+        "samples": 128,
+        "mean": 8.703125,
+        "median": 9.0,
+        "tail_censored": false
+      },
+      "outside_summary_rgb_sha256": "6b9238b568417de570d774f4e7abcf5ec431d561aa9a4853645da81fc41bd2e6"
+    },
+    {
+      "capture": "20261119_205938-autoplay-later-c-t1.png",
+      "sha256": "bfdcc27983b125598f20e77c111ff43edd7f2ef9c7f1a9b8093440843534eac8",
+      "rom_sha256": "788f840ffbcde85f08354af36eaa758500a5897dbc70626a13297be32ce0c624",
+      "route_verified": true,
+      "route_hash": 2203378607,
+      "completed_steps": 640,
+      "underruns": 0,
+      "invalid_render_intervals": 0,
+      "raw_render_ticks_valid": true,
+      "render_ticks": {
+        "p50_nearest_rank": 23987,
+        "p95_nearest_rank": 29905,
+        "maximum": 30846
+      },
+      "delivered_vblanks": {
+        "p50_nearest_rank": 8,
+        "p95_nearest_rank": 11,
+        "maximum": 11
+      },
+      "vblank_histogram": {
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 0,
+        "6": 1,
+        "7": 16,
+        "8": 48,
+        "9": 32,
+        "10": 24,
+        "11": 7,
+        "12": 0,
+        "13": 0,
+        "14": 0,
+        "15": 0,
+        "16+": 0
+      },
+      "last_error_step": null,
+      "last_error_seed": 0,
+      "arm": "c",
+      "take": 1,
+      "distribution": {
+        "samples": 128,
+        "mean": 8.6484375,
+        "median": 8.0,
+        "tail_censored": false
+      },
+      "outside_summary_rgb_sha256": "6b9238b568417de570d774f4e7abcf5ec431d561aa9a4853645da81fc41bd2e6"
+    },
+    {
+      "capture": "20261119_210140-autoplay-later-c-t2.png",
+      "sha256": "b27aba02edc974692d919e45e031077c008209bad6c16bcd3b2080ac63fbd0ab",
+      "rom_sha256": "788f840ffbcde85f08354af36eaa758500a5897dbc70626a13297be32ce0c624",
+      "route_verified": true,
+      "route_hash": 2203378607,
+      "completed_steps": 640,
+      "underruns": 0,
+      "invalid_render_intervals": 0,
+      "raw_render_ticks_valid": true,
+      "render_ticks": {
+        "p50_nearest_rank": 23975,
+        "p95_nearest_rank": 29531,
+        "maximum": 30821
+      },
+      "delivered_vblanks": {
+        "p50_nearest_rank": 8,
+        "p95_nearest_rank": 10,
+        "maximum": 11
+      },
+      "vblank_histogram": {
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 0,
+        "6": 0,
+        "7": 18,
+        "8": 49,
+        "9": 28,
+        "10": 28,
+        "11": 5,
+        "12": 0,
+        "13": 0,
+        "14": 0,
+        "15": 0,
+        "16+": 0
+      },
+      "last_error_step": null,
+      "last_error_seed": 0,
+      "arm": "c",
+      "take": 2,
+      "distribution": {
+        "samples": 128,
+        "mean": 8.6328125,
+        "median": 8.0,
+        "tail_censored": false
+      },
+      "outside_summary_rgb_sha256": "6b9238b568417de570d774f4e7abcf5ec431d561aa9a4853645da81fc41bd2e6"
+    },
+    {
+      "capture": "20261119_210342-autoplay-later-b-t3.png",
+      "sha256": "99548521819db38053c4ebe9c0079e4b4ed6d47bbbc219ef1a8f783b105c5e7c",
+      "rom_sha256": "65059d23dc600702e53f5bac8c0b0a1eecd4bcc66e9c66ed63181c388691f188",
+      "route_verified": true,
+      "route_hash": 2203378607,
+      "completed_steps": 640,
+      "underruns": 35,
+      "invalid_render_intervals": 0,
+      "raw_render_ticks_valid": true,
+      "render_ticks": {
+        "p50_nearest_rank": 24071,
+        "p95_nearest_rank": 29919,
+        "maximum": 30848
+      },
+      "delivered_vblanks": {
+        "p50_nearest_rank": 9,
+        "p95_nearest_rank": 11,
+        "maximum": 11
+      },
+      "vblank_histogram": {
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 0,
+        "6": 0,
+        "7": 18,
+        "8": 42,
+        "9": 33,
+        "10": 28,
+        "11": 7,
+        "12": 0,
+        "13": 0,
+        "14": 0,
+        "15": 0,
+        "16+": 0
+      },
+      "last_error_step": 637,
+      "last_error_seed": 2673524512,
+      "arm": "b",
+      "take": 3,
+      "distribution": {
+        "samples": 128,
+        "mean": 8.71875,
+        "median": 9.0,
+        "tail_censored": false
+      },
+      "outside_summary_rgb_sha256": "6b9238b568417de570d774f4e7abcf5ec431d561aa9a4853645da81fc41bd2e6"
+    }
+  ],
+  "outside_summary_rgb_identical": true
+}

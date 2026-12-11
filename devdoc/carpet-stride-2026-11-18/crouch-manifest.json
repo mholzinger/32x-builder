@@ -1,0 +1,49 @@
+{
+  "source_sha256": "bfaf9879c3fd7cd3d346169acc4c5702a3e5452fdbe10ad71e3210e21064eae4",
+  "experiment": "carpet-stride",
+  "resolution": "full",
+  "roms": [
+    {
+      "file": "crawl-0.32x",
+      "scene": 3,
+      "hardware_divide": true,
+      "quiet_audio_fill": true,
+      "flags": {
+        "12": 0,
+        "9": 1,
+        "10": 1,
+        "13": 1,
+        "14": 3,
+        "18": 1,
+        "27": 3,
+        "28": 1,
+        "29": 0,
+        "30": 1,
+        "32": 0,
+        "33": 0
+      },
+      "sha256": "41b3731d2bcfe6f8779d33142584cb281bd44c2a31298770fe9157744caa6dff"
+    },
+    {
+      "file": "crawl-1.32x",
+      "scene": 3,
+      "hardware_divide": true,
+      "quiet_audio_fill": true,
+      "flags": {
+        "12": 0,
+        "9": 1,
+        "10": 1,
+        "13": 1,
+        "14": 3,
+        "18": 1,
+        "27": 3,
+        "28": 1,
+        "29": 0,
+        "30": 1,
+        "32": 0,
+        "33": 1
+      },
+      "sha256": "b1ac6c2d7ebfb775bdb328c4d443b5b3a7789cbe078dee7bcb2a3449d246c547"
+    }
+  ]
+}

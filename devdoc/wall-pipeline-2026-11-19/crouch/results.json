@@ -1,0 +1,170 @@
+[
+  {
+    "capture": "20261119_221353-pipeline19-crouch-a-t0.png",
+    "sha256": "5fe4d4768f08c3a8e24517ed609d19a05fc015dd18ca67367af8abb67f91e850",
+    "rom_sha256": "9167c8cf2f752f71d40cd00b73e2617df47a6fb3ffd66141ad3fc43586b37e0a",
+    "route_verified": true,
+    "route_hash": 706387380,
+    "completed_steps": 128,
+    "underruns": 0,
+    "invalid_render_intervals": 0,
+    "raw_render_ticks_valid": true,
+    "render_ticks": {
+      "p50_nearest_rank": 16909,
+      "p95_nearest_rank": 18596,
+      "maximum": 18687
+    },
+    "delivered_vblanks": {
+      "p50_nearest_rank": 6,
+      "p95_nearest_rank": 7,
+      "maximum": 7
+    },
+    "vblank_histogram": {
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 0,
+      "6": 87,
+      "7": 33,
+      "8": 0,
+      "9": 0,
+      "10": 0,
+      "11": 0,
+      "12": 0,
+      "13": 0,
+      "14": 0,
+      "15": 0,
+      "16+": 0
+    },
+    "last_error_step": null,
+    "last_error_seed": 0,
+    "mean_delivered_vblanks": 6.275
+  },
+  {
+    "capture": "20261119_221455-pipeline19-crouch-b-t1.png",
+    "sha256": "d6a8cb17bc14a9d5785764b84def2b5a11321683075abb332d090cdf748f9493",
+    "rom_sha256": "1be20e272aab789d45972e7799057f941b91b823b48a397c0435f69782bb414f",
+    "route_verified": true,
+    "route_hash": 706387380,
+    "completed_steps": 128,
+    "underruns": 0,
+    "invalid_render_intervals": 0,
+    "raw_render_ticks_valid": true,
+    "render_ticks": {
+      "p50_nearest_rank": 16943,
+      "p95_nearest_rank": 18599,
+      "maximum": 18893
+    },
+    "delivered_vblanks": {
+      "p50_nearest_rank": 6,
+      "p95_nearest_rank": 7,
+      "maximum": 7
+    },
+    "vblank_histogram": {
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 0,
+      "6": 87,
+      "7": 33,
+      "8": 0,
+      "9": 0,
+      "10": 0,
+      "11": 0,
+      "12": 0,
+      "13": 0,
+      "14": 0,
+      "15": 0,
+      "16+": 0
+    },
+    "last_error_step": null,
+    "last_error_seed": 0,
+    "mean_delivered_vblanks": 6.275
+  },
+  {
+    "capture": "20261119_221558-pipeline19-crouch-b-t2.png",
+    "sha256": "7a5d0f197abcd77cfe5b49a238ea28de41c0aa74ab4cbbee55d14f95822715ff",
+    "rom_sha256": "1be20e272aab789d45972e7799057f941b91b823b48a397c0435f69782bb414f",
+    "route_verified": true,
+    "route_hash": 706387380,
+    "completed_steps": 128,
+    "underruns": 0,
+    "invalid_render_intervals": 0,
+    "raw_render_ticks_valid": true,
+    "render_ticks": {
+      "p50_nearest_rank": 16913,
+      "p95_nearest_rank": 18521,
+      "maximum": 18618
+    },
+    "delivered_vblanks": {
+      "p50_nearest_rank": 6,
+      "p95_nearest_rank": 7,
+      "maximum": 7
+    },
+    "vblank_histogram": {
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 1,
+      "6": 87,
+      "7": 32,
+      "8": 0,
+      "9": 0,
+      "10": 0,
+      "11": 0,
+      "12": 0,
+      "13": 0,
+      "14": 0,
+      "15": 0,
+      "16+": 0
+    },
+    "last_error_step": null,
+    "last_error_seed": 0,
+    "mean_delivered_vblanks": 6.258333333333334
+  },
+  {
+    "capture": "20261119_221700-pipeline19-crouch-a-t3.png",
+    "sha256": "ace8b22c8d330a0802d06879b73addf0793509b783bb52b40391a3ef53940392",
+    "rom_sha256": "9167c8cf2f752f71d40cd00b73e2617df47a6fb3ffd66141ad3fc43586b37e0a",
+    "route_verified": true,
+    "route_hash": 706387380,
+    "completed_steps": 128,
+    "underruns": 0,
+    "invalid_render_intervals": 0,
+    "raw_render_ticks_valid": true,
+    "render_ticks": {
+      "p50_nearest_rank": 16904,
+      "p95_nearest_rank": 18588,
+      "maximum": 18824
+    },
+    "delivered_vblanks": {
+      "p50_nearest_rank": 6,
+      "p95_nearest_rank": 7,
+      "maximum": 7
+    },
+    "vblank_histogram": {
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 0,
+      "6": 87,
+      "7": 33,
+      "8": 0,
+      "9": 0,
+      "10": 0,
+      "11": 0,
+      "12": 0,
+      "13": 0,
+      "14": 0,
+      "15": 0,
+      "16+": 0
+    },
+    "last_error_step": null,
+    "last_error_seed": 0,
+    "mean_delivered_vblanks": 6.275
+  }
+]

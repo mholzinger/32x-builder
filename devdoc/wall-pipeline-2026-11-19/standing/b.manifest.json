@@ -1,0 +1,31 @@
+{
+  "source_sha256": "5d11ced42debd08ff86ff8a68e383af194bab340739f9b4620b168b9e224f14b",
+  "sha256": "0db5eac0a2f3e86ab3c15cf4e07e99f98d3d3d0894929e37f37b830a7a589695",
+  "mode": "replay",
+  "seed": 19088743,
+  "steps": 128,
+  "skip_steps": 0,
+  "flags": {
+    "9": 0,
+    "13": 8,
+    "18": 0,
+    "28": 1,
+    "30": 1,
+    "32": 1,
+    "34": 2,
+    "35": 2,
+    "36": 0,
+    "37": 1
+  },
+  "policy": "balanced; split=adaptive; pacing=on; metrics off; audio on",
+  "expected_route_hash": 1496895023,
+  "trace_sha256": "1338d992472043c6a54a5610dda9f9f7a51614bfae9e444cf2814b4a1a84bf33",
+  "wall_pipeline": {
+    "kernel_offset": 1499600,
+    "patch_offset": 1499654,
+    "original_arm": "candidate",
+    "arm": "candidate",
+    "before": "47108fe232bc",
+    "after": "47108fe232bc"
+  }
+}

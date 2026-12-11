@@ -1,0 +1,398 @@
+[
+  {
+    "pose": "walking",
+    "scene": "corridor",
+    "one_byte_difference": [
+      436628
+    ],
+    "rom_sha256": [
+      "d1db01176dbf132e315e703e6cd9a355e185a963e3fea23dc3fe7730fe11ade6",
+      "92cd4e58ca45cee86fd56487f70d66b9be16cad0bc67e88151cd8753daff46aa"
+    ],
+    "audio": {
+      "amb_pwm_buf": {
+        "identical": true,
+        "sha256": [
+          "c65c75c2730d6b910db51a20180878350bbbb45c11df3dfedd676776defd602a",
+          "c65c75c2730d6b910db51a20180878350bbbb45c11df3dfedd676776defd602a"
+        ]
+      },
+      "step_pos_fx": {
+        "identical": true,
+        "values": [
+          1230961922,
+          1230961922
+        ]
+      },
+      "crawl_frac": {
+        "identical": true,
+        "values": [
+          0,
+          0
+        ]
+      },
+      "crawl_pos": {
+        "identical": true,
+        "values": [
+          0,
+          0
+        ]
+      },
+      "amb_buf_needs_fill": {
+        "identical": true,
+        "values": [
+          0,
+          0
+        ]
+      },
+      "amb_current_buf_idx": {
+        "identical": true,
+        "values": [
+          1,
+          1
+        ]
+      },
+      "amb_underruns_storage": {
+        "identical": true,
+        "values": [
+          0,
+          0
+        ]
+      }
+    },
+    "geometry_rows_70_223_equal_by_bank": [
+      true,
+      true
+    ]
+  },
+  {
+    "pose": "walking",
+    "scene": "room",
+    "one_byte_difference": [
+      436628
+    ],
+    "rom_sha256": [
+      "2ceb311aec45134f97a62e1e9d5f39592c3ea84804edc0ca19463cddfdcb26a0",
+      "d84dbe386674ced20f10f76ebe7aa3792fbd593816180ef447a210524f0b8ac5"
+    ],
+    "audio": {
+      "amb_pwm_buf": {
+        "identical": true,
+        "sha256": [
+          "a53f3bcb1573131d9d394317c968e62080b59115319688b1e89e0eb6627c0661",
+          "a53f3bcb1573131d9d394317c968e62080b59115319688b1e89e0eb6627c0661"
+        ]
+      },
+      "step_pos_fx": {
+        "identical": true,
+        "values": [
+          1230961922,
+          1230961922
+        ]
+      },
+      "crawl_frac": {
+        "identical": true,
+        "values": [
+          0,
+          0
+        ]
+      },
+      "crawl_pos": {
+        "identical": true,
+        "values": [
+          0,
+          0
+        ]
+      },
+      "amb_buf_needs_fill": {
+        "identical": true,
+        "values": [
+          0,
+          0
+        ]
+      },
+      "amb_current_buf_idx": {
+        "identical": true,
+        "values": [
+          1,
+          1
+        ]
+      },
+      "amb_underruns_storage": {
+        "identical": true,
+        "values": [
+          0,
+          0
+        ]
+      }
+    },
+    "geometry_rows_70_223_equal_by_bank": [
+      true,
+      true
+    ]
+  },
+  {
+    "pose": "walking",
+    "scene": "crawl",
+    "one_byte_difference": [
+      436628
+    ],
+    "rom_sha256": [
+      "f40312586e1138c174ceeee48625f0e6716c428b9b059984102a03a9a7a4756e",
+      "a29cfe6277821792db835fe18f907c59ce1cd1e862ccf79303e5e5e081fe653b"
+    ],
+    "audio": {
+      "amb_pwm_buf": {
+        "identical": true,
+        "sha256": [
+          "a53f3bcb1573131d9d394317c968e62080b59115319688b1e89e0eb6627c0661",
+          "a53f3bcb1573131d9d394317c968e62080b59115319688b1e89e0eb6627c0661"
+        ]
+      },
+      "step_pos_fx": {
+        "identical": true,
+        "values": [
+          1230961922,
+          1230961922
+        ]
+      },
+      "crawl_frac": {
+        "identical": true,
+        "values": [
+          0,
+          0
+        ]
+      },
+      "crawl_pos": {
+        "identical": true,
+        "values": [
+          0,
+          0
+        ]
+      },
+      "amb_buf_needs_fill": {
+        "identical": true,
+        "values": [
+          0,
+          0
+        ]
+      },
+      "amb_current_buf_idx": {
+        "identical": true,
+        "values": [
+          1,
+          1
+        ]
+      },
+      "amb_underruns_storage": {
+        "identical": true,
+        "values": [
+          0,
+          0
+        ]
+      }
+    },
+    "geometry_rows_70_223_equal_by_bank": [
+      true,
+      false
+    ]
+  },
+  {
+    "pose": "walking",
+    "scene": "partitions",
+    "one_byte_difference": [
+      436628
+    ],
+    "rom_sha256": [
+      "8013d9a27dcb80f296c1a0e66153c69e76be7d11b2bd0be7d046fd6b4c9525a0",
+      "a832a2ba15ea44eb1c01f95ec305db238ecd159bc9cbe431d9772421324471f4"
+    ],
+    "audio": {
+      "amb_pwm_buf": {
+        "identical": true,
+        "sha256": [
+          "a53f3bcb1573131d9d394317c968e62080b59115319688b1e89e0eb6627c0661",
+          "a53f3bcb1573131d9d394317c968e62080b59115319688b1e89e0eb6627c0661"
+        ]
+      },
+      "step_pos_fx": {
+        "identical": true,
+        "values": [
+          1230961922,
+          1230961922
+        ]
+      },
+      "crawl_frac": {
+        "identical": true,
+        "values": [
+          0,
+          0
+        ]
+      },
+      "crawl_pos": {
+        "identical": true,
+        "values": [
+          0,
+          0
+        ]
+      },
+      "amb_buf_needs_fill": {
+        "identical": true,
+        "values": [
+          0,
+          0
+        ]
+      },
+      "amb_current_buf_idx": {
+        "identical": true,
+        "values": [
+          1,
+          1
+        ]
+      },
+      "amb_underruns_storage": {
+        "identical": true,
+        "values": [
+          0,
+          0
+        ]
+      }
+    },
+    "geometry_rows_70_223_equal_by_bank": [
+      true,
+      false
+    ]
+  },
+  {
+    "pose": "crouch",
+    "scene": "crawl",
+    "one_byte_difference": [
+      436628
+    ],
+    "rom_sha256": [
+      "1404f113c91535613e2da33f4be2d8c7249d6dbb9f6e4c8e10c1575416c84c19",
+      "d48cbf856173b098a6b871345e39de682045e01a9fe22a14f1e59606f8910615"
+    ],
+    "audio": {
+      "amb_pwm_buf": {
+        "identical": true,
+        "sha256": [
+          "f5d9bb220d748ddc9fc9a2b182879faa79511309b54aac7ebd04cf081a982eb5",
+          "f5d9bb220d748ddc9fc9a2b182879faa79511309b54aac7ebd04cf081a982eb5"
+        ]
+      },
+      "step_pos_fx": {
+        "identical": true,
+        "values": [
+          0,
+          0
+        ]
+      },
+      "crawl_frac": {
+        "identical": true,
+        "values": [
+          63488,
+          63488
+        ]
+      },
+      "crawl_pos": {
+        "identical": true,
+        "values": [
+          4879,
+          4879
+        ]
+      },
+      "amb_buf_needs_fill": {
+        "identical": true,
+        "values": [
+          0,
+          0
+        ]
+      },
+      "amb_current_buf_idx": {
+        "identical": true,
+        "values": [
+          1,
+          1
+        ]
+      },
+      "amb_underruns_storage": {
+        "identical": true,
+        "values": [
+          0,
+          0
+        ]
+      }
+    },
+    "geometry_rows_70_223_equal_by_bank": [
+      true,
+      false
+    ]
+  },
+  {
+    "pose": "standing",
+    "scene": "room",
+    "one_byte_difference": [
+      436628
+    ],
+    "rom_sha256": [
+      "90d8c71b2b19718c484a347a13fffe238b376da0a5380d649cfb095dafe631ce",
+      "9566c68677345640eabe7255220640f5a440856b41d585388485045ac664a88a"
+    ],
+    "audio": {
+      "amb_pwm_buf": {
+        "identical": true,
+        "sha256": [
+          "049c39092bf9bdf534746cc4a2fdccd222d12e027a18c9c156cd7cae8941ec87",
+          "049c39092bf9bdf534746cc4a2fdccd222d12e027a18c9c156cd7cae8941ec87"
+        ]
+      },
+      "step_pos_fx": {
+        "identical": true,
+        "values": [
+          0,
+          0
+        ]
+      },
+      "crawl_frac": {
+        "identical": true,
+        "values": [
+          0,
+          0
+        ]
+      },
+      "crawl_pos": {
+        "identical": true,
+        "values": [
+          0,
+          0
+        ]
+      },
+      "amb_buf_needs_fill": {
+        "identical": true,
+        "values": [
+          0,
+          0
+        ]
+      },
+      "amb_current_buf_idx": {
+        "identical": true,
+        "values": [
+          1,
+          1
+        ]
+      },
+      "amb_underruns_storage": {
+        "identical": true,
+        "values": [
+          0,
+          0
+        ]
+      }
+    },
+    "geometry_rows_70_223_equal_by_bank": [
+      true,
+      true
+    ]
+  }
+]

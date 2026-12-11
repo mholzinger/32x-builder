@@ -22,6 +22,8 @@ static inline uint16_t secondary_frt_read(void) {
  * command code, execute it, write 0 back. The heartbeat counter
  * increments every iteration so the primary's debug indicator can tell
  * "secondary alive" from "secondary hung". */
+__attribute__((used)) const char pass_order_capability[8] = {'P','A','S','S','O','R','D','1'};
+
 void s_main(void) {
     if(diag_cfg[DIAG_SH2ZAM_SUITE]>=25&&diag_cfg[DIAG_SH2ZAM_SUITE]<=26) shared_geometry_lab_slave(diag_cfg[DIAG_SH2ZAM_SUITE]);
     /* Initialize ambient looping audio once at secondary startup. PWM
@@ -197,11 +199,13 @@ void s_main(void) {
                 ov0 = secondary_frt_read();
                 if (!diag_cfg[DIAG_SKIP_SEC_PUMP]) amb_pump();
                 ovsum += (uint16_t)(secondary_frt_read() - ov0);
-                raycast_draw_ceiling_grid(split, g_vp_x1);
+                if (diag_cfg[DIAG_PASS_ORDER]) raycast_draw_carpet(split, g_vp_x1);
+                else raycast_draw_ceiling_grid(split, g_vp_x1);
                 ov0 = secondary_frt_read();
                 if (!diag_cfg[DIAG_SKIP_SEC_PUMP]) amb_pump();
                 ovsum += (uint16_t)(secondary_frt_read() - ov0);
-                raycast_draw_carpet(split, g_vp_x1);
+                if (diag_cfg[DIAG_PASS_ORDER]) raycast_draw_ceiling_grid(split, g_vp_x1);
+                else raycast_draw_carpet(split, g_vp_x1);
                 ov0 = secondary_frt_read();
                 if (!diag_cfg[DIAG_SKIP_SEC_PUMP]) amb_pump();
                 ovsum += (uint16_t)(secondary_frt_read() - ov0);
@@ -215,7 +219,7 @@ void s_main(void) {
                     SHARED_UC->sec_fill_sum += ovsum;
                 }
             }
-            raycast_draw_walls(split, g_vp_x1);
+            raycast_draw_walls(split, g_vp_x1, diag_cfg[DIAG_WALL_AUDIO]);
             SHARED_UC->secondary_render_ticks = (uint16_t)(secondary_frt_read() - t0);
             break;
         }

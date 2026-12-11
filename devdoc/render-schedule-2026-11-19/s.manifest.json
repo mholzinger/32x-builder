@@ -1,0 +1,22 @@
+{
+  "source_sha256": "fab1e2be6aaa492d6b59420d51939177ae625df5cf4c14225dc9fc50b2dcd7de",
+  "sha256": "cc1450169fbbec65e4867c63371b27e9a0856811347c82408dc8960838c84d8b",
+  "mode": "replay",
+  "seed": 19088743,
+  "steps": 128,
+  "skip_steps": 0,
+  "flags": {
+    "9": 0,
+    "13": 8,
+    "18": 1,
+    "28": 1,
+    "30": 1,
+    "32": 1,
+    "34": 2,
+    "35": 2,
+    "36": 1
+  },
+  "policy": "balanced; split=adaptive; pacing=off; metrics off; audio on",
+  "expected_route_hash": 1496895023,
+  "trace_sha256": "1338d992472043c6a54a5610dda9f9f7a51614bfae9e444cf2814b4a1a84bf33"
+}

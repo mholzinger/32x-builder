@@ -1,0 +1,972 @@
+SHCC sh_src/autoplay_bench.c
+SHCC sh_src/m_main.c
+In file included from sh_src/m_main.c:8:
+sh_src/sms_tiles.h:96:14: warning: excess elements in array initializer
+   96 |     {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
+      |              ^
+sh_src/sms_tiles.h:96:14: note: (near initialization for ‘sms_metatiles[0]’)
+sh_src/sms_tiles.h:96:16: warning: excess elements in array initializer
+   96 |     {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
+      |                ^
+sh_src/sms_tiles.h:96:16: note: (near initialization for ‘sms_metatiles[0]’)
+sh_src/sms_tiles.h:96:18: warning: excess elements in array initializer
+   96 |     {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
+      |                  ^
+sh_src/sms_tiles.h:96:18: note: (near initialization for ‘sms_metatiles[0]’)
+sh_src/sms_tiles.h:96:20: warning: excess elements in array initializer
+   96 |     {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
+      |                    ^
+sh_src/sms_tiles.h:96:20: note: (near initialization for ‘sms_metatiles[0]’)
+sh_src/sms_tiles.h:96:22: warning: excess elements in array initializer
+   96 |     {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
+      |                      ^
+sh_src/sms_tiles.h:96:22: note: (near initialization for ‘sms_metatiles[0]’)
+sh_src/sms_tiles.h:96:24: warning: excess elements in array initializer
+   96 |     {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
+      |                        ^
+sh_src/sms_tiles.h:96:24: note: (near initialization for ‘sms_metatiles[0]’)
+sh_src/sms_tiles.h:96:26: warning: excess elements in array initializer
+   96 |     {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
+      |                          ^
+sh_src/sms_tiles.h:96:26: note: (near initialization for ‘sms_metatiles[0]’)
+sh_src/sms_tiles.h:96:28: warning: excess elements in array initializer
+   96 |     {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
+      |                            ^
+sh_src/sms_tiles.h:96:28: note: (near initialization for ‘sms_metatiles[0]’)
+sh_src/sms_tiles.h:96:30: warning: excess elements in array initializer
+   96 |     {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
+      |                              ^
+sh_src/sms_tiles.h:96:30: note: (near initialization for ‘sms_metatiles[0]’)
+sh_src/sms_tiles.h:96:32: warning: excess elements in array initializer
+   96 |     {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
+      |                                ^
+sh_src/sms_tiles.h:96:32: note: (near initialization for ‘sms_metatiles[0]’)
+sh_src/sms_tiles.h:96:34: warning: excess elements in array initializer
+   96 |     {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
+      |                                  ^
+sh_src/sms_tiles.h:96:34: note: (near initialization for ‘sms_metatiles[0]’)
+sh_src/sms_tiles.h:96:36: warning: excess elements in array initializer
+   96 |     {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
+      |                                    ^
+sh_src/sms_tiles.h:96:36: note: (near initialization for ‘sms_metatiles[0]’)
+sh_src/sms_tiles.h:97:14: warning: excess elements in array initializer
+   97 |     {1,2,3,4,5,6,7,8,9,10,11,12,13,10,14,15},
+      |              ^
+sh_src/sms_tiles.h:97:14: note: (near initialization for ‘sms_metatiles[1]’)
+sh_src/sms_tiles.h:97:16: warning: excess elements in array initializer
+   97 |     {1,2,3,4,5,6,7,8,9,10,11,12,13,10,14,15},
+      |                ^
+sh_src/sms_tiles.h:97:16: note: (near initialization for ‘sms_metatiles[1]’)
+sh_src/sms_tiles.h:97:18: warning: excess elements in array initializer
+   97 |     {1,2,3,4,5,6,7,8,9,10,11,12,13,10,14,15},
+      |                  ^
+sh_src/sms_tiles.h:97:18: note: (near initialization for ‘sms_metatiles[1]’)
+sh_src/sms_tiles.h:97:20: warning: excess elements in array initializer
+   97 |     {1,2,3,4,5,6,7,8,9,10,11,12,13,10,14,15},
+      |                    ^
+sh_src/sms_tiles.h:97:20: note: (near initialization for ‘sms_metatiles[1]’)
+sh_src/sms_tiles.h:97:22: warning: excess elements in array initializer
+   97 |     {1,2,3,4,5,6,7,8,9,10,11,12,13,10,14,15},
+      |                      ^
+sh_src/sms_tiles.h:97:22: note: (near initialization for ‘sms_metatiles[1]’)
+sh_src/sms_tiles.h:97:24: warning: excess elements in array initializer
+   97 |     {1,2,3,4,5,6,7,8,9,10,11,12,13,10,14,15},
+      |                        ^~
+sh_src/sms_tiles.h:97:24: note: (near initialization for ‘sms_metatiles[1]’)
+sh_src/sms_tiles.h:97:27: warning: excess elements in array initializer
+   97 |     {1,2,3,4,5,6,7,8,9,10,11,12,13,10,14,15},
+      |                           ^~
+sh_src/sms_tiles.h:97:27: note: (near initialization for ‘sms_metatiles[1]’)
+sh_src/sms_tiles.h:97:30: warning: excess elements in array initializer
+   97 |     {1,2,3,4,5,6,7,8,9,10,11,12,13,10,14,15},
+      |                              ^~
+sh_src/sms_tiles.h:97:30: note: (near initialization for ‘sms_metatiles[1]’)
+sh_src/sms_tiles.h:97:33: warning: excess elements in array initializer
+   97 |     {1,2,3,4,5,6,7,8,9,10,11,12,13,10,14,15},
+      |                                 ^~
+sh_src/sms_tiles.h:97:33: note: (near initialization for ‘sms_metatiles[1]’)
+sh_src/sms_tiles.h:97:36: warning: excess elements in array initializer
+   97 |     {1,2,3,4,5,6,7,8,9,10,11,12,13,10,14,15},
+      |                                    ^~
+sh_src/sms_tiles.h:97:36: note: (near initialization for ‘sms_metatiles[1]’)
+sh_src/sms_tiles.h:97:39: warning: excess elements in array initializer
+   97 |     {1,2,3,4,5,6,7,8,9,10,11,12,13,10,14,15},
+      |                                       ^~
+sh_src/sms_tiles.h:97:39: note: (near initialization for ‘sms_metatiles[1]’)
+sh_src/sms_tiles.h:97:42: warning: excess elements in array initializer
+   97 |     {1,2,3,4,5,6,7,8,9,10,11,12,13,10,14,15},
+      |                                          ^~
+sh_src/sms_tiles.h:97:42: note: (near initialization for ‘sms_metatiles[1]’)
+sh_src/sms_tiles.h:98:18: warning: excess elements in array initializer
+   98 |     {16,17,18,19,20,21,22,23,20,24,25,23,26,27,28,29},
+      |                  ^~
+sh_src/sms_tiles.h:98:18: note: (near initialization for ‘sms_metatiles[2]’)
+sh_src/sms_tiles.h:98:21: warning: excess elements in array initializer
+   98 |     {16,17,18,19,20,21,22,23,20,24,25,23,26,27,28,29},
+      |                     ^~
+sh_src/sms_tiles.h:98:21: note: (near initialization for ‘sms_metatiles[2]’)
+sh_src/sms_tiles.h:98:24: warning: excess elements in array initializer
+   98 |     {16,17,18,19,20,21,22,23,20,24,25,23,26,27,28,29},
+      |                        ^~
+sh_src/sms_tiles.h:98:24: note: (near initialization for ‘sms_metatiles[2]’)
+sh_src/sms_tiles.h:98:27: warning: excess elements in array initializer
+   98 |     {16,17,18,19,20,21,22,23,20,24,25,23,26,27,28,29},
+      |                           ^~
+sh_src/sms_tiles.h:98:27: note: (near initialization for ‘sms_metatiles[2]’)
+sh_src/sms_tiles.h:98:30: warning: excess elements in array initializer
+   98 |     {16,17,18,19,20,21,22,23,20,24,25,23,26,27,28,29},
+      |                              ^~
+sh_src/sms_tiles.h:98:30: note: (near initialization for ‘sms_metatiles[2]’)
+sh_src/sms_tiles.h:98:33: warning: excess elements in array initializer
+   98 |     {16,17,18,19,20,21,22,23,20,24,25,23,26,27,28,29},
+      |                                 ^~
+sh_src/sms_tiles.h:98:33: note: (near initialization for ‘sms_metatiles[2]’)
+sh_src/sms_tiles.h:98:36: warning: excess elements in array initializer
+   98 |     {16,17,18,19,20,21,22,23,20,24,25,23,26,27,28,29},
+      |                                    ^~
+sh_src/sms_tiles.h:98:36: note: (near initialization for ‘sms_metatiles[2]’)
+sh_src/sms_tiles.h:98:39: warning: excess elements in array initializer
+   98 |     {16,17,18,19,20,21,22,23,20,24,25,23,26,27,28,29},
+      |                                       ^~
+sh_src/sms_tiles.h:98:39: note: (near initialization for ‘sms_metatiles[2]’)
+sh_src/sms_tiles.h:98:42: warning: excess elements in array initializer
+   98 |     {16,17,18,19,20,21,22,23,20,24,25,23,26,27,28,29},
+      |                                          ^~
+sh_src/sms_tiles.h:98:42: note: (near initialization for ‘sms_metatiles[2]’)
+sh_src/sms_tiles.h:98:45: warning: excess elements in array initializer
+   98 |     {16,17,18,19,20,21,22,23,20,24,25,23,26,27,28,29},
+      |                                             ^~
+sh_src/sms_tiles.h:98:45: note: (near initialization for ‘sms_metatiles[2]’)
+sh_src/sms_tiles.h:98:48: warning: excess elements in array initializer
+   98 |     {16,17,18,19,20,21,22,23,20,24,25,23,26,27,28,29},
+      |                                                ^~
+sh_src/sms_tiles.h:98:48: note: (near initialization for ‘sms_metatiles[2]’)
+sh_src/sms_tiles.h:98:51: warning: excess elements in array initializer
+   98 |     {16,17,18,19,20,21,22,23,20,24,25,23,26,27,28,29},
+      |                                                   ^~
+sh_src/sms_tiles.h:98:51: note: (near initialization for ‘sms_metatiles[2]’)
+sh_src/sms_tiles.h:99:16: warning: excess elements in array initializer
+   99 |     {0,46,47,0,0,48,49,0,0,50,51,0,0,52,53,0},
+      |                ^
+sh_src/sms_tiles.h:99:16: note: (near initialization for ‘sms_metatiles[3]’)
+sh_src/sms_tiles.h:99:18: warning: excess elements in array initializer
+   99 |     {0,46,47,0,0,48,49,0,0,50,51,0,0,52,53,0},
+      |                  ^~
+sh_src/sms_tiles.h:99:18: note: (near initialization for ‘sms_metatiles[3]’)
+sh_src/sms_tiles.h:99:21: warning: excess elements in array initializer
+   99 |     {0,46,47,0,0,48,49,0,0,50,51,0,0,52,53,0},
+      |                     ^~
+sh_src/sms_tiles.h:99:21: note: (near initialization for ‘sms_metatiles[3]’)
+sh_src/sms_tiles.h:99:24: warning: excess elements in array initializer
+   99 |     {0,46,47,0,0,48,49,0,0,50,51,0,0,52,53,0},
+      |                        ^
+sh_src/sms_tiles.h:99:24: note: (near initialization for ‘sms_metatiles[3]’)
+sh_src/sms_tiles.h:99:26: warning: excess elements in array initializer
+   99 |     {0,46,47,0,0,48,49,0,0,50,51,0,0,52,53,0},
+      |                          ^
+sh_src/sms_tiles.h:99:26: note: (near initialization for ‘sms_metatiles[3]’)
+sh_src/sms_tiles.h:99:28: warning: excess elements in array initializer
+   99 |     {0,46,47,0,0,48,49,0,0,50,51,0,0,52,53,0},
+      |                            ^~
+sh_src/sms_tiles.h:99:28: note: (near initialization for ‘sms_metatiles[3]’)
+sh_src/sms_tiles.h:99:31: warning: excess elements in array initializer
+   99 |     {0,46,47,0,0,48,49,0,0,50,51,0,0,52,53,0},
+      |                               ^~
+sh_src/sms_tiles.h:99:31: note: (near initialization for ‘sms_metatiles[3]’)
+sh_src/sms_tiles.h:99:34: warning: excess elements in array initializer
+   99 |     {0,46,47,0,0,48,49,0,0,50,51,0,0,52,53,0},
+      |                                  ^
+sh_src/sms_tiles.h:99:34: note: (near initialization for ‘sms_metatiles[3]’)
+sh_src/sms_tiles.h:99:36: warning: excess elements in array initializer
+   99 |     {0,46,47,0,0,48,49,0,0,50,51,0,0,52,53,0},
+      |                                    ^
+sh_src/sms_tiles.h:99:36: note: (near initialization for ‘sms_metatiles[3]’)
+sh_src/sms_tiles.h:99:38: warning: excess elements in array initializer
+   99 |     {0,46,47,0,0,48,49,0,0,50,51,0,0,52,53,0},
+      |                                      ^~
+sh_src/sms_tiles.h:99:38: note: (near initialization for ‘sms_metatiles[3]’)
+sh_src/sms_tiles.h:99:41: warning: excess elements in array initializer
+   99 |     {0,46,47,0,0,48,49,0,0,50,51,0,0,52,53,0},
+      |                                         ^~
+sh_src/sms_tiles.h:99:41: note: (near initialization for ‘sms_metatiles[3]’)
+sh_src/sms_tiles.h:99:44: warning: excess elements in array initializer
+   99 |     {0,46,47,0,0,48,49,0,0,50,51,0,0,52,53,0},
+      |                                            ^
+sh_src/sms_tiles.h:99:44: note: (near initialization for ‘sms_metatiles[3]’)
+sh_src/sms_tiles.h:100:18: warning: excess elements in array initializer
+  100 |     {30,31,32,33,0,0,0,0,0,0,0,0,0,0,0,0},
+      |                  ^
+sh_src/sms_tiles.h:100:18: note: (near initialization for ‘sms_metatiles[4]’)
+sh_src/sms_tiles.h:100:20: warning: excess elements in array initializer
+  100 |     {30,31,32,33,0,0,0,0,0,0,0,0,0,0,0,0},
+      |                    ^
+sh_src/sms_tiles.h:100:20: note: (near initialization for ‘sms_metatiles[4]’)
+sh_src/sms_tiles.h:100:22: warning: excess elements in array initializer
+  100 |     {30,31,32,33,0,0,0,0,0,0,0,0,0,0,0,0},
+      |                      ^
+sh_src/sms_tiles.h:100:22: note: (near initialization for ‘sms_metatiles[4]’)
+sh_src/sms_tiles.h:100:24: warning: excess elements in array initializer
+  100 |     {30,31,32,33,0,0,0,0,0,0,0,0,0,0,0,0},
+      |                        ^
+sh_src/sms_tiles.h:100:24: note: (near initialization for ‘sms_metatiles[4]’)
+sh_src/sms_tiles.h:100:26: warning: excess elements in array initializer
+  100 |     {30,31,32,33,0,0,0,0,0,0,0,0,0,0,0,0},
+      |                          ^
+sh_src/sms_tiles.h:100:26: note: (near initialization for ‘sms_metatiles[4]’)
+sh_src/sms_tiles.h:100:28: warning: excess elements in array initializer
+  100 |     {30,31,32,33,0,0,0,0,0,0,0,0,0,0,0,0},
+      |                            ^
+sh_src/sms_tiles.h:100:28: note: (near initialization for ‘sms_metatiles[4]’)
+sh_src/sms_tiles.h:100:30: warning: excess elements in array initializer
+  100 |     {30,31,32,33,0,0,0,0,0,0,0,0,0,0,0,0},
+      |                              ^
+sh_src/sms_tiles.h:100:30: note: (near initialization for ‘sms_metatiles[4]’)
+sh_src/sms_tiles.h:100:32: warning: excess elements in array initializer
+  100 |     {30,31,32,33,0,0,0,0,0,0,0,0,0,0,0,0},
+      |                                ^
+sh_src/sms_tiles.h:100:32: note: (near initialization for ‘sms_metatiles[4]’)
+sh_src/sms_tiles.h:100:34: warning: excess elements in array initializer
+  100 |     {30,31,32,33,0,0,0,0,0,0,0,0,0,0,0,0},
+      |                                  ^
+sh_src/sms_tiles.h:100:34: note: (near initialization for ‘sms_metatiles[4]’)
+sh_src/sms_tiles.h:100:36: warning: excess elements in array initializer
+  100 |     {30,31,32,33,0,0,0,0,0,0,0,0,0,0,0,0},
+      |                                    ^
+sh_src/sms_tiles.h:100:36: note: (near initialization for ‘sms_metatiles[4]’)
+sh_src/sms_tiles.h:100:38: warning: excess elements in array initializer
+  100 |     {30,31,32,33,0,0,0,0,0,0,0,0,0,0,0,0},
+      |                                      ^
+sh_src/sms_tiles.h:100:38: note: (near initialization for ‘sms_metatiles[4]’)
+sh_src/sms_tiles.h:100:40: warning: excess elements in array initializer
+  100 |     {30,31,32,33,0,0,0,0,0,0,0,0,0,0,0,0},
+      |                                        ^
+sh_src/sms_tiles.h:100:40: note: (near initialization for ‘sms_metatiles[4]’)
+sh_src/sms_tiles.h:101:15: warning: excess elements in array initializer
+  101 |     {0,0,0,39,0,0,0,41,0,0,0,43,0,0,0,45},
+      |               ^
+sh_src/sms_tiles.h:101:15: note: (near initialization for ‘sms_metatiles[5]’)
+sh_src/sms_tiles.h:101:17: warning: excess elements in array initializer
+  101 |     {0,0,0,39,0,0,0,41,0,0,0,43,0,0,0,45},
+      |                 ^
+sh_src/sms_tiles.h:101:17: note: (near initialization for ‘sms_metatiles[5]’)
+sh_src/sms_tiles.h:101:19: warning: excess elements in array initializer
+  101 |     {0,0,0,39,0,0,0,41,0,0,0,43,0,0,0,45},
+      |                   ^
+sh_src/sms_tiles.h:101:19: note: (near initialization for ‘sms_metatiles[5]’)
+sh_src/sms_tiles.h:101:21: warning: excess elements in array initializer
+  101 |     {0,0,0,39,0,0,0,41,0,0,0,43,0,0,0,45},
+      |                     ^~
+sh_src/sms_tiles.h:101:21: note: (near initialization for ‘sms_metatiles[5]’)
+sh_src/sms_tiles.h:101:24: warning: excess elements in array initializer
+  101 |     {0,0,0,39,0,0,0,41,0,0,0,43,0,0,0,45},
+      |                        ^
+sh_src/sms_tiles.h:101:24: note: (near initialization for ‘sms_metatiles[5]’)
+sh_src/sms_tiles.h:101:26: warning: excess elements in array initializer
+  101 |     {0,0,0,39,0,0,0,41,0,0,0,43,0,0,0,45},
+      |                          ^
+sh_src/sms_tiles.h:101:26: note: (near initialization for ‘sms_metatiles[5]’)
+sh_src/sms_tiles.h:101:28: warning: excess elements in array initializer
+  101 |     {0,0,0,39,0,0,0,41,0,0,0,43,0,0,0,45},
+      |                            ^
+sh_src/sms_tiles.h:101:28: note: (near initialization for ‘sms_metatiles[5]’)
+sh_src/sms_tiles.h:101:30: warning: excess elements in array initializer
+  101 |     {0,0,0,39,0,0,0,41,0,0,0,43,0,0,0,45},
+      |                              ^~
+sh_src/sms_tiles.h:101:30: note: (near initialization for ‘sms_metatiles[5]’)
+sh_src/sms_tiles.h:101:33: warning: excess elements in array initializer
+  101 |     {0,0,0,39,0,0,0,41,0,0,0,43,0,0,0,45},
+      |                                 ^
+sh_src/sms_tiles.h:101:33: note: (near initialization for ‘sms_metatiles[5]’)
+sh_src/sms_tiles.h:101:35: warning: excess elements in array initializer
+  101 |     {0,0,0,39,0,0,0,41,0,0,0,43,0,0,0,45},
+      |                                   ^
+sh_src/sms_tiles.h:101:35: note: (near initialization for ‘sms_metatiles[5]’)
+sh_src/sms_tiles.h:101:37: warning: excess elements in array initializer
+  101 |     {0,0,0,39,0,0,0,41,0,0,0,43,0,0,0,45},
+      |                                     ^
+sh_src/sms_tiles.h:101:37: note: (near initialization for ‘sms_metatiles[5]’)
+sh_src/sms_tiles.h:101:39: warning: excess elements in array initializer
+  101 |     {0,0,0,39,0,0,0,41,0,0,0,43,0,0,0,45},
+      |                                       ^~
+sh_src/sms_tiles.h:101:39: note: (near initialization for ‘sms_metatiles[5]’)
+sh_src/sms_tiles.h:102:18: warning: excess elements in array initializer
+  102 |     {30,31,32,39,0,0,0,41,0,0,0,43,0,0,0,45},
+      |                  ^
+sh_src/sms_tiles.h:102:18: note: (near initialization for ‘sms_metatiles[6]’)
+sh_src/sms_tiles.h:102:20: warning: excess elements in array initializer
+  102 |     {30,31,32,39,0,0,0,41,0,0,0,43,0,0,0,45},
+      |                    ^
+sh_src/sms_tiles.h:102:20: note: (near initialization for ‘sms_metatiles[6]’)
+sh_src/sms_tiles.h:102:22: warning: excess elements in array initializer
+  102 |     {30,31,32,39,0,0,0,41,0,0,0,43,0,0,0,45},
+      |                      ^
+sh_src/sms_tiles.h:102:22: note: (near initialization for ‘sms_metatiles[6]’)
+sh_src/sms_tiles.h:102:24: warning: excess elements in array initializer
+  102 |     {30,31,32,39,0,0,0,41,0,0,0,43,0,0,0,45},
+      |                        ^~
+sh_src/sms_tiles.h:102:24: note: (near initialization for ‘sms_metatiles[6]’)
+sh_src/sms_tiles.h:102:27: warning: excess elements in array initializer
+  102 |     {30,31,32,39,0,0,0,41,0,0,0,43,0,0,0,45},
+      |                           ^
+sh_src/sms_tiles.h:102:27: note: (near initialization for ‘sms_metatiles[6]’)
+sh_src/sms_tiles.h:102:29: warning: excess elements in array initializer
+  102 |     {30,31,32,39,0,0,0,41,0,0,0,43,0,0,0,45},
+      |                             ^
+sh_src/sms_tiles.h:102:29: note: (near initialization for ‘sms_metatiles[6]’)
+sh_src/sms_tiles.h:102:31: warning: excess elements in array initializer
+  102 |     {30,31,32,39,0,0,0,41,0,0,0,43,0,0,0,45},
+      |                               ^
+sh_src/sms_tiles.h:102:31: note: (near initialization for ‘sms_metatiles[6]’)
+sh_src/sms_tiles.h:102:33: warning: excess elements in array initializer
+  102 |     {30,31,32,39,0,0,0,41,0,0,0,43,0,0,0,45},
+      |                                 ^~
+sh_src/sms_tiles.h:102:33: note: (near initialization for ‘sms_metatiles[6]’)
+sh_src/sms_tiles.h:102:36: warning: excess elements in array initializer
+  102 |     {30,31,32,39,0,0,0,41,0,0,0,43,0,0,0,45},
+      |                                    ^
+sh_src/sms_tiles.h:102:36: note: (near initialization for ‘sms_metatiles[6]’)
+sh_src/sms_tiles.h:102:38: warning: excess elements in array initializer
+  102 |     {30,31,32,39,0,0,0,41,0,0,0,43,0,0,0,45},
+      |                                      ^
+sh_src/sms_tiles.h:102:38: note: (near initialization for ‘sms_metatiles[6]’)
+sh_src/sms_tiles.h:102:40: warning: excess elements in array initializer
+  102 |     {30,31,32,39,0,0,0,41,0,0,0,43,0,0,0,45},
+      |                                        ^
+sh_src/sms_tiles.h:102:40: note: (near initialization for ‘sms_metatiles[6]’)
+sh_src/sms_tiles.h:102:42: warning: excess elements in array initializer
+  102 |     {30,31,32,39,0,0,0,41,0,0,0,43,0,0,0,45},
+      |                                          ^~
+sh_src/sms_tiles.h:102:42: note: (near initialization for ‘sms_metatiles[6]’)
+sh_src/sms_tiles.h:103:14: warning: excess elements in array initializer
+  103 |     {0,0,0,0,0,0,0,0,0,0,0,0,34,35,36,37},
+      |              ^
+sh_src/sms_tiles.h:103:14: note: (near initialization for ‘sms_metatiles[7]’)
+sh_src/sms_tiles.h:103:16: warning: excess elements in array initializer
+  103 |     {0,0,0,0,0,0,0,0,0,0,0,0,34,35,36,37},
+      |                ^
+sh_src/sms_tiles.h:103:16: note: (near initialization for ‘sms_metatiles[7]’)
+sh_src/sms_tiles.h:103:18: warning: excess elements in array initializer
+  103 |     {0,0,0,0,0,0,0,0,0,0,0,0,34,35,36,37},
+      |                  ^
+sh_src/sms_tiles.h:103:18: note: (near initialization for ‘sms_metatiles[7]’)
+sh_src/sms_tiles.h:103:20: warning: excess elements in array initializer
+  103 |     {0,0,0,0,0,0,0,0,0,0,0,0,34,35,36,37},
+      |                    ^
+sh_src/sms_tiles.h:103:20: note: (near initialization for ‘sms_metatiles[7]’)
+sh_src/sms_tiles.h:103:22: warning: excess elements in array initializer
+  103 |     {0,0,0,0,0,0,0,0,0,0,0,0,34,35,36,37},
+      |                      ^
+sh_src/sms_tiles.h:103:22: note: (near initialization for ‘sms_metatiles[7]’)
+sh_src/sms_tiles.h:103:24: warning: excess elements in array initializer
+  103 |     {0,0,0,0,0,0,0,0,0,0,0,0,34,35,36,37},
+      |                        ^
+sh_src/sms_tiles.h:103:24: note: (near initialization for ‘sms_metatiles[7]’)
+sh_src/sms_tiles.h:103:26: warning: excess elements in array initializer
+  103 |     {0,0,0,0,0,0,0,0,0,0,0,0,34,35,36,37},
+      |                          ^
+sh_src/sms_tiles.h:103:26: note: (near initialization for ‘sms_metatiles[7]’)
+sh_src/sms_tiles.h:103:28: warning: excess elements in array initializer
+  103 |     {0,0,0,0,0,0,0,0,0,0,0,0,34,35,36,37},
+      |                            ^
+sh_src/sms_tiles.h:103:28: note: (near initialization for ‘sms_metatiles[7]’)
+sh_src/sms_tiles.h:103:30: warning: excess elements in array initializer
+  103 |     {0,0,0,0,0,0,0,0,0,0,0,0,34,35,36,37},
+      |                              ^~
+sh_src/sms_tiles.h:103:30: note: (near initialization for ‘sms_metatiles[7]’)
+sh_src/sms_tiles.h:103:33: warning: excess elements in array initializer
+  103 |     {0,0,0,0,0,0,0,0,0,0,0,0,34,35,36,37},
+      |                                 ^~
+sh_src/sms_tiles.h:103:33: note: (near initialization for ‘sms_metatiles[7]’)
+sh_src/sms_tiles.h:103:36: warning: excess elements in array initializer
+  103 |     {0,0,0,0,0,0,0,0,0,0,0,0,34,35,36,37},
+      |                                    ^~
+sh_src/sms_tiles.h:103:36: note: (near initialization for ‘sms_metatiles[7]’)
+sh_src/sms_tiles.h:103:39: warning: excess elements in array initializer
+  103 |     {0,0,0,0,0,0,0,0,0,0,0,0,34,35,36,37},
+      |                                       ^~
+sh_src/sms_tiles.h:103:39: note: (near initialization for ‘sms_metatiles[7]’)
+sh_src/sms_tiles.h:104:18: warning: excess elements in array initializer
+  104 |     {30,31,32,33,0,0,0,0,0,0,0,0,34,35,36,37},
+      |                  ^
+sh_src/sms_tiles.h:104:18: note: (near initialization for ‘sms_metatiles[8]’)
+sh_src/sms_tiles.h:104:20: warning: excess elements in array initializer
+  104 |     {30,31,32,33,0,0,0,0,0,0,0,0,34,35,36,37},
+      |                    ^
+sh_src/sms_tiles.h:104:20: note: (near initialization for ‘sms_metatiles[8]’)
+sh_src/sms_tiles.h:104:22: warning: excess elements in array initializer
+  104 |     {30,31,32,33,0,0,0,0,0,0,0,0,34,35,36,37},
+      |                      ^
+sh_src/sms_tiles.h:104:22: note: (near initialization for ‘sms_metatiles[8]’)
+sh_src/sms_tiles.h:104:24: warning: excess elements in array initializer
+  104 |     {30,31,32,33,0,0,0,0,0,0,0,0,34,35,36,37},
+      |                        ^
+sh_src/sms_tiles.h:104:24: note: (near initialization for ‘sms_metatiles[8]’)
+sh_src/sms_tiles.h:104:26: warning: excess elements in array initializer
+  104 |     {30,31,32,33,0,0,0,0,0,0,0,0,34,35,36,37},
+      |                          ^
+sh_src/sms_tiles.h:104:26: note: (near initialization for ‘sms_metatiles[8]’)
+sh_src/sms_tiles.h:104:28: warning: excess elements in array initializer
+  104 |     {30,31,32,33,0,0,0,0,0,0,0,0,34,35,36,37},
+      |                            ^
+sh_src/sms_tiles.h:104:28: note: (near initialization for ‘sms_metatiles[8]’)
+sh_src/sms_tiles.h:104:30: warning: excess elements in array initializer
+  104 |     {30,31,32,33,0,0,0,0,0,0,0,0,34,35,36,37},
+      |                              ^
+sh_src/sms_tiles.h:104:30: note: (near initialization for ‘sms_metatiles[8]’)
+sh_src/sms_tiles.h:104:32: warning: excess elements in array initializer
+  104 |     {30,31,32,33,0,0,0,0,0,0,0,0,34,35,36,37},
+      |                                ^
+sh_src/sms_tiles.h:104:32: note: (near initialization for ‘sms_metatiles[8]’)
+sh_src/sms_tiles.h:104:34: warning: excess elements in array initializer
+  104 |     {30,31,32,33,0,0,0,0,0,0,0,0,34,35,36,37},
+      |                                  ^~
+sh_src/sms_tiles.h:104:34: note: (near initialization for ‘sms_metatiles[8]’)
+sh_src/sms_tiles.h:104:37: warning: excess elements in array initializer
+  104 |     {30,31,32,33,0,0,0,0,0,0,0,0,34,35,36,37},
+      |                                     ^~
+sh_src/sms_tiles.h:104:37: note: (near initialization for ‘sms_metatiles[8]’)
+sh_src/sms_tiles.h:104:40: warning: excess elements in array initializer
+  104 |     {30,31,32,33,0,0,0,0,0,0,0,0,34,35,36,37},
+      |                                        ^~
+sh_src/sms_tiles.h:104:40: note: (near initialization for ‘sms_metatiles[8]’)
+sh_src/sms_tiles.h:104:43: warning: excess elements in array initializer
+  104 |     {30,31,32,33,0,0,0,0,0,0,0,0,34,35,36,37},
+      |                                           ^~
+sh_src/sms_tiles.h:104:43: note: (near initialization for ‘sms_metatiles[8]’)
+sh_src/sms_tiles.h:105:15: warning: excess elements in array initializer
+  105 |     {0,0,0,39,0,0,0,41,0,0,0,43,34,35,36,45},
+      |               ^
+sh_src/sms_tiles.h:105:15: note: (near initialization for ‘sms_metatiles[9]’)
+sh_src/sms_tiles.h:105:17: warning: excess elements in array initializer
+  105 |     {0,0,0,39,0,0,0,41,0,0,0,43,34,35,36,45},
+      |                 ^
+sh_src/sms_tiles.h:105:17: note: (near initialization for ‘sms_metatiles[9]’)
+sh_src/sms_tiles.h:105:19: warning: excess elements in array initializer
+  105 |     {0,0,0,39,0,0,0,41,0,0,0,43,34,35,36,45},
+      |                   ^
+sh_src/sms_tiles.h:105:19: note: (near initialization for ‘sms_metatiles[9]’)
+sh_src/sms_tiles.h:105:21: warning: excess elements in array initializer
+  105 |     {0,0,0,39,0,0,0,41,0,0,0,43,34,35,36,45},
+      |                     ^~
+sh_src/sms_tiles.h:105:21: note: (near initialization for ‘sms_metatiles[9]’)
+sh_src/sms_tiles.h:105:24: warning: excess elements in array initializer
+  105 |     {0,0,0,39,0,0,0,41,0,0,0,43,34,35,36,45},
+      |                        ^
+sh_src/sms_tiles.h:105:24: note: (near initialization for ‘sms_metatiles[9]’)
+sh_src/sms_tiles.h:105:26: warning: excess elements in array initializer
+  105 |     {0,0,0,39,0,0,0,41,0,0,0,43,34,35,36,45},
+      |                          ^
+sh_src/sms_tiles.h:105:26: note: (near initialization for ‘sms_metatiles[9]’)
+sh_src/sms_tiles.h:105:28: warning: excess elements in array initializer
+  105 |     {0,0,0,39,0,0,0,41,0,0,0,43,34,35,36,45},
+      |                            ^
+sh_src/sms_tiles.h:105:28: note: (near initialization for ‘sms_metatiles[9]’)
+sh_src/sms_tiles.h:105:30: warning: excess elements in array initializer
+  105 |     {0,0,0,39,0,0,0,41,0,0,0,43,34,35,36,45},
+      |                              ^~
+sh_src/sms_tiles.h:105:30: note: (near initialization for ‘sms_metatiles[9]’)
+sh_src/sms_tiles.h:105:33: warning: excess elements in array initializer
+  105 |     {0,0,0,39,0,0,0,41,0,0,0,43,34,35,36,45},
+      |                                 ^~
+sh_src/sms_tiles.h:105:33: note: (near initialization for ‘sms_metatiles[9]’)
+sh_src/sms_tiles.h:105:36: warning: excess elements in array initializer
+  105 |     {0,0,0,39,0,0,0,41,0,0,0,43,34,35,36,45},
+      |                                    ^~
+sh_src/sms_tiles.h:105:36: note: (near initialization for ‘sms_metatiles[9]’)
+sh_src/sms_tiles.h:105:39: warning: excess elements in array initializer
+  105 |     {0,0,0,39,0,0,0,41,0,0,0,43,34,35,36,45},
+      |                                       ^~
+sh_src/sms_tiles.h:105:39: note: (near initialization for ‘sms_metatiles[9]’)
+sh_src/sms_tiles.h:105:42: warning: excess elements in array initializer
+  105 |     {0,0,0,39,0,0,0,41,0,0,0,43,34,35,36,45},
+      |                                          ^~
+sh_src/sms_tiles.h:105:42: note: (near initialization for ‘sms_metatiles[9]’)
+sh_src/sms_tiles.h:106:18: warning: excess elements in array initializer
+  106 |     {30,31,32,39,0,0,0,41,0,0,0,43,34,35,36,45},
+      |                  ^
+sh_src/sms_tiles.h:106:18: note: (near initialization for ‘sms_metatiles[10]’)
+sh_src/sms_tiles.h:106:20: warning: excess elements in array initializer
+  106 |     {30,31,32,39,0,0,0,41,0,0,0,43,34,35,36,45},
+      |                    ^
+sh_src/sms_tiles.h:106:20: note: (near initialization for ‘sms_metatiles[10]’)
+sh_src/sms_tiles.h:106:22: warning: excess elements in array initializer
+  106 |     {30,31,32,39,0,0,0,41,0,0,0,43,34,35,36,45},
+      |                      ^
+sh_src/sms_tiles.h:106:22: note: (near initialization for ‘sms_metatiles[10]’)
+sh_src/sms_tiles.h:106:24: warning: excess elements in array initializer
+  106 |     {30,31,32,39,0,0,0,41,0,0,0,43,34,35,36,45},
+      |                        ^~
+sh_src/sms_tiles.h:106:24: note: (near initialization for ‘sms_metatiles[10]’)
+sh_src/sms_tiles.h:106:27: warning: excess elements in array initializer
+  106 |     {30,31,32,39,0,0,0,41,0,0,0,43,34,35,36,45},
+      |                           ^
+sh_src/sms_tiles.h:106:27: note: (near initialization for ‘sms_metatiles[10]’)
+sh_src/sms_tiles.h:106:29: warning: excess elements in array initializer
+  106 |     {30,31,32,39,0,0,0,41,0,0,0,43,34,35,36,45},
+      |                             ^
+sh_src/sms_tiles.h:106:29: note: (near initialization for ‘sms_metatiles[10]’)
+sh_src/sms_tiles.h:106:31: warning: excess elements in array initializer
+  106 |     {30,31,32,39,0,0,0,41,0,0,0,43,34,35,36,45},
+      |                               ^
+sh_src/sms_tiles.h:106:31: note: (near initialization for ‘sms_metatiles[10]’)
+sh_src/sms_tiles.h:106:33: warning: excess elements in array initializer
+  106 |     {30,31,32,39,0,0,0,41,0,0,0,43,34,35,36,45},
+      |                                 ^~
+sh_src/sms_tiles.h:106:33: note: (near initialization for ‘sms_metatiles[10]’)
+sh_src/sms_tiles.h:106:36: warning: excess elements in array initializer
+  106 |     {30,31,32,39,0,0,0,41,0,0,0,43,34,35,36,45},
+      |                                    ^~
+sh_src/sms_tiles.h:106:36: note: (near initialization for ‘sms_metatiles[10]’)
+sh_src/sms_tiles.h:106:39: warning: excess elements in array initializer
+  106 |     {30,31,32,39,0,0,0,41,0,0,0,43,34,35,36,45},
+      |                                       ^~
+sh_src/sms_tiles.h:106:39: note: (near initialization for ‘sms_metatiles[10]’)
+sh_src/sms_tiles.h:106:42: warning: excess elements in array initializer
+  106 |     {30,31,32,39,0,0,0,41,0,0,0,43,34,35,36,45},
+      |                                          ^~
+sh_src/sms_tiles.h:106:42: note: (near initialization for ‘sms_metatiles[10]’)
+sh_src/sms_tiles.h:106:45: warning: excess elements in array initializer
+  106 |     {30,31,32,39,0,0,0,41,0,0,0,43,34,35,36,45},
+      |                                             ^~
+sh_src/sms_tiles.h:106:45: note: (near initialization for ‘sms_metatiles[10]’)
+sh_src/sms_tiles.h:107:15: warning: excess elements in array initializer
+  107 |     {38,0,0,0,40,0,0,0,42,0,0,0,44,0,0,0},
+      |               ^~
+sh_src/sms_tiles.h:107:15: note: (near initialization for ‘sms_metatiles[11]’)
+sh_src/sms_tiles.h:107:18: warning: excess elements in array initializer
+  107 |     {38,0,0,0,40,0,0,0,42,0,0,0,44,0,0,0},
+      |                  ^
+sh_src/sms_tiles.h:107:18: note: (near initialization for ‘sms_metatiles[11]’)
+sh_src/sms_tiles.h:107:20: warning: excess elements in array initializer
+  107 |     {38,0,0,0,40,0,0,0,42,0,0,0,44,0,0,0},
+      |                    ^
+sh_src/sms_tiles.h:107:20: note: (near initialization for ‘sms_metatiles[11]’)
+sh_src/sms_tiles.h:107:22: warning: excess elements in array initializer
+  107 |     {38,0,0,0,40,0,0,0,42,0,0,0,44,0,0,0},
+      |                      ^
+sh_src/sms_tiles.h:107:22: note: (near initialization for ‘sms_metatiles[11]’)
+sh_src/sms_tiles.h:107:24: warning: excess elements in array initializer
+  107 |     {38,0,0,0,40,0,0,0,42,0,0,0,44,0,0,0},
+      |                        ^~
+sh_src/sms_tiles.h:107:24: note: (near initialization for ‘sms_metatiles[11]’)
+sh_src/sms_tiles.h:107:27: warning: excess elements in array initializer
+  107 |     {38,0,0,0,40,0,0,0,42,0,0,0,44,0,0,0},
+      |                           ^
+sh_src/sms_tiles.h:107:27: note: (near initialization for ‘sms_metatiles[11]’)
+sh_src/sms_tiles.h:107:29: warning: excess elements in array initializer
+  107 |     {38,0,0,0,40,0,0,0,42,0,0,0,44,0,0,0},
+      |                             ^
+sh_src/sms_tiles.h:107:29: note: (near initialization for ‘sms_metatiles[11]’)
+sh_src/sms_tiles.h:107:31: warning: excess elements in array initializer
+  107 |     {38,0,0,0,40,0,0,0,42,0,0,0,44,0,0,0},
+      |                               ^
+sh_src/sms_tiles.h:107:31: note: (near initialization for ‘sms_metatiles[11]’)
+sh_src/sms_tiles.h:107:33: warning: excess elements in array initializer
+  107 |     {38,0,0,0,40,0,0,0,42,0,0,0,44,0,0,0},
+      |                                 ^~
+sh_src/sms_tiles.h:107:33: note: (near initialization for ‘sms_metatiles[11]’)
+sh_src/sms_tiles.h:107:36: warning: excess elements in array initializer
+  107 |     {38,0,0,0,40,0,0,0,42,0,0,0,44,0,0,0},
+      |                                    ^
+sh_src/sms_tiles.h:107:36: note: (near initialization for ‘sms_metatiles[11]’)
+sh_src/sms_tiles.h:107:38: warning: excess elements in array initializer
+  107 |     {38,0,0,0,40,0,0,0,42,0,0,0,44,0,0,0},
+      |                                      ^
+sh_src/sms_tiles.h:107:38: note: (near initialization for ‘sms_metatiles[11]’)
+sh_src/sms_tiles.h:107:40: warning: excess elements in array initializer
+  107 |     {38,0,0,0,40,0,0,0,42,0,0,0,44,0,0,0},
+      |                                        ^
+sh_src/sms_tiles.h:107:40: note: (near initialization for ‘sms_metatiles[11]’)
+sh_src/sms_tiles.h:108:18: warning: excess elements in array initializer
+  108 |     {38,31,32,33,40,0,0,0,42,0,0,0,44,0,0,0},
+      |                  ^~
+sh_src/sms_tiles.h:108:18: note: (near initialization for ‘sms_metatiles[12]’)
+sh_src/sms_tiles.h:108:21: warning: excess elements in array initializer
+  108 |     {38,31,32,33,40,0,0,0,42,0,0,0,44,0,0,0},
+      |                     ^
+sh_src/sms_tiles.h:108:21: note: (near initialization for ‘sms_metatiles[12]’)
+sh_src/sms_tiles.h:108:23: warning: excess elements in array initializer
+  108 |     {38,31,32,33,40,0,0,0,42,0,0,0,44,0,0,0},
+      |                       ^
+sh_src/sms_tiles.h:108:23: note: (near initialization for ‘sms_metatiles[12]’)
+sh_src/sms_tiles.h:108:25: warning: excess elements in array initializer
+  108 |     {38,31,32,33,40,0,0,0,42,0,0,0,44,0,0,0},
+      |                         ^
+sh_src/sms_tiles.h:108:25: note: (near initialization for ‘sms_metatiles[12]’)
+sh_src/sms_tiles.h:108:27: warning: excess elements in array initializer
+  108 |     {38,31,32,33,40,0,0,0,42,0,0,0,44,0,0,0},
+      |                           ^~
+sh_src/sms_tiles.h:108:27: note: (near initialization for ‘sms_metatiles[12]’)
+sh_src/sms_tiles.h:108:30: warning: excess elements in array initializer
+  108 |     {38,31,32,33,40,0,0,0,42,0,0,0,44,0,0,0},
+      |                              ^
+sh_src/sms_tiles.h:108:30: note: (near initialization for ‘sms_metatiles[12]’)
+sh_src/sms_tiles.h:108:32: warning: excess elements in array initializer
+  108 |     {38,31,32,33,40,0,0,0,42,0,0,0,44,0,0,0},
+      |                                ^
+sh_src/sms_tiles.h:108:32: note: (near initialization for ‘sms_metatiles[12]’)
+sh_src/sms_tiles.h:108:34: warning: excess elements in array initializer
+  108 |     {38,31,32,33,40,0,0,0,42,0,0,0,44,0,0,0},
+      |                                  ^
+sh_src/sms_tiles.h:108:34: note: (near initialization for ‘sms_metatiles[12]’)
+sh_src/sms_tiles.h:108:36: warning: excess elements in array initializer
+  108 |     {38,31,32,33,40,0,0,0,42,0,0,0,44,0,0,0},
+      |                                    ^~
+sh_src/sms_tiles.h:108:36: note: (near initialization for ‘sms_metatiles[12]’)
+sh_src/sms_tiles.h:108:39: warning: excess elements in array initializer
+  108 |     {38,31,32,33,40,0,0,0,42,0,0,0,44,0,0,0},
+      |                                       ^
+sh_src/sms_tiles.h:108:39: note: (near initialization for ‘sms_metatiles[12]’)
+sh_src/sms_tiles.h:108:41: warning: excess elements in array initializer
+  108 |     {38,31,32,33,40,0,0,0,42,0,0,0,44,0,0,0},
+      |                                         ^
+sh_src/sms_tiles.h:108:41: note: (near initialization for ‘sms_metatiles[12]’)
+sh_src/sms_tiles.h:108:43: warning: excess elements in array initializer
+  108 |     {38,31,32,33,40,0,0,0,42,0,0,0,44,0,0,0},
+      |                                           ^
+sh_src/sms_tiles.h:108:43: note: (near initialization for ‘sms_metatiles[12]’)
+sh_src/sms_tiles.h:109:16: warning: excess elements in array initializer
+  109 |     {38,0,0,39,40,0,0,41,42,0,0,43,44,0,0,45},
+      |                ^~
+sh_src/sms_tiles.h:109:16: note: (near initialization for ‘sms_metatiles[13]’)
+sh_src/sms_tiles.h:109:19: warning: excess elements in array initializer
+  109 |     {38,0,0,39,40,0,0,41,42,0,0,43,44,0,0,45},
+      |                   ^
+sh_src/sms_tiles.h:109:19: note: (near initialization for ‘sms_metatiles[13]’)
+sh_src/sms_tiles.h:109:21: warning: excess elements in array initializer
+  109 |     {38,0,0,39,40,0,0,41,42,0,0,43,44,0,0,45},
+      |                     ^
+sh_src/sms_tiles.h:109:21: note: (near initialization for ‘sms_metatiles[13]’)
+sh_src/sms_tiles.h:109:23: warning: excess elements in array initializer
+  109 |     {38,0,0,39,40,0,0,41,42,0,0,43,44,0,0,45},
+      |                       ^~
+sh_src/sms_tiles.h:109:23: note: (near initialization for ‘sms_metatiles[13]’)
+sh_src/sms_tiles.h:109:26: warning: excess elements in array initializer
+  109 |     {38,0,0,39,40,0,0,41,42,0,0,43,44,0,0,45},
+      |                          ^~
+sh_src/sms_tiles.h:109:26: note: (near initialization for ‘sms_metatiles[13]’)
+sh_src/sms_tiles.h:109:29: warning: excess elements in array initializer
+  109 |     {38,0,0,39,40,0,0,41,42,0,0,43,44,0,0,45},
+      |                             ^
+sh_src/sms_tiles.h:109:29: note: (near initialization for ‘sms_metatiles[13]’)
+sh_src/sms_tiles.h:109:31: warning: excess elements in array initializer
+  109 |     {38,0,0,39,40,0,0,41,42,0,0,43,44,0,0,45},
+      |                               ^
+sh_src/sms_tiles.h:109:31: note: (near initialization for ‘sms_metatiles[13]’)
+sh_src/sms_tiles.h:109:33: warning: excess elements in array initializer
+  109 |     {38,0,0,39,40,0,0,41,42,0,0,43,44,0,0,45},
+      |                                 ^~
+sh_src/sms_tiles.h:109:33: note: (near initialization for ‘sms_metatiles[13]’)
+sh_src/sms_tiles.h:109:36: warning: excess elements in array initializer
+  109 |     {38,0,0,39,40,0,0,41,42,0,0,43,44,0,0,45},
+      |                                    ^~
+sh_src/sms_tiles.h:109:36: note: (near initialization for ‘sms_metatiles[13]’)
+sh_src/sms_tiles.h:109:39: warning: excess elements in array initializer
+  109 |     {38,0,0,39,40,0,0,41,42,0,0,43,44,0,0,45},
+      |                                       ^
+sh_src/sms_tiles.h:109:39: note: (near initialization for ‘sms_metatiles[13]’)
+sh_src/sms_tiles.h:109:41: warning: excess elements in array initializer
+  109 |     {38,0,0,39,40,0,0,41,42,0,0,43,44,0,0,45},
+      |                                         ^
+sh_src/sms_tiles.h:109:41: note: (near initialization for ‘sms_metatiles[13]’)
+sh_src/sms_tiles.h:109:43: warning: excess elements in array initializer
+  109 |     {38,0,0,39,40,0,0,41,42,0,0,43,44,0,0,45},
+      |                                           ^~
+sh_src/sms_tiles.h:109:43: note: (near initialization for ‘sms_metatiles[13]’)
+sh_src/sms_tiles.h:110:18: warning: excess elements in array initializer
+  110 |     {38,31,32,39,40,0,0,41,42,0,0,43,44,0,0,45},
+      |                  ^~
+sh_src/sms_tiles.h:110:18: note: (near initialization for ‘sms_metatiles[14]’)
+sh_src/sms_tiles.h:110:21: warning: excess elements in array initializer
+  110 |     {38,31,32,39,40,0,0,41,42,0,0,43,44,0,0,45},
+      |                     ^
+sh_src/sms_tiles.h:110:21: note: (near initialization for ‘sms_metatiles[14]’)
+sh_src/sms_tiles.h:110:23: warning: excess elements in array initializer
+  110 |     {38,31,32,39,40,0,0,41,42,0,0,43,44,0,0,45},
+      |                       ^
+sh_src/sms_tiles.h:110:23: note: (near initialization for ‘sms_metatiles[14]’)
+sh_src/sms_tiles.h:110:25: warning: excess elements in array initializer
+  110 |     {38,31,32,39,40,0,0,41,42,0,0,43,44,0,0,45},
+      |                         ^~
+sh_src/sms_tiles.h:110:25: note: (near initialization for ‘sms_metatiles[14]’)
+sh_src/sms_tiles.h:110:28: warning: excess elements in array initializer
+  110 |     {38,31,32,39,40,0,0,41,42,0,0,43,44,0,0,45},
+      |                            ^~
+sh_src/sms_tiles.h:110:28: note: (near initialization for ‘sms_metatiles[14]’)
+sh_src/sms_tiles.h:110:31: warning: excess elements in array initializer
+  110 |     {38,31,32,39,40,0,0,41,42,0,0,43,44,0,0,45},
+      |                               ^
+sh_src/sms_tiles.h:110:31: note: (near initialization for ‘sms_metatiles[14]’)
+sh_src/sms_tiles.h:110:33: warning: excess elements in array initializer
+  110 |     {38,31,32,39,40,0,0,41,42,0,0,43,44,0,0,45},
+      |                                 ^
+sh_src/sms_tiles.h:110:33: note: (near initialization for ‘sms_metatiles[14]’)
+sh_src/sms_tiles.h:110:35: warning: excess elements in array initializer
+  110 |     {38,31,32,39,40,0,0,41,42,0,0,43,44,0,0,45},
+      |                                   ^~
+sh_src/sms_tiles.h:110:35: note: (near initialization for ‘sms_metatiles[14]’)
+sh_src/sms_tiles.h:110:38: warning: excess elements in array initializer
+  110 |     {38,31,32,39,40,0,0,41,42,0,0,43,44,0,0,45},
+      |                                      ^~
+sh_src/sms_tiles.h:110:38: note: (near initialization for ‘sms_metatiles[14]’)
+sh_src/sms_tiles.h:110:41: warning: excess elements in array initializer
+  110 |     {38,31,32,39,40,0,0,41,42,0,0,43,44,0,0,45},
+      |                                         ^
+sh_src/sms_tiles.h:110:41: note: (near initialization for ‘sms_metatiles[14]’)
+sh_src/sms_tiles.h:110:43: warning: excess elements in array initializer
+  110 |     {38,31,32,39,40,0,0,41,42,0,0,43,44,0,0,45},
+      |                                           ^
+sh_src/sms_tiles.h:110:43: note: (near initialization for ‘sms_metatiles[14]’)
+sh_src/sms_tiles.h:110:45: warning: excess elements in array initializer
+  110 |     {38,31,32,39,40,0,0,41,42,0,0,43,44,0,0,45},
+      |                                             ^~
+sh_src/sms_tiles.h:110:45: note: (near initialization for ‘sms_metatiles[14]’)
+sh_src/sms_tiles.h:111:15: warning: excess elements in array initializer
+  111 |     {38,0,0,0,40,0,0,0,42,0,0,0,44,35,36,37},
+      |               ^~
+sh_src/sms_tiles.h:111:15: note: (near initialization for ‘sms_metatiles[15]’)
+sh_src/sms_tiles.h:111:18: warning: excess elements in array initializer
+  111 |     {38,0,0,0,40,0,0,0,42,0,0,0,44,35,36,37},
+      |                  ^
+sh_src/sms_tiles.h:111:18: note: (near initialization for ‘sms_metatiles[15]’)
+sh_src/sms_tiles.h:111:20: warning: excess elements in array initializer
+  111 |     {38,0,0,0,40,0,0,0,42,0,0,0,44,35,36,37},
+      |                    ^
+sh_src/sms_tiles.h:111:20: note: (near initialization for ‘sms_metatiles[15]’)
+sh_src/sms_tiles.h:111:22: warning: excess elements in array initializer
+  111 |     {38,0,0,0,40,0,0,0,42,0,0,0,44,35,36,37},
+      |                      ^
+sh_src/sms_tiles.h:111:22: note: (near initialization for ‘sms_metatiles[15]’)
+sh_src/sms_tiles.h:111:24: warning: excess elements in array initializer
+  111 |     {38,0,0,0,40,0,0,0,42,0,0,0,44,35,36,37},
+      |                        ^~
+sh_src/sms_tiles.h:111:24: note: (near initialization for ‘sms_metatiles[15]’)
+sh_src/sms_tiles.h:111:27: warning: excess elements in array initializer
+  111 |     {38,0,0,0,40,0,0,0,42,0,0,0,44,35,36,37},
+      |                           ^
+sh_src/sms_tiles.h:111:27: note: (near initialization for ‘sms_metatiles[15]’)
+sh_src/sms_tiles.h:111:29: warning: excess elements in array initializer
+  111 |     {38,0,0,0,40,0,0,0,42,0,0,0,44,35,36,37},
+      |                             ^
+sh_src/sms_tiles.h:111:29: note: (near initialization for ‘sms_metatiles[15]’)
+sh_src/sms_tiles.h:111:31: warning: excess elements in array initializer
+  111 |     {38,0,0,0,40,0,0,0,42,0,0,0,44,35,36,37},
+      |                               ^
+sh_src/sms_tiles.h:111:31: note: (near initialization for ‘sms_metatiles[15]’)
+sh_src/sms_tiles.h:111:33: warning: excess elements in array initializer
+  111 |     {38,0,0,0,40,0,0,0,42,0,0,0,44,35,36,37},
+      |                                 ^~
+sh_src/sms_tiles.h:111:33: note: (near initialization for ‘sms_metatiles[15]’)
+sh_src/sms_tiles.h:111:36: warning: excess elements in array initializer
+  111 |     {38,0,0,0,40,0,0,0,42,0,0,0,44,35,36,37},
+      |                                    ^~
+sh_src/sms_tiles.h:111:36: note: (near initialization for ‘sms_metatiles[15]’)
+sh_src/sms_tiles.h:111:39: warning: excess elements in array initializer
+  111 |     {38,0,0,0,40,0,0,0,42,0,0,0,44,35,36,37},
+      |                                       ^~
+sh_src/sms_tiles.h:111:39: note: (near initialization for ‘sms_metatiles[15]’)
+sh_src/sms_tiles.h:111:42: warning: excess elements in array initializer
+  111 |     {38,0,0,0,40,0,0,0,42,0,0,0,44,35,36,37},
+      |                                          ^~
+sh_src/sms_tiles.h:111:42: note: (near initialization for ‘sms_metatiles[15]’)
+sh_src/sms_tiles.h:112:18: warning: excess elements in array initializer
+  112 |     {38,31,32,33,40,0,0,0,42,0,0,0,44,35,36,37},
+      |                  ^~
+sh_src/sms_tiles.h:112:18: note: (near initialization for ‘sms_metatiles[16]’)
+sh_src/sms_tiles.h:112:21: warning: excess elements in array initializer
+  112 |     {38,31,32,33,40,0,0,0,42,0,0,0,44,35,36,37},
+      |                     ^
+sh_src/sms_tiles.h:112:21: note: (near initialization for ‘sms_metatiles[16]’)
+sh_src/sms_tiles.h:112:23: warning: excess elements in array initializer
+  112 |     {38,31,32,33,40,0,0,0,42,0,0,0,44,35,36,37},
+      |                       ^
+sh_src/sms_tiles.h:112:23: note: (near initialization for ‘sms_metatiles[16]’)
+sh_src/sms_tiles.h:112:25: warning: excess elements in array initializer
+  112 |     {38,31,32,33,40,0,0,0,42,0,0,0,44,35,36,37},
+      |                         ^
+sh_src/sms_tiles.h:112:25: note: (near initialization for ‘sms_metatiles[16]’)
+sh_src/sms_tiles.h:112:27: warning: excess elements in array initializer
+  112 |     {38,31,32,33,40,0,0,0,42,0,0,0,44,35,36,37},
+      |                           ^~
+sh_src/sms_tiles.h:112:27: note: (near initialization for ‘sms_metatiles[16]’)
+sh_src/sms_tiles.h:112:30: warning: excess elements in array initializer
+  112 |     {38,31,32,33,40,0,0,0,42,0,0,0,44,35,36,37},
+      |                              ^
+sh_src/sms_tiles.h:112:30: note: (near initialization for ‘sms_metatiles[16]’)
+sh_src/sms_tiles.h:112:32: warning: excess elements in array initializer
+  112 |     {38,31,32,33,40,0,0,0,42,0,0,0,44,35,36,37},
+      |                                ^
+sh_src/sms_tiles.h:112:32: note: (near initialization for ‘sms_metatiles[16]’)
+sh_src/sms_tiles.h:112:34: warning: excess elements in array initializer
+  112 |     {38,31,32,33,40,0,0,0,42,0,0,0,44,35,36,37},
+      |                                  ^
+sh_src/sms_tiles.h:112:34: note: (near initialization for ‘sms_metatiles[16]’)
+sh_src/sms_tiles.h:112:36: warning: excess elements in array initializer
+  112 |     {38,31,32,33,40,0,0,0,42,0,0,0,44,35,36,37},
+      |                                    ^~
+sh_src/sms_tiles.h:112:36: note: (near initialization for ‘sms_metatiles[16]’)
+sh_src/sms_tiles.h:112:39: warning: excess elements in array initializer
+  112 |     {38,31,32,33,40,0,0,0,42,0,0,0,44,35,36,37},
+      |                                       ^~
+sh_src/sms_tiles.h:112:39: note: (near initialization for ‘sms_metatiles[16]’)
+sh_src/sms_tiles.h:112:42: warning: excess elements in array initializer
+  112 |     {38,31,32,33,40,0,0,0,42,0,0,0,44,35,36,37},
+      |                                          ^~
+sh_src/sms_tiles.h:112:42: note: (near initialization for ‘sms_metatiles[16]’)
+sh_src/sms_tiles.h:112:45: warning: excess elements in array initializer
+  112 |     {38,31,32,33,40,0,0,0,42,0,0,0,44,35,36,37},
+      |                                             ^~
+sh_src/sms_tiles.h:112:45: note: (near initialization for ‘sms_metatiles[16]’)
+sh_src/sms_tiles.h:113:16: warning: excess elements in array initializer
+  113 |     {38,0,0,39,40,0,0,41,42,0,0,43,44,35,36,45},
+      |                ^~
+sh_src/sms_tiles.h:113:16: note: (near initialization for ‘sms_metatiles[17]’)
+sh_src/sms_tiles.h:113:19: warning: excess elements in array initializer
+  113 |     {38,0,0,39,40,0,0,41,42,0,0,43,44,35,36,45},
+      |                   ^
+sh_src/sms_tiles.h:113:19: note: (near initialization for ‘sms_metatiles[17]’)
+sh_src/sms_tiles.h:113:21: warning: excess elements in array initializer
+  113 |     {38,0,0,39,40,0,0,41,42,0,0,43,44,35,36,45},
+      |                     ^
+sh_src/sms_tiles.h:113:21: note: (near initialization for ‘sms_metatiles[17]’)
+sh_src/sms_tiles.h:113:23: warning: excess elements in array initializer
+  113 |     {38,0,0,39,40,0,0,41,42,0,0,43,44,35,36,45},
+      |                       ^~
+sh_src/sms_tiles.h:113:23: note: (near initialization for ‘sms_metatiles[17]’)
+sh_src/sms_tiles.h:113:26: warning: excess elements in array initializer
+  113 |     {38,0,0,39,40,0,0,41,42,0,0,43,44,35,36,45},
+      |                          ^~
+sh_src/sms_tiles.h:113:26: note: (near initialization for ‘sms_metatiles[17]’)
+sh_src/sms_tiles.h:113:29: warning: excess elements in array initializer
+  113 |     {38,0,0,39,40,0,0,41,42,0,0,43,44,35,36,45},
+      |                             ^
+sh_src/sms_tiles.h:113:29: note: (near initialization for ‘sms_metatiles[17]’)
+sh_src/sms_tiles.h:113:31: warning: excess elements in array initializer
+  113 |     {38,0,0,39,40,0,0,41,42,0,0,43,44,35,36,45},
+      |                               ^
+sh_src/sms_tiles.h:113:31: note: (near initialization for ‘sms_metatiles[17]’)
+sh_src/sms_tiles.h:113:33: warning: excess elements in array initializer
+  113 |     {38,0,0,39,40,0,0,41,42,0,0,43,44,35,36,45},
+      |                                 ^~
+sh_src/sms_tiles.h:113:33: note: (near initialization for ‘sms_metatiles[17]’)
+sh_src/sms_tiles.h:113:36: warning: excess elements in array initializer
+  113 |     {38,0,0,39,40,0,0,41,42,0,0,43,44,35,36,45},
+      |                                    ^~
+sh_src/sms_tiles.h:113:36: note: (near initialization for ‘sms_metatiles[17]’)
+sh_src/sms_tiles.h:113:39: warning: excess elements in array initializer
+  113 |     {38,0,0,39,40,0,0,41,42,0,0,43,44,35,36,45},
+      |                                       ^~
+sh_src/sms_tiles.h:113:39: note: (near initialization for ‘sms_metatiles[17]’)
+sh_src/sms_tiles.h:113:42: warning: excess elements in array initializer
+  113 |     {38,0,0,39,40,0,0,41,42,0,0,43,44,35,36,45},
+      |                                          ^~
+sh_src/sms_tiles.h:113:42: note: (near initialization for ‘sms_metatiles[17]’)
+sh_src/sms_tiles.h:113:45: warning: excess elements in array initializer
+  113 |     {38,0,0,39,40,0,0,41,42,0,0,43,44,35,36,45},
+      |                                             ^~
+sh_src/sms_tiles.h:113:45: note: (near initialization for ‘sms_metatiles[17]’)
+sh_src/sms_tiles.h:114:18: warning: excess elements in array initializer
+  114 |     {38,31,32,39,40,0,0,41,42,0,0,43,44,35,36,45},
+      |                  ^~
+sh_src/sms_tiles.h:114:18: note: (near initialization for ‘sms_metatiles[18]’)
+sh_src/sms_tiles.h:114:21: warning: excess elements in array initializer
+  114 |     {38,31,32,39,40,0,0,41,42,0,0,43,44,35,36,45},
+      |                     ^
+sh_src/sms_tiles.h:114:21: note: (near initialization for ‘sms_metatiles[18]’)
+sh_src/sms_tiles.h:114:23: warning: excess elements in array initializer
+  114 |     {38,31,32,39,40,0,0,41,42,0,0,43,44,35,36,45},
+      |                       ^
+sh_src/sms_tiles.h:114:23: note: (near initialization for ‘sms_metatiles[18]’)
+sh_src/sms_tiles.h:114:25: warning: excess elements in array initializer
+  114 |     {38,31,32,39,40,0,0,41,42,0,0,43,44,35,36,45},
+      |                         ^~
+sh_src/sms_tiles.h:114:25: note: (near initialization for ‘sms_metatiles[18]’)
+sh_src/sms_tiles.h:114:28: warning: excess elements in array initializer
+  114 |     {38,31,32,39,40,0,0,41,42,0,0,43,44,35,36,45},
+      |                            ^~
+sh_src/sms_tiles.h:114:28: note: (near initialization for ‘sms_metatiles[18]’)
+sh_src/sms_tiles.h:114:31: warning: excess elements in array initializer
+  114 |     {38,31,32,39,40,0,0,41,42,0,0,43,44,35,36,45},
+      |                               ^
+sh_src/sms_tiles.h:114:31: note: (near initialization for ‘sms_metatiles[18]’)
+sh_src/sms_tiles.h:114:33: warning: excess elements in array initializer
+  114 |     {38,31,32,39,40,0,0,41,42,0,0,43,44,35,36,45},
+      |                                 ^
+sh_src/sms_tiles.h:114:33: note: (near initialization for ‘sms_metatiles[18]’)
+sh_src/sms_tiles.h:114:35: warning: excess elements in array initializer
+  114 |     {38,31,32,39,40,0,0,41,42,0,0,43,44,35,36,45},
+      |                                   ^~
+sh_src/sms_tiles.h:114:35: note: (near initialization for ‘sms_metatiles[18]’)
+sh_src/sms_tiles.h:114:38: warning: excess elements in array initializer
+  114 |     {38,31,32,39,40,0,0,41,42,0,0,43,44,35,36,45},
+      |                                      ^~
+sh_src/sms_tiles.h:114:38: note: (near initialization for ‘sms_metatiles[18]’)
+sh_src/sms_tiles.h:114:41: warning: excess elements in array initializer
+  114 |     {38,31,32,39,40,0,0,41,42,0,0,43,44,35,36,45},
+      |                                         ^~
+sh_src/sms_tiles.h:114:41: note: (near initialization for ‘sms_metatiles[18]’)
+sh_src/sms_tiles.h:114:44: warning: excess elements in array initializer
+  114 |     {38,31,32,39,40,0,0,41,42,0,0,43,44,35,36,45},
+      |                                            ^~
+sh_src/sms_tiles.h:114:44: note: (near initialization for ‘sms_metatiles[18]’)
+sh_src/sms_tiles.h:114:47: warning: excess elements in array initializer
+  114 |     {38,31,32,39,40,0,0,41,42,0,0,43,44,35,36,45},
+      |                                               ^~
+sh_src/sms_tiles.h:114:47: note: (near initialization for ‘sms_metatiles[18]’)
+sh_src/m_main.c: In function ‘prof_sample_and_draw’:
+sh_src/m_main.c:338:43: warning: unused parameter ‘fb’ [-Wunused-parameter]
+  338 | static void prof_sample_and_draw(uint8_t *fb) {
+      |                                  ~~~~~~~~~^~
+sh_src/m_main.c: In function ‘pos_draw’:
+sh_src/m_main.c:792:31: warning: unused parameter ‘fb’ [-Wunused-parameter]
+  792 | static void pos_draw(uint8_t *fb) {
+      |                      ~~~~~~~~~^~
+sh_src/m_main.c: In function ‘sms_pack_level’:
+sh_src/m_main.c:1381:5: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 1381 |     if (sx < 0) sx = 0; if (sx > MAP_W - 1) sx = MAP_W - 1;
+      |     ^~
+sh_src/m_main.c:1381:25: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 1381 |     if (sx < 0) sx = 0; if (sx > MAP_W - 1) sx = MAP_W - 1;
+      |                         ^~
+sh_src/m_main.c:1382:5: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 1382 |     if (sy < 0) sy = 0; if (sy > MAP_H - 1) sy = MAP_H - 1;
+      |     ^~
+sh_src/m_main.c:1382:25: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 1382 |     if (sy < 0) sy = 0; if (sy > MAP_H - 1) sy = MAP_H - 1;
+      |                         ^~
+sh_src/m_main.c: In function ‘sms_zoom_world_step’:
+sh_src/m_main.c:1779:17: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 1779 |                 if (sa < 0) sa = 0; if (sa >= SCREEN_W) sa = SCREEN_W - 1;
+      |                 ^~
+sh_src/m_main.c:1779:37: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 1779 |                 if (sa < 0) sa = 0; if (sa >= SCREEN_W) sa = SCREEN_W - 1;
+      |                                     ^~
+sh_src/m_main.c:1780:17: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 1780 |                 if (sb < 0) sb = 0; if (sb >= SCREEN_W) sb = SCREEN_W - 1;
+      |                 ^~
+sh_src/m_main.c:1780:37: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 1780 |                 if (sb < 0) sb = 0; if (sb >= SCREEN_W) sb = SCREEN_W - 1;
+      |                                     ^~
+sh_src/m_main.c: In function ‘sms_maze_draw’:
+sh_src/m_main.c:1932:5: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 1932 |     if (camx < 0) camx = 0; if (camx > 256) camx = 256;
+      |     ^~
+sh_src/m_main.c:1932:29: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 1932 |     if (camx < 0) camx = 0; if (camx > 256) camx = 256;
+      |                             ^~
+sh_src/m_main.c:1934:5: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 1934 |     if (camy < 0) camy = 0; if (camy > 320) camy = 320;
+      |     ^~
+sh_src/m_main.c:1934:29: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 1934 |     if (camy < 0) camy = 0; if (camy > 320) camy = 320;
+      |                             ^~
+gen_maps: 19 map(s), 17920 grid bytes -> /Users/mikeholzinger/src/32x-builder/sh_src/custom_maps.c (unchanged)
+/Users/mikeholzinger/src/marsdev/mars/sh-elf/bin/sh-elf-gcc -T sh_src/mars.ld -nostdlib sh_src/mars_start.o sh_src/amb_crt_off.o sh_src/amb_crt_on.o sh_src/amb_death_tape.o sh_src/amb_hello_adp.o sh_src/amb_neon.o sh_src/amb_shuffle.o sh_src/amb_sliding.o sh_src/amb_step.o sh_src/autoplay_bench.o sh_src/box3d.o sh_src/box_hero.o sh_src/box_transform.o sh_src/clip_lab.o sh_src/dispatch_profile.o sh_src/font.o sh_src/furniture_lab.o sh_src/furniture_lab_screen.o sh_src/images.o sh_src/libmem.o sh_src/m_main.o sh_src/mars.o sh_src/menu.o sh_src/procgen.o sh_src/raycast.o sh_src/reuse_lab.o sh_src/reuse_lab_screen.o sh_src/s_main.o sh_src/sh2zam_bench.o sh_src/shared.o sh_src/shared_geometry_lab.o sh_src/smsvdp.o sh_src/sound.o sh_src/string.o sh_src/view_lab.o sh_src/view_lab_screen.o sh_src/custom_maps.o third_party/SH2ZAM/src/sh2zam.o third_party/SH2ZAM/src/sh2zam_trig.o third_party/SH2ZAM/src/sh2zam_transform.o third_party/SH2ZAM/src/sh2zam_prepared.o third_party/SH2ZAM/src/sh2zam_batch_sh2.o third_party/SH2ZAM/src/sh2zam_reuse.o third_party/SH2ZAM/src/sh2zam_view.o third_party/SH2ZAM/src/sh2zam_divu.o third_party/SH2ZAM/src/sh2zam_box.o third_party/SH2ZAM/benchmarks/small-batch/small_batch.o -o /tmp/autoplay-complete.elf -L/Users/mikeholzinger/src/marsdev/mars/sh-elf/lib/gcc/sh-elf/15.2.0 -lgcc
+lto-wrapper: warning: using serial compilation of 5 LTRANS jobs
+lto-wrapper: note: see the ‘-flto’ option documentation for more information
+/Users/mikeholzinger/src/marsdev/mars/sh-elf/bin/../lib/gcc/sh-elf/15.2.0/../../../../sh-elf/bin/ld: warning: /tmp/autoplay-complete.elf has a LOAD segment with RWX permissions
+/Users/mikeholzinger/src/marsdev/mars/sh-elf/bin/sh-elf-nm --plugin=/Users/mikeholzinger/src/marsdev/mars/sh-elf/libexec/gcc/sh-elf/15.2.0/liblto_plugin.so -n /tmp/autoplay-complete.elf > /tmp/autoplay-complete.lst
+Stripping ELF header from SH-2 program
+184+0 records in
+184+0 records out
+1507328 bytes transferred in 0.000713 secs (2114064516 bytes/sec)

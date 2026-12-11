@@ -14,6 +14,8 @@
 #include "box_hero.h"
 #include "sound.h"
 #include "diag_cfg.h"
+#include "dispatch_profile.h"
+#include "autoplay_bench.h"
 #include "sh2zam_bench.h"
 
 /* Non-static so box3d.c can drive the same swap state during the
@@ -283,6 +285,13 @@ extern volatile uint16_t prof_primary_half_ticks;  /* written by raycast_render 
 /* Globalized 2026-09-24 (were statics): dumpable via .lst for the headless
  * harness, still fed by the same in-loop brackets. */
 volatile uint16_t prof_post_hud = 0;
+/* What the HU span is made of: COMM round-trips the 68K serviced, cells those
+ * commands asked for, and entries into the 68K's command loop.  Gated by
+ * DIAG_TX_INSTRUMENT; see the note at md_main.c's command 26 for why these
+ * are counts and not times. */
+volatile uint16_t prof_tx_trips = 0;
+volatile uint16_t prof_tx_cells = 0;
+volatile uint16_t prof_tx_polls = 0;
 volatile uint16_t prof_post_swap = 0;
 /* Full frame accounting, unconditional in EVERY loop that flips:
  *   prof_frame_total = swapBuffers-entry to swapBuffers-entry (the true
@@ -866,12 +875,13 @@ static void pos_draw(uint8_t *fb) {
  * 60/vbl), so the ring is the ground truth for pacing work: a bucket
  * histogram says how consistent the game feels, and a 3↔4 flap count says
  * where it judders. Read from SDRAM dumps via the headless harness — the
- * attract bot makes zero-input boots a deterministic gameplay workload. */
+ * ordinary attract may vary its map; deterministic measurement uses
+ * DIAG_AUTOPLAY_BENCH and a fixed seed/input tape. */
 /* 1024 records = 4KB: a 16KB ring overflowed the linker's `ram` region by
  * 9.7KB (the stack-overlay savings live ABOVE _end, not in the region, and
  * that space belongs to live tenants like the ULTRA twin stash). ~70-100s
- * of trailing frames per dump; the deterministic attract timeline means
- * dumps at staggered frame counts stitch into full coverage. */
+ * of trailing frames per dump. Never stitch ordinary attract runs assuming
+ * identical maps; the autoplay benchmark uses this storage as a typed trace. */
 #define PACE_RING_N 1024
 struct pace_rec { uint8_t vbl, hr, cx, cy; };
 /* volatile: the only reader is OUTSIDE the program (headless SDRAM dumps),
@@ -983,11 +993,13 @@ void swapBuffers(void) {
          * here). First capture recorded the low half: vbl=0 forever. */
         uint16_t d = (uint16_t)((uint16_t)(MARS_SYS_COMM12 >> 16)
                               - (uint16_t)(lastTick >> 16));
+        if (!diag_cfg[DIAG_AUTOPLAY_BENCH]) {
         volatile struct pace_rec *r = &pace_ring[pace_ring_i++ & (PACE_RING_N - 1)];
         r->vbl = d > 255 ? 255 : (uint8_t)d;
         r->hr  = (uint8_t)((pace_target << 4) | (SHARED_UC->wall_halfres & 0xF));
         r->cx  = (uint8_t)FX_INT(player.x);
         r->cy  = (uint8_t)FX_INT(player.y);
+        }
     }
     lastTick = MARS_SYS_COMM12;
     {
@@ -2507,7 +2519,10 @@ static void portal_to_procgen(void) {
     if (g_next_seed_set) { g_procgen_seed = g_next_seed; g_next_seed_set = 0; }
     else g_procgen_seed = SHARED_UC->frame_count * 1000003u + (uint32_t)player.x;
     if (diag_cfg[DIAG_BENCH_POSE]) g_procgen_seed = 0x1234567u;   /* benchmark: fixed map */
-    if (!g_map_pregen) procgen_run(g_procgen_seed);   /* corridor pre-generated */
+    if (!g_map_pregen) { /* corridor may have pre-generated this map */
+        g_procgen_seed=autoplay_seed(g_procgen_seed);
+        procgen_run(g_procgen_seed);
+    }
     g_map_pregen = 0;
     player.x = FX(16.5); player.y = FX(28.5); player.angle = 192;
     raycast_init();                 /* rebuilds full-bright palette */
@@ -2567,6 +2582,8 @@ static void corridor_enter(void) {
         g_next_seed_set = 1;
     }
     raycast_corridor_orient();         /* lit-side capture, pre-flush */
+    g_next_seed=autoplay_seed(g_next_seed);
+    if (diag_cfg[DIAG_AUTOPLAY_BENCH]) g_procgen_seed=g_next_seed;
     procgen_run(g_next_seed);
     /* Full load sequence: init_lights bumps the map generation, which is
      * what makes the SECONDARY purge its cached grid -- its half of the
@@ -2613,14 +2630,21 @@ static void gameplay_benchmark(void) {
     raycast_init();
     raycast_eye_settle();
     prof_init();
-    g_metrics_on = 1;
-    SHARED_UC->eye_h = 128;
+    /* The metrics HUD pushes ~208 chars/frame to the 68K through HwMdPuts,
+     * each one a blocking COMM round-trip (~1,500 SH-2 cycles, 98% of it
+     * spinning).  MEASURED on scene 4: leaving it on costs 19.9% of the
+     * frame rate (8.90 -> 10.67 fps).  Forcing it on here made every
+     * gameplay-bench number a reading of a path the shipping ROM never
+     * runs.  Follow DIAG_METRICS_AT_BOOT like the real game loop does. */
+    g_metrics_on = diag_cfg[DIAG_METRICS_AT_BOOT] ? 1 : 0;
+    SHARED_UC->eye_h = diag_cfg[DIAG_BENCH_POSE] == 3 ? 64 : 128;
     SHARED_UC->wall_res_mode = 0;
     SHARED_UC->split_col = 160;
     SHARED_UC->pace_on = 0;
     SHARED_UC->frame_count = 64;
     amb_set_active(1);
     unsigned samples = 0, warmup = 8;
+    dispatch_profile_reset();
     uint32_t grid_sum = 0, render_sum = 0, vblank_sum = 0;
     uint32_t wall_sum = 0, lut_sum = 0, chair_sum = 0;
     uint16_t chair_avg = 0;
@@ -2639,8 +2663,12 @@ static void gameplay_benchmark(void) {
         uint16_t grid_ticks = prof_pass_ceil;
         uint16_t wall_ticks = prof_pass_walls, lut_ticks = prof_wall_lut_ticks;
         uint8_t *fb = (uint8_t *)((uintptr_t)&MARS_FRAMEBUFFER + 0x200);
-        prof_sample_and_draw(fb);
-        pos_draw(fb);
+        if (g_metrics_on) {        /* see the HwMdPuts note at bench entry */
+            if (diag_cfg[DIAG_TX_INSTRUMENT])
+                HwMdTextStat(0);   /* mark the 68K's counters: one trip */
+            prof_sample_and_draw(fb);
+            pos_draw(fb);
+        }
         char label[] = "BENCH S:0 DIV:0 Q:0 M:0";
         label[8] = '0' + scene;
         label[14] = '0' + !!diag_cfg[DIAG_CEIL_DIV_HW];
@@ -2674,27 +2702,82 @@ static void gameplay_benchmark(void) {
         font_draw_string(fb, 8, 59, furniture_stats, 49);
         uint16_t n = prof_read_frt();
         prof_post_hud = (uint16_t)(n - post);
+        if (g_metrics_on && diag_cfg[DIAG_TX_INSTRUMENT]) {
+            prof_tx_trips = HwMdTextStat(2);   /* outside the HU window */
+            prof_tx_polls = HwMdTextStat(3);
+            prof_tx_cells = HwMdTextCells();
+        }
         swapBuffers();
         prof_logic_t0 = prof_read_frt();
         prof_post_swap = (uint16_t)(prof_logic_t0 - n);
         uint16_t vb_now = (uint16_t)(MARS_SYS_COMM12 >> 16);
-        if (warmup) --warmup;
+        if (warmup) {
+            if (--warmup == 0) {dispatch_profile_reset();prof_dispatch_active=1;}
+        }
         else if (samples < 64) {
+            prof_bench_render_samples[samples]=render_ticks;
+            prof_bench_vblank_samples[samples]=(uint16_t)(vb_now-vb_prev);
             grid_sum += grid_ticks;
             wall_sum += wall_ticks; lut_sum += lut_ticks; chair_sum += prof_pass_chair;
             render_sum += render_ticks;
             vblank_sum += (uint16_t)(vb_now - vb_prev);
             if (++samples == 64) {
+                prof_dispatch_active=0;
                 grid_avg = (uint16_t)((grid_sum + 32) / 64);
                 chair_avg = (uint16_t)((chair_sum + 32) / 64);
                 wall_avg = (uint16_t)((wall_sum + 32) / 64);
                 lut_avg = (uint16_t)((lut_sum + 32) / 64);
                 render_avg = (uint16_t)((render_sum + 32) / 64);
                 vb_avg = (uint16_t)((vblank_sum * 100 + 32) / 64);
+                uint32_t values[8]={grid_avg,render_avg,vb_avg,wall_avg,lut_avg,chair_avg,64,scene};
+                for(unsigned j=0;j<8;j++)if(j!=6)prof_benchmark_values[j]=values[j];
+                prof_benchmark_values[6]=64; /* publish complete packet last */
             }
         }
         vb_prev = vb_now;
     }
+}
+
+static void autoplay_finish_screen(void) {
+    /* Post-capture only: walking bob must not shift native caption coordinates. */
+    Hw32xDelay(1);
+    volatile uint16_t *palette=&MARS_CRAM;
+    palette[1]=0;palette[49]=0x7fff;
+    volatile uint16_t *lines=&MARS_FRAMEBUFFER;
+    for(unsigned y=0;y<SCREEN_H;y++)lines[y]=(uint16_t)(0x100+y*(SCREEN_W/2));
+    uint8_t *fb=(uint8_t *)((uintptr_t)&MARS_FRAMEBUFFER+0x200);
+    for(unsigned y=72;y<180;y++) {
+        volatile uint16_t *row=(volatile uint16_t *)(fb+y*SCREEN_W);
+        for(unsigned x=4;x<140;x++)row[x]=0x0101; /* word stores; no dropped zero bytes */
+    }
+    font_draw_string(fb,8,72,"AUTOPLAY COMPLETE",49);
+    const char *labels[3]={"V:00000 P:00000 X:00000","R:00000 P:00000 X:00000","N:00000 U:00000 I:00000"};
+    for(unsigned row=0;row<3;row++) {
+        char line[24];for(unsigned j=0;j<24;j++)line[j]=labels[row][j];
+        uint32_t values[3];
+        if(row<2)for(unsigned k=0;k<3;k++)values[k]=autoplay_percentile(row?14:16,k==0?50:k==1?95:100);
+        else {values[0]=autoplay_header[2];values[1]=autoplay_header[9];values[2]=autoplay_header[5];}
+        for(unsigned k=0;k<3;k++)for(int d=4;d>=0;d--){line[k*8+2+d]='0'+values[k]%10;values[k]/=10;}
+        font_draw_string(fb,8,81+row*9,line,49);
+    }
+    char hash[]="H:0000000000";uint32_t v=autoplay_header[3];
+    for(int i=11;i>=2;i--){hash[i]='0'+v%10;v/=10;}
+    font_draw_string(fb,8,108,hash,49);
+    char event[]="E:00000";
+    v=autoplay_header[13]==0xffffffffu?99999u:autoplay_header[13];
+    for(int i=6;i>=2;i--){event[i]='0'+v%10;v/=10;}
+    font_draw_string(fb,8,117,event,49);
+    v=autoplay_header[14];hash[0]='S';
+    for(int i=11;i>=2;i--){hash[i]='0'+v%10;v/=10;}
+    font_draw_string(fb,8,126,hash,49);
+    for(unsigned b=1;b<=16;b++) {
+        char bin[]="1:00000";bin[0]=b<10?'0'+b:b<16?'A'+b-10:'+';
+        v=autoplay_bucket(b);
+        for(int j=6;j>=2;j--){bin[j]='0'+v%10;v/=10;}
+        font_draw_string(fb,8+((b-1)%4)*64,144+((b-1)/4)*9,bin,49);
+    }
+    swapBuffers();
+    for(;;){} /* Secondary stays in its normal idle audio service. */
 }
 
 int m_main(void) {
@@ -2709,6 +2792,7 @@ int m_main(void) {
      * secondary exits the wait and jumps to s_main. */
     if (diag_cfg[DIAG_SH2ZAM_SUITE] >= 1 && diag_cfg[DIAG_SH2ZAM_SUITE] <= 30) sh2zam_benchmark(diag_cfg[DIAG_SH2ZAM_SUITE]);
     MARS_SYS_COMM4 = 0;
+    autoplay_reset(diag_cfg[DIAG_AUTOPLAY_BENCH]);
 
     Hw32xInit(MARS_VDP_MODE_256, 0);
     Hw32xDelay(1);    /* wait for first vblank — palette is writable now */
@@ -2727,19 +2811,19 @@ int m_main(void) {
     /* High-res "attic box" splash: the SEGA CORE label on the closed
      * carton, held until START. Then we hand off to the live low-res 3D
      * box for the open + dive. */
-    box_hero_show();
+    if (!diag_cfg[DIAG_AUTOPLAY_BENCH]) box_hero_show();
 
     /* Cardboard box title screen — the box mesh + camera dive are
      * imported from box_model.h and rendered live by box3d (see
      * tools/export_box.py). It owns its own CRAM palette and a
      * shimmer-free flip, and runs BEFORE raycast_init so the gameplay
      * palette build reclaims CRAM after a map is chosen. */
-    box3d_play();   /* loads the box palette in vblank on its first frame */
+    if (!diag_cfg[DIAG_AUTOPLAY_BENCH]) box3d_play();   /* loads the box palette in vblank on its first frame */
 
     /* No button needed: the box intro flows straight into the trap-door
      * fall and we plummet into the void. (box3d_play can still be skipped
      * with START.) The map is chosen later, down in the lobby. */
-    box3d_play_fall();
+    if (!diag_cfg[DIAG_AUTOPLAY_BENCH]) box3d_play_fall();
 
     /* Land in the lobby — the open carpeted room from the HobbyTown
      * reference. Build the lobby map BEFORE raycast_init so init_lights
@@ -2861,6 +2945,7 @@ int m_main(void) {
         for (;;) {
             HwMdReadPad(0);
             uint16_t pad = MARS_SYS_COMM8;
+            if (diag_cfg[DIAG_AUTOPLAY_BENCH]) pad=0;
             uint16_t pressed = (uint16_t)(pad & ~prev_pad);
             prev_pad = pad;
 
@@ -2868,7 +2953,7 @@ int m_main(void) {
              * its own and the autopilot takes it from Phase B. Any bit of
              * input restarts the clock. */
             if (pad & ~SEGA_CTRL_TYPE) idle = 0;
-            else if (++idle >= ATTRACT_IDLE_FRAMES && !committing) {
+            else if ((++idle >= ATTRACT_IDLE_FRAMES || (diag_cfg[DIAG_AUTOPLAY_BENCH] && n_items>0)) && !committing) {
                 for (int i = 0; i < n_items; i++)
                     if (items[i].kind == IT_PROC) { cur = i; break; }
                 g_attract = 1;
@@ -3179,6 +3264,7 @@ int m_main(void) {
         for (;;) {
             HwMdReadPad(0);
             uint16_t pad = MARS_SYS_COMM8;
+            if (diag_cfg[DIAG_AUTOPLAY_BENCH]) pad=0;
             uint16_t pressed = (uint16_t)(pad & ~prev_pad);
             prev_pad = pad;
             if ((pressed & SEGA_CTRL_UP)    && row > 0) row--;
@@ -3240,6 +3326,7 @@ int m_main(void) {
         for (;;) {
             HwMdReadPad(0);
             uint16_t pad = MARS_SYS_COMM8;
+            if (diag_cfg[DIAG_AUTOPLAY_BENCH]) pad=0;
             if (g_attract && (pad & ~hand_prev & ~SEGA_CTRL_TYPE)) g_attract = 0;
             hand_prev = pad;
             if (g_attract) pad = raycast_attract_pad();
@@ -3284,7 +3371,8 @@ int m_main(void) {
          * every power-on would demo the same first level. The free-running
          * timer's low bits at this instant are the one thing the hardware
          * still varies — fold them in. */
-        if (g_attract) g_procgen_seed ^= (uint32_t)prof_read_frt() << 8;
+        if (g_attract && !diag_cfg[DIAG_AUTOPLAY_BENCH]) g_procgen_seed ^= (uint32_t)prof_read_frt() << 8;
+        g_procgen_seed=autoplay_seed(g_procgen_seed);
         procgen_run(g_procgen_seed);
         player.x = FX(16.5); player.y = FX(28.5); player.angle = 192;
     } else if (custom_pick_count > 0) {
@@ -3301,12 +3389,29 @@ int m_main(void) {
     fade_step(FADE_STEPS);
 
     raycast_attract_reset();       /* new map underfoot either way */
-
+    if (diag_cfg[DIAG_AUTOPLAY_BENCH]) {
+        autoplay_begin((volatile uint8_t *)(void *)pace_ring,amb_get_underruns());
+        g_metrics_on=0;SHARED_UC->ultra_enable=0;
+        SHARED_UC->pace_on=!diag_cfg[DIAG_PACE_BYPASS];
+        SHARED_UC->wall_res_mode=0;SHARED_UC->split_col=160;
+    }
+    uint16_t auto_vb=0;
     for (;;) {
+        if (diag_cfg[DIAG_AUTOPLAY_BENCH]) {
+            uint16_t now=(uint16_t)(lastTick>>16);
+            autoplay_close((uint16_t)(now-auto_vb),amb_get_underruns());
+            if(autoplay_done()) {
+                autoplay_final(g_procgen_seed,player.x,player.y,player.angle,
+                    SHARED_UC->eye_h,diag_cfg[DIAG_FORCE_RES_MODE]?diag_cfg[DIAG_FORCE_RES_MODE]-1:SHARED_UC->wall_res_mode,
+                    (g_pullup?1:0)|(g_crawl?2:0)|(g_arrive_drop?4:0));
+                autoplay_finish_screen();
+            }
+        }
         /* Read the joypad up-front so the menu can both react to
          * START and tell player_update to skip movement when open. */
         HwMdReadPad(0);
         uint16_t pad = MARS_SYS_COMM8;
+            if (diag_cfg[DIAG_AUTOPLAY_BENCH]) pad=0;
 
         /* ATTRACT: any real input ends the show and fades back to the start
          * list (this frame's press is swallowed — it meant "stop", not
@@ -3328,6 +3433,14 @@ int m_main(void) {
          * real in-level scene that is identical in every build. */
         if (diag_cfg[DIAG_BENCH_POSE] && g_crawl == 0) pad = 0;
 
+        if (diag_cfg[DIAG_AUTOPLAY_BENCH]) {
+            pad=autoplay_input(pad);
+            /* Exact flip-to-flip ticks, including navigation/logic before this input. */
+            auto_vb=(uint16_t)(lastTick>>16);
+            autoplay_open(pad,g_procgen_seed,player.x,player.y,player.angle,
+                SHARED_UC->eye_h,diag_cfg[DIAG_FORCE_RES_MODE]?diag_cfg[DIAG_FORCE_RES_MODE]-1:SHARED_UC->wall_res_mode,
+                (g_pullup?1:0)|(g_crawl?2:0)|(g_arrive_drop?4:0));
+        }
         menu_update(pad);
         raycast_glass_sample();   /* game-on-glass: drink the COMM broadcast */
         /* YM hum service. Two jobs, both on this CPU because only it may
@@ -3498,7 +3611,16 @@ int m_main(void) {
          * read the same value when computing the distant-wall strobe. */
         SHARED_UC->frame_count++;
         prof_mark_render(1);
+        uint16_t auto_rt=0, auto_rvb=0;
+        if (diag_cfg[DIAG_AUTOPLAY_BENCH]) {
+            auto_rt=prof_read_frt();auto_rvb=(uint16_t)(MARS_SYS_COMM12>>16);
+        }
         raycast_render();
+        if (diag_cfg[DIAG_AUTOPLAY_BENCH]) {
+            extern volatile uint16_t prof_pass_walls,prof_pass_carpet;
+            autoplay_render((uint16_t)(prof_read_frt()-auto_rt),
+                (uint16_t)((MARS_SYS_COMM12>>16)-auto_rvb),prof_pass_walls,prof_pass_carpet);
+        }
         /* Corridor set piece paints over the whole frame (the render above
          * still ran: it keeps both CPUs' pipeline and the audio pump fed). */
         if (g_crawl > 0)

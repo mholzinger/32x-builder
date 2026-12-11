@@ -5,7 +5,7 @@
 
 /* DIAGNOSTIC CONFIG BLOCK
  *
- * A 32-byte array in ROM .rodata, behind the findable magic "DIAGCFG1", so a
+ * A DIAG_CFG_SIZE-byte array in ROM .rodata, behind the findable magic "DIAGCFG1", so a
  * measurement run is ONE binary plus a one-byte patch. No recompile means no
  * code layout shift, which is the only way an SH-2 A/B is trustworthy: layout
  * noise alone moves numbers 5-10%. This is what made the 2026-09-24 hardware
@@ -17,16 +17,17 @@
  *
  * `volatile` so each gate is a real ROM read rather than a folded constant.
  *
- * SHIPPING DEFAULTS ARE NOT ALL ZERO. DIAG_CEIL_DIV_HW and DIAG_QUIET_PWM
- * default to 1: they are shipped optimizations that kept their A/B byte, not
- * diagnostics. Everything else ships 0, and a ROM with any benchmark or
- * attribution byte set is never released.
+ * SHIPPING DEFAULTS ARE NOT ALL ZERO. Ceiling DIVU, quiet PWM, solo movement
+ * mixing, low-overhead wall timers and furniture near rejection ship as 1;
+ * timed wall audio ships as 2.
+ * These measured optimizations retain their A/B bytes. Other flags ship 0;
+ * benchmark and attribution modes must remain disabled in gameplay builds.
  *
- * The array is full. Indices 8..31 are all assigned; a new flag needs
+ * Indices 8..39 are assigned; another flag needs
  * DIAG_CFG_SIZE raised here (and nowhere else, which is the point of this
- * header) plus matching zeros in the initializer in raycast.c. */
+ * header) plus any nonzero defaults in the initializer in raycast.c. */
 
-#define DIAG_CFG_SIZE   32
+#define DIAG_CFG_SIZE   42
 #define DIAG_CFG_MAGIC  "DIAGCFG1"   /* bytes 0-7; flags begin at index 8 */
 
 enum {
@@ -54,7 +55,7 @@ enum {
     /* Force a WALLS mode, encoded mode+1 so 0 still means "no override".
      * Encoding it raw made 0 mean FULL and silently benchmarked the default. */
     DIAG_FORCE_RES_MODE     = 13,
-    /* Benchmark pose: 1 pins the camera standing, 2 also reports walking so the
+    /* Benchmark pose: 1 pins the camera standing, 2 reports walking, 3 crouched walking so the
      * motion-gated resolution paths arm. Defers to DIAG_GAMEPLAY_BENCH. */
     DIAG_BENCH_POSE         = 14,
     /* Disable combined-axis half-res (half columns no longer imply VERT rows). */
@@ -121,7 +122,34 @@ enum {
     DIAG_QUIET_PWM          = 30,
     /* Standalone SH2ZAM math suites: 1..7 batch sizes, 8 divider. Parks CPU2.
      * 25..26 instead run the shared-geometry lab on the secondary. */
-    DIAG_SH2ZAM_SUITE       = 31
+    DIAG_SH2ZAM_SUITE       = 31,
+    /* Exact single-voice walking/crawling mixer. SHIPS AS 1. */
+    DIAG_SOLO_MOVEMENT         = 32,
+    /* Exact signed carpet stride division via DIVU; experimental, default OFF. */
+    DIAG_CARPET_STRIDE_HW      = 33,
+    /* Secondary wall PWM: 1 every16 columns, 2 elapsed-time gate. SHIPS AS 2. */
+    DIAG_WALL_AUDIO           = 34,
+    /* Deterministic real autoplay: 1 record128, 2 replay128, 3 rolling soak. */
+    DIAG_AUTOPLAY_BENCH       = 35,
+    /* Secondary floor before ceiling to stagger shared-bus demand. Default OFF. */
+    DIAG_PASS_ORDER           = 36,
+    /* Skip ray-walk / wall-emission timer reads. SHIPS AS 1; 0 restores probes. */
+    DIAG_WALL_TIMERS_OFF      = 37,
+    /* Conservative near-plane reject before projecting a furniture box. Default ON. */
+    DIAG_FURNITURE_NEAR_REJECT = 38,
+    /* Furniture benchmark only: 1 crosses the near plane, 2 is behind it. */
+    DIAG_FURNITURE_NEAR_POSE   = 39,
+    /* DDA partition gate: 0 shifts pedge_cell by the runtime crossing index,
+     * 1 tests it against a 4-entry mask table instead. SH-2 has no variable
+     * shift, so the shift path calls libgcc ___ashrsi3 once per DDA step
+     * (visible in the shipped ROM at _raycast_draw_walls+0xa42). Both paths
+     * produce the same gate decision. Default 0 until measured. */
+    DIAG_PEDGE_GATE_MASK       = 40,
+    /* 68K text-channel instrument: counts round-trips, cells and the 68K's
+     * own service time across the HU span (md_main.c command 26).  Costs 7
+     * extra round-trips a frame and ~875 ticks of the HU it measures, so it
+     * is a lab switch, not a default. */
+    DIAG_TX_INSTRUMENT         = 41
 };
 
 extern const volatile uint8_t diag_cfg[DIAG_CFG_SIZE];

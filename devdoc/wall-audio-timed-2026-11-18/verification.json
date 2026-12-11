@@ -1,0 +1,62 @@
+[
+  {
+    "pose": "walking",
+    "scene": "corridor",
+    "byte_difference": [
+      436646
+    ],
+    "geometry_bank0_rows_70_223_equal": true,
+    "audio_underruns": [
+      0,
+      0
+    ]
+  },
+  {
+    "pose": "walking",
+    "scene": "crawl",
+    "byte_difference": [
+      436646
+    ],
+    "geometry_bank0_rows_70_223_equal": true,
+    "audio_underruns": [
+      0,
+      0
+    ]
+  },
+  {
+    "pose": "walking",
+    "scene": "partitions",
+    "byte_difference": [
+      436646
+    ],
+    "geometry_bank0_rows_70_223_equal": true,
+    "audio_underruns": [
+      0,
+      0
+    ]
+  },
+  {
+    "pose": "walking",
+    "scene": "room",
+    "byte_difference": [
+      436646
+    ],
+    "geometry_bank0_rows_70_223_equal": true,
+    "audio_underruns": [
+      0,
+      0
+    ]
+  },
+  {
+    "pose": "crouch",
+    "scene": "crawl",
+    "byte_difference": [
+      436646
+    ],
+    "geometry_bank0_rows_70_223_equal": true,
+    "audio_underruns": [
+      0,
+      0
+    ]
+  }
+]

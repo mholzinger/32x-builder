@@ -1,0 +1,102 @@
+[
+  {
+    "scene": "corridor",
+    "reference_dram_sha256": "b84c6bc072510fc08058aa12f5f505a7f31e56ff2159b4c6a19011b84671ba14",
+    "candidate_dram_sha256": "b84c6bc072510fc08058aa12f5f505a7f31e56ff2159b4c6a19011b84671ba14",
+    "matching_banks": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        131072
+      ],
+      [
+        131072,
+        0
+      ],
+      [
+        131072,
+        131072
+      ]
+    ],
+    "caption_excluded_rows": [
+      32,
+      67
+    ]
+  },
+  {
+    "scene": "room",
+    "reference_dram_sha256": "c9cbeede5bb62239ccf06f743912b7e602e21ab904e0ffe77e0f7c2746814f7a",
+    "candidate_dram_sha256": "c9cbeede5bb62239ccf06f743912b7e602e21ab904e0ffe77e0f7c2746814f7a",
+    "matching_banks": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        131072
+      ],
+      [
+        131072,
+        0
+      ],
+      [
+        131072,
+        131072
+      ]
+    ],
+    "caption_excluded_rows": [
+      32,
+      67
+    ]
+  },
+  {
+    "scene": "crawl",
+    "reference_dram_sha256": "fb1bc0b02d282adc4e0f229022d3de711770b377c5db2bd2141acb2c1d2da378",
+    "candidate_dram_sha256": "fb1bc0b02d282adc4e0f229022d3de711770b377c5db2bd2141acb2c1d2da378",
+    "matching_banks": [
+      [
+        0,
+        0
+      ],
+      [
+        131072,
+        131072
+      ]
+    ],
+    "caption_excluded_rows": [
+      32,
+      67
+    ]
+  },
+  {
+    "scene": "partitions",
+    "reference_dram_sha256": "1aa811872aaa71bfa8daf90133e614b8bf3008bc652b6a9dbfab1bb8e96b097a",
+    "candidate_dram_sha256": "1aa811872aaa71bfa8daf90133e614b8bf3008bc652b6a9dbfab1bb8e96b097a",
+    "matching_banks": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        131072
+      ],
+      [
+        131072,
+        0
+      ],
+      [
+        131072,
+        131072
+      ]
+    ],
+    "caption_excluded_rows": [
+      32,
+      67
+    ]
+  }
+]

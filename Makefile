@@ -113,7 +113,7 @@ SHOBJS += $(SHCPPS:.cpp=.o)
 # SPXCS   = $(wildcard sh_src/speex/*.c)
 # SHOBJS += $(SPXCS:.c=.o)
 
-.PHONY: all release debug deploy deploy-tv publish lint procgen-test community author FORCE
+.PHONY: all release debug deploy deploy-tv hw-read publish lint procgen-test community author FORCE
 
 # Override on command line: make deploy MISTER=root@othermister.local
 # Both targets probe usb0 then usb1 over ssh before scp'ing, so USB
@@ -182,6 +182,26 @@ deploy-rom:
 
 deploy-rom-tv:
 	@$(MAKE) deploy-rom ROM="$(ROM)" MISTER=$(MISTER_TV)
+# Read the in-ROM HUD counters off a MiSTer in one command: build, patch the
+# bench flags into a copy of the ROM, launch it over /dev/MiSTer_cmd, take
+# screenshots and decode the digits with the project's own font. Needed
+# because headless ares prices WORK and only the hardware prices DELIVERY --
+# the 68K text batch read +20% delivered frames in ares and zero on hardware.
+#
+#   make hw-read                      scene 4, three samples
+#   make hw-read SCENE=2 SAMPLES=5
+#   make hw-read SET=PIN_SPLIT=1      any extra DIAG_* flag
+#   make hw-read MISTER=$(MISTER_TV)  the other rig
+#
+# Takes about a minute: the settle wait is what the pose costs, not the build.
+# It leaves nothing behind on the MiSTer; pass KEEP=1 to keep the ROM, the
+# launcher and the screenshots there.
+hw-read: release
+	@python3 -I tools/hw_read.py --rom $(TARGET).32x --host $(MISTER) \
+		--scene $(if $(SCENE),$(SCENE),4) \
+		--samples $(if $(SAMPLES),$(SAMPLES),3) \
+		$(if $(SET),--set $(SET)) $(if $(KEEP),--keep)
+
 
 # Build + publish a GitHub Release (ROM as the asset, commit log as notes).
 # Git-derived tag build-<commit-count>. Needs the gh CLI, authenticated.
@@ -229,6 +249,7 @@ $(TARGET).32x: $(TARGET).elf
 	@$(SHOBJC) -O binary $< temp.32x
 	@dd if=temp.32x of=$@ bs=8192 conv=sync
 	@rm -f temp.32x
+	@python3 -I tools/rom_header.py $@
 
 $(TARGET).elf: $(SHOBJS) | $(ROMDIR)
 	$(SHCC) $(SHLDFLAGS) $^ -o $@ $(SHLIBS)
@@ -449,3 +470,42 @@ FORCE_FURNITURE_MAC_CONFIG:
 sh_src/furniture_mac_config.h: FORCE_FURNITURE_MAC_CONFIG tools/configure_furniture_mac.py
 	@python3 tools/configure_furniture_mac.py --enabled $(FURNITURE_MAC_EXPERIMENT)
 sh_src/raycast.o: sh_src/furniture_mac_config.h
+
+.PHONY: dispatch-profile-test
+dispatch-profile-test:
+	@$(CC) -std=c11 -O2 -Wall -Wextra -Werror -Ish_src tools/test_dispatch_profile.c sh_src/dispatch_profile.c -o /tmp/dispatch-profile-test
+	@/tmp/dispatch-profile-test
+
+.PHONY: solo-movement-test
+solo-movement-test:
+	@$(CC) -std=c11 -O2 -DQUIET_TEST_MODE=1 -DSOLO_MOVEMENT_TEST_MODE=0 tools/test_sound_mix.c $(SOUND_TEST_SOURCES) -o /tmp/solo-movement-reference
+	@$(CC) -std=c11 -O2 -DQUIET_TEST_MODE=1 -DSOLO_MOVEMENT_TEST_MODE=1 tools/test_sound_mix.c $(SOUND_TEST_SOURCES) -o /tmp/solo-movement-candidate
+	@/tmp/solo-movement-reference > /tmp/solo-movement-reference.bin
+	@/tmp/solo-movement-candidate > /tmp/solo-movement-candidate.bin
+	@cmp /tmp/solo-movement-reference.bin /tmp/solo-movement-candidate.bin
+
+.PHONY: carpet-stride-test
+carpet-stride-test:
+	$(CC) -O2 -Wall -Wextra -Werror -fsanitize=undefined -Ish_src tools/test_carpet_stride.c -o /tmp/carpet_stride_test
+	/tmp/carpet_stride_test
+
+sh_src/raycast.o: sh_src/carpet_stride.h
+
+.PHONY: autoplay-bench-test
+autoplay-bench-test:
+	$(CC) -std=c11 -O2 -Wall -Wextra -Werror -fsanitize=undefined -Ish_src tools/test_autoplay_bench.c sh_src/autoplay_bench.c -o /tmp/autoplay-bench-test
+	/tmp/autoplay-bench-test
+
+sh_src/m_main.o sh_src/autoplay_bench.o: sh_src/autoplay_bench.h
+
+.PHONY: autoplay-tools-test
+autoplay-tools-test:
+	python3 tools/test_autoplay_tools.py
+
+.PHONY: wall-pipeline-test
+wall-pipeline-test:
+	python3 tools/test_wall_emit_pipeline.py
+
+.PHONY: baseline-test
+baseline-test:
+	python3 tools/test_baseline.py

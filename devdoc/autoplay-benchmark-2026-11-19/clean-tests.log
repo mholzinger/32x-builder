@@ -1,0 +1,46 @@
+120 frames, 3360 vertices: oracle exact; 1552 changed components, max delta 1/65536; near-plane classifications unchanged
+ld: warning: reducing alignment of section __DATA,__common from 0x8000 to 0x4000 because it exceeds segment maximum alignment
+ld: warning: reducing alignment of section __DATA,__common from 0x8000 to 0x4000 because it exceeds segment maximum alignment
+4096 mixer fixtures: samples/state emitted (quiet=0 solo=0, hits=0)
+4096 mixer fixtures: samples/state emitted (quiet=1 solo=0, hits=0)
+actual mesh vertices=106496 changed-by-single-floor=79040 max-world-ulp=1 workspace=9672
+vertices=2981888 near_mismatch=36 in_front=2334052 pixel_mismatch=1446889 onscreen_mismatch=910147 max_dx=1 max_dy=2 max_onscreen_dx=1 max_onscreen_dy=2 workspace=5396
+faces=1118208 partially-crossing=200560 intersection-oracles=401120 recovered-vertices=801360 workspace=12848
+fixture=0 count=288 x=8 yz=40 reusable=1 blocks8=0 hash=8a257095 workspace=41856
+fixture=1 count=384 x=24 yz=32 reusable=1 blocks8=0 hash=374d1c45 workspace=41856
+fixture=2 count=256 x=28 yz=36 reusable=1 blocks8=0 hash=327bf185 workspace=41856
+fixture=3 count=731 x=40 yz=128 reusable=0 blocks8=0 hash=5fc952ed workspace=41856
+random-matrix vertex-oracles=265440
+procgen invariants over 5000 seeds
+
+  ok    spawn cell is open floor               5000/5000
+  ok    every open cell reachable from spawn   5000/5000
+  ok    exactly one PVM per level              5000/5000
+  ok    the PVM is the desk console            5000/5000
+  ok    at least one neanderthal               5000/5000
+  ok    standups within the 36-slot table      5000/5000
+  ok    no two standups share a cell           5000/5000
+  ok    no standup inside a wall               5000/5000
+  ok    at least one crawlspace cell           5000/5000
+  ok    partitions within cap                  5000/5000
+
+all invariants hold
+wrote /tmp/vdp_testcard.ppm
+all checks pass
+dispatch censoring, interval checks and histogram boundaries pass
+ld: warning: reducing alignment of section __DATA,__common from 0x8000 to 0x4000 because it exceeds segment maximum alignment
+ld: warning: reducing alignment of section __DATA,__common from 0x8000 to 0x4000 because it exceeds segment maximum alignment
+4096 mixer fixtures: samples/state emitted (quiet=1 solo=0, hits=0)
+4096 mixer fixtures: samples/state emitted (quiet=1 solo=1, hits=4161)
+cc -O2 -Wall -Wextra -Werror -fsanitize=undefined -Ish_src tools/test_carpet_stride.c -o /tmp/carpet_stride_test
+/tmp/carpet_stride_test
+signed carpet stride: full-range quotient boundaries and 1M random inputs pass
+cc -std=c11 -O2 -Wall -Wextra -Werror -fsanitize=undefined -Ish_src tools/test_autoplay_bench.c sh_src/autoplay_bench.c -o /tmp/autoplay-bench-test
+/tmp/autoplay-bench-test
+autoplay: frozen/rolling trace, timing-independent route hash, wrap, interval guard and bounds pass
+python3 tools/test_autoplay_tools.py
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.268s
+
+OK

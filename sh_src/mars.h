@@ -196,6 +196,8 @@ extern void HwMdSetOffset(unsigned short offset);
 extern void HwMdSetNTable(unsigned short word);
 extern void HwMdSetVram(unsigned short word);
 extern void HwMdPuts(char *str, uint16_t color, int x, int y);
+extern uint16_t HwMdTextStat(uint16_t sel);  /* 68K text channel counters */
+extern uint16_t HwMdTextCells(void);         /* cells sent since last read */
 extern void HwMdPutc(char chr, uint16_t color, int x, int y);
 
 extern void fast_memcpy(void *dst, void *src, int len);

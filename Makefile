@@ -229,6 +229,7 @@ $(TARGET).32x: $(TARGET).elf
 	@$(SHOBJC) -O binary $< temp.32x
 	@dd if=temp.32x of=$@ bs=8192 conv=sync
 	@rm -f temp.32x
+	@python3 -I tools/rom_header.py $@
 
 $(TARGET).elf: $(SHOBJS) | $(ROMDIR)
 	$(SHCC) $(SHLDFLAGS) $^ -o $@ $(SHLIBS)

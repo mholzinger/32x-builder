@@ -283,6 +283,13 @@ extern volatile uint16_t prof_primary_half_ticks;  /* written by raycast_render 
 /* Globalized 2026-09-24 (were statics): dumpable via .lst for the headless
  * harness, still fed by the same in-loop brackets. */
 volatile uint16_t prof_post_hud = 0;
+/* What the HU span is made of: COMM round-trips the 68K serviced, cells those
+ * commands asked for, and entries into the 68K's command loop.  Gated by
+ * DIAG_TX_INSTRUMENT; see the note at md_main.c's command 26 for why these
+ * are counts and not times. */
+volatile uint16_t prof_tx_trips = 0;
+volatile uint16_t prof_tx_cells = 0;
+volatile uint16_t prof_tx_polls = 0;
 volatile uint16_t prof_post_swap = 0;
 /* Full frame accounting, unconditional in EVERY loop that flips:
  *   prof_frame_total = swapBuffers-entry to swapBuffers-entry (the true
@@ -2639,6 +2646,8 @@ static void gameplay_benchmark(void) {
         uint16_t grid_ticks = prof_pass_ceil;
         uint16_t wall_ticks = prof_pass_walls, lut_ticks = prof_wall_lut_ticks;
         uint8_t *fb = (uint8_t *)((uintptr_t)&MARS_FRAMEBUFFER + 0x200);
+        if (diag_cfg[DIAG_TX_INSTRUMENT])
+            HwMdTextStat(0);   /* mark the 68K's counters: one trip */
         prof_sample_and_draw(fb);
         pos_draw(fb);
         char label[] = "BENCH S:0 DIV:0 Q:0 M:0";
@@ -2674,6 +2683,11 @@ static void gameplay_benchmark(void) {
         font_draw_string(fb, 8, 59, furniture_stats, 49);
         uint16_t n = prof_read_frt();
         prof_post_hud = (uint16_t)(n - post);
+        if (g_metrics_on && diag_cfg[DIAG_TX_INSTRUMENT]) {
+            prof_tx_trips = HwMdTextStat(2);   /* outside the HU window */
+            prof_tx_polls = HwMdTextStat(3);
+            prof_tx_cells = HwMdTextCells();
+        }
         swapBuffers();
         prof_logic_t0 = prof_read_frt();
         prof_post_swap = (uint16_t)(prof_logic_t0 - n);

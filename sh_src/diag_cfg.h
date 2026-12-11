@@ -26,7 +26,7 @@
  * DIAG_CFG_SIZE raised here (and nowhere else, which is the point of this
  * header) plus matching zeros in the initializer in raycast.c. */
 
-#define DIAG_CFG_SIZE   32
+#define DIAG_CFG_SIZE   33
 #define DIAG_CFG_MAGIC  "DIAGCFG1"   /* bytes 0-7; flags begin at index 8 */
 
 enum {
@@ -121,7 +121,12 @@ enum {
     DIAG_QUIET_PWM          = 30,
     /* Standalone SH2ZAM math suites: 1..7 batch sizes, 8 divider. Parks CPU2.
      * 25..26 instead run the shared-geometry lab on the secondary. */
-    DIAG_SH2ZAM_SUITE       = 31
+    DIAG_SH2ZAM_SUITE       = 31,
+    /* 68K text-channel instrument: counts the round-trips the 68K services
+     * and the entries it makes into its command loop across the HU span
+     * (md_main.c command 26).  Costs three extra round-trips a frame and
+     * ~7 ticks of the HU it measures, so it is a lab switch, not a default. */
+    DIAG_TX_INSTRUMENT      = 32
 };
 
 extern const volatile uint8_t diag_cfg[DIAG_CFG_SIZE];

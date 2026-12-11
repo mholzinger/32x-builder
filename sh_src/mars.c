@@ -339,6 +339,18 @@ void HwMdSmsGlassStop(void) {
 	while (MARS_SYS_COMM0 && --guard) ;
 }
 
+/* TEXT CHANNEL INSTRUMENT (68K command 26, DIAG_TX_INSTRUMENT).  sel 0 arms
+ * and resets, 1 disarms, 2..7 read back trips / cells / service-time low /
+ * high / worst command / poll entries.  The 68K's clock is VDP H-counter
+ * steps of ~0.302us.  Read only after a disarm, so the reads never count
+ * themselves. */
+uint16_t HwMdTextStat(uint16_t sel) {
+	while(MARS_SYS_COMM0) ;
+	MARS_SYS_COMM0 = (uint16_t)(0x1A00 | (sel & 0xFF));
+	while(MARS_SYS_COMM0) ;
+	return MARS_SYS_COMM2;
+}
+
 void HwMdSetColor(unsigned short index, unsigned short color) {
 	while(MARS_SYS_COMM0) ; // wait until 68000 has responded to any earlier requests
 	MARS_SYS_COMM2 = color;
@@ -346,31 +358,108 @@ void HwMdSetColor(unsigned short index, unsigned short color) {
 	while(MARS_SYS_COMM0) ;
 }
 
-static void NextChr(char c, uint16_t color) {
-	if(c >= '0' && c <= '9') {
-		c = c - '0' + 2;
-	} else if(c >= 'A' && c <= 'Z') {
-		c = c - 'A' + 12;
-	} else if(c >= 'a' && c <= 'z') {
-		c = c - 'a' + 12;
-	} else if(c == ':') { c = 38;
-	} else if(c == '.') { c = 39;
-	} else if(c == '-') { c = 40;
-	} else if(c == '>') { c = 41;
-	} else if(c == '|') { c = 42;
-	} else if(c == '+') { c = 43;
-	} else if(c == '%') { c = 44;
-	} else if(c == ' ') {
-		c = 0;
-	} else {
-		c = 1;
+/* Font tile index for one character.  45 glyphs, so six bits each, which is
+ * what lets the text batch below pack four of them into one COMM round-trip
+ * and keeps 0x3F free as its end-of-run sentinel. */
+static uint8_t Glyph(char c) {
+	if(c >= '0' && c <= '9') return (uint8_t)(c - '0' + 2);
+	if(c >= 'A' && c <= 'Z') return (uint8_t)(c - 'A' + 12);
+	if(c >= 'a' && c <= 'z') return (uint8_t)(c - 'a' + 12);
+	switch(c) {
+	case ':': return 38;
+	case '.': return 39;
+	case '-': return 40;
+	case '>': return 41;
+	case '|': return 42;
+	case '+': return 43;
+	case '%': return 44;
+	case ' ': return 0;
+	default:  return 1;
 	}
-	HwMdSetNTable(c | color);
+}
+
+static void NextChr(char c, uint16_t color) {
+	HwMdSetNTable(Glyph(c) | color);
+}
+
+/* TEXT BATCH.  Every COMM0 command blocks the primary until the 68K acks it,
+ * MEASURED at ~1,500 SH-2 cycles a trip, and command 6 is one trip per
+ * character: the 208-character metrics HUD spent ~13.6ms of its frame in
+ * that spin, 98.8% of it waiting rather than writing.  So send runs, not
+ * characters.  Commands 22/23/24 on the 68K side take four glyphs per trip,
+ * collapse a blank run to one, and write the VDP control port once per run
+ * instead of once per tile.
+ *
+ * No trailing ack wait here on purpose: every COMM0 sender in this file
+ * already waits for the channel to clear BEFORE it writes COMM2, so the last
+ * command of a string is safely left in flight and the SH-2 walks away while
+ * the 68K finishes painting it. */
+#define MD_CMD_TXRUN   0x1600
+#define MD_CMD_TXATTR  0x1700
+#define MD_CMD_TXFILL  0x1800
+#define MD_TEXT_RUN    4        /* glyphs per MD_CMD_TXRUN trip */
+#define MD_TEXT_FILL_MIN 5      /* blanks worth a fill trip of their own */
+
+/* 0xFFFF is not a reachable attr (callers pass palette/priority bits only),
+ * so the first string of a session always latches. */
+static uint16_t md_text_attr = 0xFFFF;
+
+/* Cells asked of the 68K since the last read, for DIAG_TX_INSTRUMENT.  One
+ * add per string on a 23MHz cpu, against 270 ticks of HU for the same count
+ * kept on the 68K side. */
+static uint16_t md_tx_cells = 0;
+
+uint16_t HwMdTextCells(void) {
+	uint16_t v = md_tx_cells;
+	md_tx_cells = 0;
+	return v;
+}
+
+static void MdPost(uint16_t cmd, uint16_t data) {
+	while(MARS_SYS_COMM0) ;   // wait out any earlier request
+	MARS_SYS_COMM2 = data;
+	MARS_SYS_COMM0 = cmd;
+}
+
+static void MdTextFlush(uint32_t pack, int n) {
+	while(n < MD_TEXT_RUN) { pack = (pack << 6) | 0x3F; n++; }
+	MdPost((uint16_t)(MD_CMD_TXRUN | ((pack >> 16) & 0xFF)),
+	       (uint16_t)(pack & 0xFFFF));
 }
 
 void HwMdPuts(char *str, uint16_t color, int x, int y) {
+	uint32_t pack = 0;
+	int n = 0;
+
+	{ const char *c = str; while(*c) c++; md_tx_cells += (uint16_t)(c - str); }
 	HwMdSetOffset(((y<<6) | x) << 1);
-	while(*str) NextChr(*str++, color);
+	if(color != md_text_attr) {
+		MdPost(MD_CMD_TXATTR, color);
+		md_text_attr = color;
+	}
+	while(*str) {
+		if(*str == ' ') {
+			int run = 0;
+			while(*str == ' ') { run++; str++; }
+			if(run >= MD_TEXT_FILL_MIN) {
+				if(n) { MdTextFlush(pack, n); pack = 0; n = 0; }
+				while(run > 255) {
+					MdPost(MD_CMD_TXFILL | 255, 0);
+					run -= 255;
+				}
+				MdPost((uint16_t)(MD_CMD_TXFILL | run), 0);
+				continue;
+			}
+			while(run--) {
+				pack <<= 6;          /* glyph 0 is the blank tile */
+				if(++n == MD_TEXT_RUN) { MdTextFlush(pack, n); pack = 0; n = 0; }
+			}
+			continue;
+		}
+		pack = (pack << 6) | Glyph(*str++);
+		if(++n == MD_TEXT_RUN) { MdTextFlush(pack, n); pack = 0; n = 0; }
+	}
+	if(n) MdTextFlush(pack, n);
 }
 
 void HwMdPutc(char chr, uint16_t color, int x, int y) {

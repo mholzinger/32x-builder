@@ -15,7 +15,13 @@
 		.ascii	"SKYCHASE 2024.04"
 		.ascii	"SAMPLE PROGRAM                                  "
 		.ascii	"SAMPLE PROGRAM                                  "
-		.ascii	"GM CHANGEME-00  "
+		.ascii	"GM CHANGEME-00"
+		/* Header checksum.  The SH-2 BIOS skips its ROM sum when this
+		 * word is zero (BIOS 0x260); a non-zero value made every cold
+		 * boot sum ((rom_end - 0x200) >> 1) + 1 words of cart, 1.1s of
+		 * black screen, and the BIOS never checks the result.  Keep it
+		 * zero.  tools/rom_header.py stamps the real end at 0x1a4. */
+		.word	0x0000
 		.ascii	"J6              "
 		.long	0x000000
 		.long	0x3FFFFF

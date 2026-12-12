@@ -143,6 +143,7 @@ release: MDEXTRA  = -O2 -fomit-frame-pointer -flto -fuse-linker-plugin
 # proves clean without it.
 release: SHEXTRA  = -O2 -fomit-frame-pointer -flto -fuse-linker-plugin -fno-thread-jumps
 release: $(MDTARGET).bin $(MDTARGET).lst $(TARGET).32x $(TARGET).lst
+	@python3 tools/check_frame_clock.py --lst $(TARGET).lst
 
 # The community ROM (everything contributors have sent in) and a single
 # contributor's personal ROM. Both re-enter make with a different PROFILE, so

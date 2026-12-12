@@ -19,6 +19,8 @@ jobs:
           python-version: '3.x'
       - name: Lint maps + assets
         run: python3 tools/lint_maps.py
+      - name: Frame clock guard
+        run: python3 tools/check_frame_clock.py
 
   build:
     runs-on: ubuntu-latest

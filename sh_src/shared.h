@@ -418,6 +418,9 @@ typedef struct {
 
 extern shared_t shared;
 
+/* Primary-side render clock. Keep writes inside the small out-of-line routine. */
+void shared_advance_frame(void);
+
 /* On-screen debug metrics (X/Y/A, frame timers, box profiler) — off by
  * default, toggled by the six-button controller's MODE button. Primary-only
  * (no cross-CPU access), so a plain global rather than a shared field. */

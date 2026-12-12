@@ -1013,7 +1013,7 @@ void swapBuffers(void) {
  * which would reset the bright palette mid-fade). Shared by the lobby walk-
  * through and the door portal. */
 static void fade_step(int lvl) {
-    SHARED_UC->frame_count++;
+    shared_advance_frame();
     prof_mark_render(4);
     raycast_render();
     BUS_WAIT(lastTick == MARS_SYS_COMM12);
@@ -1126,7 +1126,7 @@ static void menu_flip_out(int style, int NF) {
     const int CY0 = PANE_Y + PANE_H / 2;
     const int HY  = PANE_Y + PANE_H;             /* bottom hinge (fall-forward) */
     for (int f = 1; f <= NF; f++) {
-        SHARED_UC->frame_count++;
+        shared_advance_frame();
         prof_mark_render(3);                            /* pane-transform loop */
         raycast_render();                            /* live lobby behind */
         uint8_t *fb = (uint8_t *)((uintptr_t)&MARS_FRAMEBUFFER + 0x200);
@@ -1224,7 +1224,7 @@ static void show_controls_screen(void) {
         uint16_t pressed = (uint16_t)(pad & ~prev);
         prev = pad;
         if ((pressed & BTNS) && !(pad & SEGA_CTRL_MODE)) break;
-        SHARED_UC->frame_count++;
+        shared_advance_frame();
         prof_mark_render(5);
         raycast_render();
         uint8_t *fb = (uint8_t *)((uintptr_t)&MARS_FRAMEBUFFER + 0x200);
@@ -2380,7 +2380,7 @@ static void asset_viewer_screen(void) {
         if ((released & SEGA_CTRL_C) && !c_used) VIEW_RESET();
         if (pressed & SEGA_CTRL_X) variant = (variant + 1) % nvar;
         if (pressed & SEGA_CTRL_Z) wire ^= 1;
-        SHARED_UC->frame_count++;
+        shared_advance_frame();
 
         uint8_t *fb = (uint8_t *)((uintptr_t)&MARS_FRAMEBUFFER + 0x200);
         /* Clear with 32-bit stores: the 32X framebuffer IGNORES byte writes of
@@ -2623,6 +2623,12 @@ static void gameplay_benchmark(void) {
         raycast_add_standup(FX(16.5), FX(26.0), diag_cfg[DIAG_BOX_BENCH_POSE] ? diag_cfg[DIAG_BOX_BENCH_POSE]-1 : 64,
             scene == 6 ? CHAIR_ASSET_KIND : scene == 7 ? DESK_ASSET_KIND : PVM_ASSET_KIND);
         if (scene == 9) raycast_standup_make_desk();
+        unsigned near_pose = diag_cfg[DIAG_FURNITURE_NEAR_POSE];
+        if (near_pose == 1 || near_pose == 2) {
+            player.x = near_pose == 1 ? FX(16.46) : FX(17.5);
+            player.y = FX(26.0);
+            player.angle = 0;
+        }
     }
     if (scene == 2) { player.x = FX(1.3); player.y = FX(13.8); player.angle = 0; }
     if (scene == 3) { player.x = FX(1.3); player.y = FX(22.3); player.angle = 64; }
@@ -2665,7 +2671,7 @@ static void gameplay_benchmark(void) {
         uint8_t *fb = (uint8_t *)((uintptr_t)&MARS_FRAMEBUFFER + 0x200);
         if (g_metrics_on) {        /* see the HwMdPuts note at bench entry */
             if (diag_cfg[DIAG_TX_INSTRUMENT])
-                HwMdTextStat(0);   /* mark the 68K's counters: one trip */
+                HwMdTextStat(0);   /* arm the 68K's clock: costs one trip */
             prof_sample_and_draw(fb);
             pos_draw(fb);
         }
@@ -2703,7 +2709,8 @@ static void gameplay_benchmark(void) {
         uint16_t n = prof_read_frt();
         prof_post_hud = (uint16_t)(n - post);
         if (g_metrics_on && diag_cfg[DIAG_TX_INSTRUMENT]) {
-            prof_tx_trips = HwMdTextStat(2);   /* outside the HU window */
+            HwMdTextStat(1);       /* outside the HU window on purpose */
+            prof_tx_trips = HwMdTextStat(2);
             prof_tx_polls = HwMdTextStat(3);
             prof_tx_cells = HwMdTextCells();
         }
@@ -2856,7 +2863,7 @@ int m_main(void) {
          * seven frames sill to standing. */
         e += ((128 - e) >> 2) + 2; if (e > 128) e = 128;
         SHARED_UC->eye_h = (uint8_t)e;
-        SHARED_UC->frame_count++;
+        shared_advance_frame();
         prof_mark_render(6);
         raycast_render();
         swapBuffers();
@@ -3123,7 +3130,7 @@ int m_main(void) {
             metrics_mode_check(pad);
             frame++;
 
-            SHARED_UC->frame_count++;
+            shared_advance_frame();
             prof_mark_render(7);
             raycast_render();                    /* stationary lobby view */
             uint8_t *fb_text = (uint8_t *)((uintptr_t)&MARS_FRAMEBUFFER + 0x200);
@@ -3276,7 +3283,7 @@ int m_main(void) {
             metrics_mode_check(pad);
             frame++;
 
-            SHARED_UC->frame_count++;
+            shared_advance_frame();
             prof_mark_render(2);                          /* start-list loop */
             raycast_render();                          /* live lobby behind */
             uint8_t *fb_text = (uint8_t *)((uintptr_t)&MARS_FRAMEBUFFER + 0x200);
@@ -3343,7 +3350,7 @@ int m_main(void) {
                 (pcx - 1 >= 0    && world_map[pcy][pcx - 1] == 2) ||
                 (pcy + 1 < MAP_H && world_map[pcy + 1][pcx] == 2) ||
                 (pcy - 1 >= 0    && world_map[pcy - 1][pcx] == 2)) break;
-            SHARED_UC->frame_count++;
+            shared_advance_frame();
             prof_mark_render(8);
             raycast_render();
             uint8_t *fb_text = (uint8_t *)((uintptr_t)&MARS_FRAMEBUFFER + 0x200);
@@ -3609,7 +3616,7 @@ int m_main(void) {
         }
         /* Tick the shared frame counter before render so both CPUs
          * read the same value when computing the distant-wall strobe. */
-        SHARED_UC->frame_count++;
+        shared_advance_frame();
         prof_mark_render(1);
         uint16_t auto_rt=0, auto_rvb=0;
         if (diag_cfg[DIAG_AUTOPLAY_BENCH]) {

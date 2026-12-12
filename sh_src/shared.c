@@ -1,4 +1,8 @@
 #include "shared.h"
+#include <stddef.h>
+
+/* The emulator replay check reads this field from the linked shared block. */
+_Static_assert(offsetof(shared_t, frame_count) == 0x24, "update the frame clock watch offset");
 
 /* Lives in .data → SDRAM (the non-zero initializer forces it out of
  * .bss). Both CPUs link to the same address; access MUST go through
@@ -29,3 +33,11 @@ shared_t shared = {
     .pace_on = 1,         /* bucket-locked frame pacing while walking; TESTING>PACE A/Bs it */
     .hero_dying = 0,      /* caveman alive until knocked down */
 };
+
+/* Keep the cache-through address off the large gameplay function's stack.
+ * GCC 15 can reuse that spill slot during the loop even with the address
+ * barrier in SHARED_UC, leaving the animation clock frozen. */
+__attribute__((noipa))
+void shared_advance_frame(void) {
+    SHARED_UC->frame_count++;
+}

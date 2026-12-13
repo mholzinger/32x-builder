@@ -39,6 +39,12 @@ SDRAM_BASE = 0x06000000
 SDRAM_SIZE = 0x40000
 ARES_DEFAULT = Path.home() / 'src/ares-debug/build_audio/headless-ui/ares-headless'
 
+# The ares bus model fitted to the MiSTer: a per-access SDRAM cost (stock ares
+# charges none, which alone is 32% optimistic) plus a queueing approximation of
+# cross-CPU contention. `--bus-model hw` resolves to this; tools/bus_calibration.py
+# re-checks it against the recorded hardware numbers and holds the anchors.
+HW_BUS_MODEL = 'bus=3.5,fb=3.85,queue=1,epoch=4000,cost=0.78'
+
 # Counters read out of SDRAM after the run.  _frame_count is the delivered
 # game-frame counter and is 32-bit; the prof_* counters are 16-bit.
 COUNTERS = {
@@ -169,15 +175,19 @@ def main():
                     help='run each scene twice, with FLAG at 0 and at 1, '
                          'and report the frame-rate delta')
     ap.add_argument('--bus-model', dest='bus_model', default=None,
-                    help='pass a --bus-model string to ares-headless, e.g. '
-                         'bus=4.1,fb=4.5,queue=1,epoch=4000,cost=1.35 '
-                         '(calibrated against the MiSTer contention probe)')
+                    metavar='SPEC',
+                    help='pass a --bus-model string to ares-headless; "hw" is '
+                         f'the fitted recipe ({HW_BUS_MODEL}). Without it every '
+                         'number here is optimistic: stock ares reads scene 4 '
+                         'at 7.5 fps against hardware 4.9')
     ap.add_argument('--ares', type=Path,
                     default=Path(os.environ.get('ARES_HEADLESS', ARES_DEFAULT)),
                     help='ares-headless binary (or set ARES_HEADLESS)')
     ap.add_argument('--out', type=Path, help='directory for the patched ROMs')
     ap.add_argument('--json', type=Path, help='also write the results here')
     args = ap.parse_args()
+    if args.bus_model and args.bus_model.lower() == 'hw':
+        args.bus_model = HW_BUS_MODEL
 
     if not args.ares.exists():
         sys.exit(f'ares-headless not found at {args.ares}; pass --ares or set '

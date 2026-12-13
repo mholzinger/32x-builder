@@ -39,6 +39,12 @@ SDRAM_BASE = 0x06000000
 SDRAM_SIZE = 0x40000
 ARES_DEFAULT = Path.home() / 'src/ares-debug/build_audio/headless-ui/ares-headless'
 
+# The ares bus model fitted to the MiSTer: a per-access SDRAM cost (stock ares
+# charges none, which alone is 32% optimistic) plus a queueing approximation of
+# cross-CPU contention. `--bus-model hw` resolves to this; tools/bus_calibration.py
+# re-checks it against the recorded hardware numbers and holds the anchors.
+HW_BUS_MODEL = 'bus=3.5,fb=3.85,queue=1,epoch=4000,cost=0.78'
+
 # Counters read out of SDRAM after the run.  _frame_count is the delivered
 # game-frame counter and is 32-bit; the prof_* counters are 16-bit.
 COUNTERS = {
@@ -126,16 +132,19 @@ def patch(rom_bytes, diag, overrides):
     return bytes(data)
 
 
-def measure(ares, rom_path, offsets, frames):
+def measure(ares, rom_path, offsets, frames, bus_model=None):
     lo = min(offsets.values())
     hi = max(off + COUNTERS[name] for name, off in offsets.items())
     dump = rom_path.with_suffix('.counters')
     if dump.exists():
         dump.unlink()
-    proc = subprocess.run(
-        [str(ares), '--frames', str(frames),
-         '--dump', f'32X SDRAM:{lo:#x}:{hi - lo}:{dump}', str(rom_path)],
-        capture_output=True, text=True)
+    cmd = [str(ares), '--frames', str(frames)]
+    if bus_model:
+        # Cross-CPU bus contention + the SDRAM access cost stock ares omits.
+        # Without this every number here is ~32% optimistic against hardware.
+        cmd += ['--bus-model', bus_model]
+    cmd += ['--dump', f'32X SDRAM:{lo:#x}:{hi - lo}:{dump}', str(rom_path)]
+    proc = subprocess.run(cmd, capture_output=True, text=True)
     if not dump.exists():
         sys.exit('ares-headless produced no dump:\n'
                  + (proc.stderr or proc.stdout or '(no output)')[-800:])
@@ -165,12 +174,20 @@ def main():
     ap.add_argument('--compare', metavar='FLAG',
                     help='run each scene twice, with FLAG at 0 and at 1, '
                          'and report the frame-rate delta')
+    ap.add_argument('--bus-model', dest='bus_model', default=None,
+                    metavar='SPEC',
+                    help='pass a --bus-model string to ares-headless; "hw" is '
+                         f'the fitted recipe ({HW_BUS_MODEL}). Without it every '
+                         'number here is optimistic: stock ares reads scene 4 '
+                         'at 7.5 fps against hardware 4.9')
     ap.add_argument('--ares', type=Path,
                     default=Path(os.environ.get('ARES_HEADLESS', ARES_DEFAULT)),
                     help='ares-headless binary (or set ARES_HEADLESS)')
     ap.add_argument('--out', type=Path, help='directory for the patched ROMs')
     ap.add_argument('--json', type=Path, help='also write the results here')
     args = ap.parse_args()
+    if args.bus_model and args.bus_model.lower() == 'hw':
+        args.bus_model = HW_BUS_MODEL
 
     if not args.ares.exists():
         sys.exit(f'ares-headless not found at {args.ares}; pass --ares or set '
@@ -217,7 +234,7 @@ def main():
             tag = f's{scene}' + (f'-{flag.lower()}{arm}' if flag else '')
             rom_path = out / f'{tag}.32x'
             rom_path.write_bytes(patch(rom_bytes, diag, overrides))
-            value = measure(args.ares, rom_path, offsets, args.frames)
+            value = measure(args.ares, rom_path, offsets, args.frames, args.bus_model)
             fps = value['_frame_count'] / seconds
             row = {'scene': scene, 'arm': arm, 'fps': round(fps, 2), **value}
             results.append(row)

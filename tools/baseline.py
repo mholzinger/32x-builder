@@ -126,16 +126,19 @@ def patch(rom_bytes, diag, overrides):
     return bytes(data)
 
 
-def measure(ares, rom_path, offsets, frames):
+def measure(ares, rom_path, offsets, frames, bus_model=None):
     lo = min(offsets.values())
     hi = max(off + COUNTERS[name] for name, off in offsets.items())
     dump = rom_path.with_suffix('.counters')
     if dump.exists():
         dump.unlink()
-    proc = subprocess.run(
-        [str(ares), '--frames', str(frames),
-         '--dump', f'32X SDRAM:{lo:#x}:{hi - lo}:{dump}', str(rom_path)],
-        capture_output=True, text=True)
+    cmd = [str(ares), '--frames', str(frames)]
+    if bus_model:
+        # Cross-CPU bus contention + the SDRAM access cost stock ares omits.
+        # Without this every number here is ~32% optimistic against hardware.
+        cmd += ['--bus-model', bus_model]
+    cmd += ['--dump', f'32X SDRAM:{lo:#x}:{hi - lo}:{dump}', str(rom_path)]
+    proc = subprocess.run(cmd, capture_output=True, text=True)
     if not dump.exists():
         sys.exit('ares-headless produced no dump:\n'
                  + (proc.stderr or proc.stdout or '(no output)')[-800:])
@@ -165,6 +168,10 @@ def main():
     ap.add_argument('--compare', metavar='FLAG',
                     help='run each scene twice, with FLAG at 0 and at 1, '
                          'and report the frame-rate delta')
+    ap.add_argument('--bus-model', dest='bus_model', default=None,
+                    help='pass a --bus-model string to ares-headless, e.g. '
+                         'bus=4.1,fb=4.5,queue=1,epoch=4000,cost=1.35 '
+                         '(calibrated against the MiSTer contention probe)')
     ap.add_argument('--ares', type=Path,
                     default=Path(os.environ.get('ARES_HEADLESS', ARES_DEFAULT)),
                     help='ares-headless binary (or set ARES_HEADLESS)')
@@ -217,7 +224,7 @@ def main():
             tag = f's{scene}' + (f'-{flag.lower()}{arm}' if flag else '')
             rom_path = out / f'{tag}.32x'
             rom_path.write_bytes(patch(rom_bytes, diag, overrides))
-            value = measure(args.ares, rom_path, offsets, args.frames)
+            value = measure(args.ares, rom_path, offsets, args.frames, args.bus_model)
             fps = value['_frame_count'] / seconds
             row = {'scene': scene, 'arm': arm, 'fps': round(fps, 2), **value}
             results.append(row)

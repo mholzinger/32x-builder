@@ -34,7 +34,8 @@
 const volatile uint8_t diag_cfg[DIAG_CFG_SIZE] = {'D','I','A','G','C','F','G','1',
                                        0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0,
                                        0,0,0,0, 1,0,1,0, 1,0,2,0,0,1,
-                                       [DIAG_FURNITURE_NEAR_REJECT] = 1};
+                                       [DIAG_FURNITURE_NEAR_REJECT] = 1,
+                                       [DIAG_BALANCED_HALF] = 1};
 
 /* Player spawn — south end of the col-16 spine corridor in the
  * hand-tuned 32x32 Backrooms map. Walls flank tightly at cols 15/17
@@ -10913,6 +10914,7 @@ void raycast_render(void) {
     int vert = 0;                          /* VERT: skip odd rows + row-double via line table */
     int lod  = 0;                          /* LOD: full render + depth-banded re-block post-pass */
     int dissolve_out = 0;                  /* AUTO half→full dither dissolve level (0 = off) */
+    int bal_half = 0;                      /* BALANCED took half columns: suppress the VERT pairing */
     if (g_lobby_ceiling) {
         eff_hr = 0;
     } else {
@@ -10928,8 +10930,18 @@ void raycast_render(void) {
         else if (mode == 4) eff_hr = 2;   /* QTR: force quarter — inspect the chunk in isolation */
         else if (mode == 5) { eff_hr = 0; vert = 1; }  /* VERT: full horizontal + vertical half-res */
         else if (mode == 7) {
+            int moving = (is_walking || SHARED_UC->is_turning);
             eff_hr = 0;
-            lod = (is_walking || SHARED_UC->is_turning) ? 2 : 0;
+            lod = moving ? 2 : 0;
+            /* diag_cfg[DIAG_BALANCED_HALF]: motion-gated half COLUMNS on top of
+             * the motion-gated LOD this mode already does. Standing still stays
+             * byte-for-byte FULL either way. Level 1 swaps LOD for half columns
+             * (exactly the arm measured on hardware); level 2 keeps both. */
+            if (moving && diag_cfg[DIAG_BALANCED_HALF]) {
+                eff_hr = 1;
+                bal_half = 1;
+                if (diag_cfg[DIAG_BALANCED_HALF] < 2) lod = 0;
+            }
         }
         else if (mode == 6) { eff_hr = 0; lod  = 1; }  /* LOD: full render + depth-banded re-block */
         else {
@@ -11047,7 +11059,10 @@ void raycast_render(void) {
      * setup plus the row-bound passes no column reduction ever reaches.
      *
      * diag_cfg[DIAG_NO_COMBINED_AXIS] disables it, for A/B against the old behaviour. */
-    if (eff_hr >= 1 && !diag_cfg[DIAG_NO_COMBINED_AXIS]) vert = 1;
+    /* bal_half opts BALANCED out of the pairing: the row axis cuts
+     * clear/carpet/ceiling, but half+VERT was rejected on looks (2026-12-13),
+     * and the column axis alone already earns a whole vblank in scenes 1/2/4. */
+    if (eff_hr >= 1 && !bal_half && !diag_cfg[DIAG_NO_COMBINED_AXIS]) vert = 1;
     SHARED_UC->wall_halfres = (uint8_t)eff_hr;
     SHARED_UC->wall_vert    = (uint8_t)vert;
     SHARED_UC->wall_lod     = (uint8_t)lod;

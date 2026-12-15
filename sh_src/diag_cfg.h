@@ -18,16 +18,16 @@
  * `volatile` so each gate is a real ROM read rather than a folded constant.
  *
  * SHIPPING DEFAULTS ARE NOT ALL ZERO. Ceiling DIVU, quiet PWM, solo movement
- * mixing, low-overhead wall timers and furniture near rejection ship as 1;
- * timed wall audio ships as 2.
+ * mixing, low-overhead wall timers, furniture near rejection and BALANCED's
+ * motion-gated half columns ship as 1; timed wall audio ships as 2.
  * These measured optimizations retain their A/B bytes. Other flags ship 0;
  * benchmark and attribution modes must remain disabled in gameplay builds.
  *
- * Indices 8..39 are assigned; another flag needs
+ * Indices 8..42 are assigned; another flag needs
  * DIAG_CFG_SIZE raised here (and nowhere else, which is the point of this
  * header) plus any nonzero defaults in the initializer in raycast.c. */
 
-#define DIAG_CFG_SIZE   42
+#define DIAG_CFG_SIZE   43
 #define DIAG_CFG_MAGIC  "DIAGCFG1"   /* bytes 0-7; flags begin at index 8 */
 
 enum {
@@ -149,7 +149,20 @@ enum {
      * own service time across the HU span (md_main.c command 26).  Costs 7
      * extra round-trips a frame and ~875 ticks of the HU it measures, so it
      * is a lab switch, not a default. */
-    DIAG_TX_INSTRUMENT         = 41
+    DIAG_TX_INSTRUMENT         = 41,
+    /* BALANCED (mode 7) motion-gated HALF COLUMNS. Standing is untouched -- full
+     * columns, no LOD, identical to FULL, which is what makes the mode look
+     * clean. While walking or turning:
+     *   1 = half columns, full-height rows, no LOD
+     *   2 = half columns, full-height rows, PLUS the existing LOD near-band
+     * Deliberately does NOT engage VERT. Measured on the office MiSTer
+     * 2026-12-14, B00358, walking, governor bypassed: against shipping BALANCED
+     * the delivered frame counter went scene 1 F:8->10, scene 2 F:10->11,
+     * scene 4 F:6->7, with the wall pass down 33-39% in all three. Half+VERT is
+     * faster still and was rejected on looks, so the row axis stays off here.
+     * SHIPS AS 1: judged in motion on real hardware 2026-12-14. Set 0 to A/B
+     * against the old full-column BALANCED. */
+    DIAG_BALANCED_HALF         = 42
 };
 
 extern const volatile uint8_t diag_cfg[DIAG_CFG_SIZE];

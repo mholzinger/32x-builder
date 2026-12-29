@@ -548,8 +548,16 @@ window.RC = (function () {
       const colH = H / dist;
       const top = MID - (zc + h / 2 - eh) * colH, bot = MID - (zc - h / 2 - eh) * colH;
       const lineH = bot - top;
-      const tx = (hit.u * sprite.w) | 0;
+      let tx = (hit.u * sprite.w) | 0;
       if (tx < 0 || tx >= sprite.w) continue;
+      /* raySeg's u runs a->b, and a is always the low-X/low-Y end, so u goes
+       * with +X / +Y whichever wall this is. Screen-right only runs that way
+       * from one side of the plane, so the two faces seen from the other side
+       * need u reversed or the art reads backwards. Same rule and the same two
+       * faces as decal_t.flip in sh_src/raycast.c; keep them in step, or the
+       * preview will disagree with the ROM and authors will pre-mirror their
+       * bakes to compensate. */
+      if (dec.face === 'E' || dec.face === 'N') tx = sprite.w - 1 - tx;
       for (let y = Math.max(0, Math.floor(top)); y < Math.min(H, Math.ceil(bot)); y++) {
         const ty = ((y - top) / lineH * sprite.h) | 0;
         if (ty < 0 || ty >= sprite.h) continue;

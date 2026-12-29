@@ -191,6 +191,55 @@
     "glyph": "⧉",
     "color": "#b8b0a4",
     "label": "aloha sign (community wall decal)"
+   },
+   {
+    "id": "red_couch",
+    "kind": 12,
+    "z": 0.36,
+    "glyph": "⧉",
+    "color": "#b8b0a4",
+    "label": "red couch (community standee)",
+    "standalone": true
+   },
+   {
+    "id": "camera",
+    "kind": 13,
+    "z": 0.95,
+    "glyph": "⧉",
+    "color": "#b8b0a4",
+    "label": "camera (community wall decal)"
+   },
+   {
+    "id": "speaker",
+    "kind": 14,
+    "z": 0.68,
+    "glyph": "⧉",
+    "color": "#b8b0a4",
+    "label": "speaker (community wall decal)"
+   },
+   {
+    "id": "torneffect",
+    "kind": 15,
+    "z": 0.5,
+    "glyph": "⧉",
+    "color": "#b8b0a4",
+    "label": "torneffect (community wall decal)"
+   },
+   {
+    "id": "reddoor",
+    "kind": 16,
+    "z": 0.5,
+    "glyph": "⧉",
+    "color": "#b8b0a4",
+    "label": "reddoor (community wall decal)"
+   },
+   {
+    "id": "whitedoor",
+    "kind": 17,
+    "z": 0.5,
+    "glyph": "⧉",
+    "color": "#b8b0a4",
+    "label": "whitedoor (community wall decal)"
    }
   ]
  },
@@ -576,6 +625,286 @@
      "artpal"
     ],
     "tier": "curated"
+   },
+   {
+    "id": "red_couch",
+    "kind": 12,
+    "mount": "billboard",
+    "tex": "spr_red_couch_tex.h",
+    "sym": "spr_red_couch_tex",
+    "base": 208,
+    "pal": [
+     [
+      12,
+      1,
+      2
+     ],
+     [
+      12,
+      2,
+      2
+     ],
+     [
+      13,
+      2,
+      2
+     ],
+     [
+      13,
+      2,
+      3
+     ],
+     [
+      14,
+      3,
+      4
+     ],
+     [
+      15,
+      4,
+      5
+     ],
+     [
+      16,
+      5,
+      5
+     ]
+    ],
+    "world_h": 0.72,
+    "world_hw": 0.5908,
+    "z": 0.0,
+    "transparent": 1,
+    "decode": "offset",
+    "flags": [
+     "standalone",
+     "artpal"
+    ],
+    "tier": "community"
+   },
+   {
+    "id": "camera",
+    "kind": 13,
+    "mount": "wall",
+    "tex": "spr_camera_tex.h",
+    "sym": "spr_camera_tex",
+    "base": 216,
+    "pal": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      5,
+      5,
+      5
+     ],
+     [
+      11,
+      11,
+      11
+     ],
+     [
+      18,
+      18,
+      18
+     ],
+     [
+      20,
+      20,
+      20
+     ],
+     [
+      31,
+      31,
+      31
+     ]
+    ],
+    "world_h": 0.19,
+    "world_hw": 0.0579,
+    "z": 0.95,
+    "transparent": 1,
+    "decode": "offset",
+    "flags": [
+     "artpal"
+    ],
+    "tier": "community"
+   },
+   {
+    "id": "speaker",
+    "kind": 14,
+    "mount": "wall",
+    "tex": "spr_speaker_tex.h",
+    "sym": "spr_speaker_tex",
+    "base": 224,
+    "pal": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      1,
+      1,
+      1
+     ],
+     [
+      20,
+      20,
+      20
+     ],
+     [
+      21,
+      21,
+      21
+     ],
+     [
+      28,
+      28,
+      28
+     ],
+     [
+      31,
+      31,
+      31
+     ]
+    ],
+    "world_h": 0.25,
+    "world_hw": 0.125,
+    "z": 0.68,
+    "transparent": 1,
+    "decode": "offset",
+    "flags": [
+     "artpal"
+    ],
+    "tier": "community"
+   },
+   {
+    "id": "torneffect",
+    "kind": 15,
+    "mount": "wall",
+    "tex": "spr_torneffect_tex.h",
+    "sym": "spr_torneffect_tex",
+    "base": 232,
+    "pal": [
+     [
+      31,
+      30,
+      26
+     ]
+    ],
+    "world_h": 0.79,
+    "world_hw": 0.3271,
+    "z": 0.5,
+    "transparent": 1,
+    "decode": "offset",
+    "flags": [
+     "artpal"
+    ],
+    "tier": "community"
+   },
+   {
+    "id": "reddoor",
+    "kind": 16,
+    "mount": "wall",
+    "tex": "spr_reddoor_tex.h",
+    "sym": "spr_reddoor_tex",
+    "base": 240,
+    "pal": [
+     [
+      13,
+      1,
+      2
+     ],
+     [
+      16,
+      1,
+      1
+     ],
+     [
+      15,
+      4,
+      4
+     ],
+     [
+      16,
+      5,
+      5
+     ],
+     [
+      23,
+      21,
+      12
+     ],
+     [
+      29,
+      28,
+      19
+     ]
+    ],
+    "world_h": 1.0,
+    "world_hw": 0.2969,
+    "z": 0.5,
+    "transparent": 1,
+    "decode": "offset",
+    "flags": [
+     "artpal"
+    ],
+    "tier": "community"
+   },
+   {
+    "id": "whitedoor",
+    "kind": 17,
+    "mount": "wall",
+    "tex": "spr_whitedoor_tex.h",
+    "sym": "spr_whitedoor_tex",
+    "base": 248,
+    "pal": [
+     [
+      13,
+      1,
+      2
+     ],
+     [
+      16,
+      1,
+      1
+     ],
+     [
+      23,
+      22,
+      12
+     ],
+     [
+      27,
+      27,
+      27
+     ],
+     [
+      28,
+      28,
+      28
+     ],
+     [
+      31,
+      31,
+      30
+     ],
+     [
+      31,
+      31,
+      31
+     ]
+    ],
+    "world_h": 1.0,
+    "world_hw": 0.2969,
+    "z": 0.5,
+    "transparent": 1,
+    "decode": "offset",
+    "flags": [
+     "artpal"
+    ],
+    "tier": "community"
    }
   ]
  },

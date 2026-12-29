@@ -395,6 +395,16 @@ procgen-test:
 	@cc -Ish_src -o /tmp/pgtest tools/test_procgen.c sh_src/procgen.c
 	@/tmp/pgtest 5000
 
+# Wall-decal left/right orientation. The overlay walks a decal's texture along
+# +X / +Y whatever wall it is on, but screen-right only runs that way from one
+# side of the plane, so two of the four faces used to render the art reversed.
+# Asserts all four faces read forward now, AND that exactly E and N regress
+# when decal_t.flip is ignored. Run after touching the decal overlay, the
+# camera plane, or the editor's drawWallDecal (they must agree).
+decal-orient-test:
+	@cc -std=c11 -Wall -Wextra -Werror -o /tmp/decal-orient tools/test_decal_orient.c -lm
+	@/tmp/decal-orient
+
 # Shadow-VDP harness: the REAL mode-4 renderer (sh_src/smsvdp.c) driven on
 # the host exactly the way SMS code drives the silicon — port writes only —
 # with pixel assertions and a PPM test card for eyes. Run after touching

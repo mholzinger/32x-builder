@@ -753,7 +753,20 @@ void raycast_add_dark_room(int x0, int y0, int x1, int y1) {
 /* kind: 0 = outlet plate, 1 = the metal fire DOOR (full-height, floor-anchored,
  * transparent surround so the EXIT sign sits on the wall). Same wall-flat,
  * foreshortened render — it stays put on the wall instead of swivelling. */
-typedef struct { fx_t x, y, z; uint8_t axis; uint8_t kind; } decal_t;
+/* flip: reverse the texture's u. The overlay below walks u along +X (axis 1)
+ * or +Y (axis 0) unconditionally, but the viewer's screen-right only runs that
+ * way from one side of the plane, so a decal seen from the other side lands
+ * reversed. The author already says which side the art faces (map `face=`,
+ * carried as cm_decal_t.facing), and E(+X) and N(-Y) are the two that need
+ * reversing; S(+Y) and W(-X) do not. Without this a wall decal read backwards
+ * on half the walls in the game, which is why community bakes kept arriving
+ * pre-mirrored to compensate. */
+typedef struct { fx_t x, y, z; uint8_t axis; uint8_t kind; uint8_t flip; } decal_t;
+#define DECAL_FACING_E   0
+#define DECAL_FACING_N 192
+static inline uint8_t decal_flip_facing(uint8_t facing) {
+    return (facing == DECAL_FACING_E || facing == DECAL_FACING_N) ? 1u : 0u;
+}
 #define DECAL_OUTLET_H  FX(0.098)  /* outlet plate height as a fraction of wall (30% smaller) */
 #define DECAL_OUTLET_HW FX(0.031)  /* half the plate's world width; it lies flat on its wall */
 /* Door: H 0.98 of wall centred at z 0.49 -> foot on the floor, head near the
@@ -2431,13 +2444,15 @@ void raycast_place_outlets(int target) {
     for (int y = 1; y < MAP_H - 1 && num_decals < target; y++)
         for (int x = 1; x < MAP_W - 1 && num_decals < target; x++) {
             if (world_map[y][x] == 0) continue;
-            uint8_t axis; fx_t px, py;
+            uint8_t axis, flip; fx_t px, py;
             fx_t cx = ((fx_t)x << FX_SHIFT) + (FX_ONE >> 1);
             fx_t cy = ((fx_t)y << FX_SHIFT) + (FX_ONE >> 1);
-            if      (world_map[y][x-1] == 0) { axis = 0; px = (fx_t)x     << FX_SHIFT; py = cy; }
-            else if (world_map[y][x+1] == 0) { axis = 0; px = (fx_t)(x+1) << FX_SHIFT; py = cy; }
-            else if (world_map[y-1][x] == 0) { axis = 1; px = cx; py = (fx_t)y     << FX_SHIFT; }
-            else if (world_map[y+1][x] == 0) { axis = 1; px = cx; py = (fx_t)(y+1) << FX_SHIFT; }
+            /* The open neighbour IS the face the plate looks out of, so it
+             * also fixes the texture's left-right sense (see decal_t.flip). */
+            if      (world_map[y][x-1] == 0) { axis = 0; flip = 0; px = (fx_t)x     << FX_SHIFT; py = cy; }  /* W */
+            else if (world_map[y][x+1] == 0) { axis = 0; flip = 1; px = (fx_t)(x+1) << FX_SHIFT; py = cy; }  /* E */
+            else if (world_map[y-1][x] == 0) { axis = 1; flip = 1; px = cx; py = (fx_t)y     << FX_SHIFT; }  /* N */
+            else if (world_map[y+1][x] == 0) { axis = 1; flip = 0; px = cx; py = (fx_t)(y+1) << FX_SHIFT; }  /* S */
             else continue;
             /* Never on the exit's cell: the fixed neighbour order above can
              * pick the door's face (plate on the jamb) or the exit hole's
@@ -2445,7 +2460,7 @@ void raycast_place_outlets(int target) {
             if (x == g_exit_wall_cx && y == g_exit_wall_cy) continue;
             if (x == g_exit_hole_cx && y == g_exit_hole_cy) continue;
             if ((seen++ % stride) != 0) continue;
-            decals[num_decals++] = (decal_t){ px, py, FX(0.20), axis };
+            decals[num_decals++] = (decal_t){ px, py, FX(0.20), axis, 0, flip };
         }
 }
 
@@ -2547,13 +2562,13 @@ void raycast_load_fixed(void) {
      * plane, y=26.5 — ~2 cells ahead-right of spawn), then ~11 more peppered
      * across the map's visible wall faces. */
     num_decals = 0;
-    decals[num_decals++] = (decal_t){ FX(17.0), FX(26.5), FX(0.20), 0, 0 };
+    decals[num_decals++] = (decal_t){ FX(17.0), FX(26.5), FX(0.20), 0, 0, 0 };  /* west face: u already runs with screen-right */
     raycast_place_outlets(12);
     /* The fire door + green EXIT sign, embedded full-height in the south wall
      * (y=31) directly behind spawn (player faces north). Turn around and the
      * "way out" is right there — flat on the wall, foreshortening as you move,
      * doing nothing. axis 1 = wall runs along X; kind 1 = door. */
-    decals[num_decals++] = (decal_t){ FX(16.5), FX(31.0), DECAL_DOOR_Z, 1, 1 };
+    decals[num_decals++] = (decal_t){ FX(16.5), FX(31.0), DECAL_DOOR_Z, 1, 1, 0 };
     g_door_open = g_door_target = 0;          /* start shut on every (re)load */
     SHARED_UC->door_open = 0;
     player.x = FX(16.5); player.y = FX(28.5); player.angle = 192;
@@ -2675,7 +2690,8 @@ void raycast_load_custom(int idx) {
             }
         } else if (num_decals < 16) {
             decals[num_decals++] = (decal_t){ m->decals[i].x, m->decals[i].y,
-                m->decals[i].z, m->decals[i].axis, m->decals[i].kind };
+                m->decals[i].z, m->decals[i].axis, m->decals[i].kind,
+                decal_flip_facing(m->decals[i].facing) };
         }
     }
     if (m->place_outlets)   raycast_place_outlets(m->place_outlets);
@@ -2765,7 +2781,7 @@ static void exit_place_common(int want_hole) {
         committed = 1;
     } else if (best_d2 >= 0 && num_decals < (int)(sizeof decals / sizeof decals[0])) {
         decals[num_decals++] =
-            (decal_t){ best_px, best_py, DECAL_DOOR_Z, (uint8_t)best_axis, 1 };
+            (decal_t){ best_px, best_py, DECAL_DOOR_Z, (uint8_t)best_axis, 1, 0 };
         /* The door's wall cell joins the protected set so the crawl carver
          * can't tunnel through the cavity itself. */
         g_exit_wall_cx = best_wx; g_exit_wall_cy = best_wy;
@@ -3200,7 +3216,7 @@ void raycast_load_lobby(void) {
     /* Outlet embedded in entrance-R's south face (the partition line y=6),
      * centred at x=5.33. axis 1 = the wall runs along X, so the plate spans X
      * on the y=6 plane. z=0.20 receptacle height. */
-    decals[0] = (decal_t){ FX(5.33), FX(6.0), FX(0.20), 1 };
+    decals[0] = (decal_t){ FX(5.33), FX(6.0), FX(0.20), 1, 0, 0 };  /* south face: no flip */
     num_decals = 1;
     raycast_stamp_partition_edges();    /* lobby dividers go first-class */
     player.x = FX(5.0); player.y = FX(7.6); player.angle = 184;
@@ -10068,6 +10084,7 @@ RAMTEXT __attribute__((noinline,noclone)) void raycast_draw_walls(
                 int otx = (int)(((int64_t)along * dtw) / (2 * dhw));
                 if (otx < 0) otx = 0;
                 else if (otx >= dtw) otx = dtw - 1;
+                if (decals[d].flip) otx = dtw - 1 - otx;
                 /* Outlet + community wall sprites are ROW-major (the door,
                  * the one column-major texture, never reaches this overlay). */
                 const uint8_t *col_base = dtex + otx;

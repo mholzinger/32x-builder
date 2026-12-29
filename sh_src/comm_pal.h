@@ -23,13 +23,13 @@ static const comm_pal_t comm_pal[] = {
     { 187, 15, 15, 16 },   /* pvm [2] */
     { 188, 21, 21, 22 },   /* pvm [3] */
     { 189, 25, 25, 26 },   /* pvm [4] */
-    { 193, 11, 6, 5 },   /* aloha_sign [0] */
-    { 194, 22, 4, 4 },   /* aloha_sign [1] */
-    { 195, 17, 9, 4 },   /* aloha_sign [2] */
-    { 196, 7, 14, 11 },   /* aloha_sign [3] */
-    { 197, 25, 18, 6 },   /* aloha_sign [4] */
-    { 198, 29, 28, 5 },   /* aloha_sign [5] */
-    { 199, 31, 29, 1 },   /* aloha_sign [6] */
+    { 201, 11, 6, 5 },   /* aloha_sign [0] */
+    { 202, 22, 4, 4 },   /* aloha_sign [1] */
+    { 203, 17, 9, 4 },   /* aloha_sign [2] */
+    { 204, 7, 14, 11 },   /* aloha_sign [3] */
+    { 205, 25, 18, 6 },   /* aloha_sign [4] */
+    { 206, 29, 28, 5 },   /* aloha_sign [5] */
+    { 207, 31, 29, 1 },   /* aloha_sign [6] */
 };
 #define COMM_PAL_COUNT 24
 

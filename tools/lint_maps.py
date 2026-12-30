@@ -135,6 +135,17 @@ def lint_model(m, base, folder, reg, seen_names, errs):
         e("missing name:")
     elif len(name) > 16:
         e("name %r exceeds 16 chars" % name)
+    # The editor ships every submission as UNTITLED, so two in the queue at
+    # once collide on the display name AND on untitled.map itself. Catch it
+    # here rather than at merge time; tools/name_map.py mints a pronounceable
+    # one the same way the game names procgen levels.
+    elif name.upper() in ("UNTITLED", "UNNAMED", "NEW MAP", "NONAME"):
+        e("name %r is the editor's placeholder - run "
+          "tools/name_map.py %s --author <handle>" % (name, base))
+    if folder == "community" and not (m.get("author") or "").strip():
+        e("missing author: - a blank author credits -BACKROOMS-, not the "
+          "person who made this")
+
     key = name.upper()
     if key and key in seen_names:
         e("duplicate map name %r (also %s)" % (name, seen_names[key]))

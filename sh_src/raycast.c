@@ -4,6 +4,8 @@
 #include "menu.h"
 #include "sh2_asm.h"
 #include "carpet_stride.h"
+#include "packed_span.h"
+#include "wall_strip.h"
 #include "sound.h"
 #include "dispatch_profile.h"
 #include "diag_cfg.h"
@@ -2211,9 +2213,9 @@ static inline uint8_t *fb_pixels(void) {
  * refill from cart ROM is far slower than from SDRAM — so the per-column
  * shade_lut build (which reads a tex_h-byte column slice) gets cheaper refills.
  * Copied once; write-through means the secondary sees it with no flush. */
-static uint8_t wall_tex_hi_ram[WALL_TEX_HI_WIDTH][WALL_TEX_HI_HEIGHT];
-static uint8_t partition_tex_ram[PARTITION_TEX_WIDTH][PARTITION_TEX_HEIGHT];
-static uint8_t wall_tex_ram[WALL_TEX_WIDTH][WALL_TEX_HEIGHT];
+static uint8_t __attribute__((aligned(4))) wall_tex_hi_ram[WALL_TEX_HI_WIDTH][WALL_TEX_HI_HEIGHT];
+static uint8_t __attribute__((aligned(4))) partition_tex_ram[PARTITION_TEX_WIDTH][PARTITION_TEX_HEIGHT];
+static uint8_t __attribute__((aligned(4))) wall_tex_ram[WALL_TEX_WIDTH][WALL_TEX_HEIGHT];
 /* Door too (8KB): a nearby open/closed door covers 100+ columns and its
  * per-pixel dlut[col_base[oty]] reads touch the whole texture every frame —
  * cache-miss refills from cart ROM were the door-open frame drop. */
@@ -3732,7 +3734,7 @@ static void corr_fill_quad(uint8_t *fb, const int *qx, const int *qy,
         uint8_t *row = fb + y * SCREEN_W;
         uint8_t c0 = hole_shade(s8, hole_bayer[((y & 1) << 1) | 0]);
         uint8_t c1 = hole_shade(s8, hole_bayer[((y & 1) << 1) | 1]);
-        for (int x = xl[y]; x < xr[y]; x++) row[x] = (x & 1) ? c1 : c0;
+        fill_dither_span(row, xl[y], xr[y], c0, c1);
     }
 }
 
@@ -4539,11 +4541,15 @@ static int light_flicker_at(fx_t bx, fx_t by) {
  * column half. */
 static void chair_tri_fill(int x0, int y0, int x1, int y1, int x2, int y2,
         uint8_t c, fx_t depth, int zt, int dither, int col_start, int col_end, uint8_t *fb) {
+    /* Each SH-2 receives whole faces. Reject triangles entirely outside
+     * its column range before sorting vertices or dividing edge slopes. */
+    if ((x0 < col_start && x1 < col_start && x2 < col_start) ||
+        (x0 >= col_end && x1 >= col_end && x2 >= col_end)) return;
     int t;
     if (y0 > y1) { t=y0;y0=y1;y1=t; t=x0;x0=x1;x1=t; }
     if (y0 > y2) { t=y0;y0=y2;y2=t; t=x0;x0=x2;x2=t; }
     if (y1 > y2) { t=y1;y1=y2;y2=t; t=x1;x1=x2;x2=t; }
-    if (y2 == y0) return;
+    if (y2 == y0 || y2 <= 0 || y0 >= SCREEN_H) return;
     int32_t xl = x0 << 16, xls = ((x2 - x0) << 16) / (y2 - y0);
     for (int seg = 0; seg < 2; seg++) {
         int ya = seg ? y1 : y0, yb = seg ? y2 : y1;
@@ -4556,14 +4562,22 @@ static void chair_tri_fill(int x0, int y0, int x1, int y1, int x2, int y2,
                     if (a > b) { t=a;a=b;b=t; }
                     if (a < col_start) a = col_start;
                     if (b > col_end - 1) b = col_end - 1;
-                    uint8_t *row = fb + (uintptr_t)y * SCREEN_W;
-                    int par = dither ? (y & 1) : 2;  /* checkerboard: write x of this parity */
-                    if (zt) {                        /* occlusion possible */
-                        for (int x = a; x <= b; x++)
-                            if ((x & 1) != par && depth < WALL_DIST(x)) row[x] = c;
-                    } else {                         /* chair fully in the open */
-                        for (int x = a; x <= b; x++)
-                            if ((x & 1) != par) row[x] = c;
+                    if (a <= b) {
+                        uint8_t *row = fb + (uintptr_t)y * SCREEN_W;
+                        /* Skip alternate shadow pixels before any depth read. */
+                        if (dither && ((a ^ y) & 1) == 0) ++a;
+                        if (zt) {
+                            int step = dither ? 2 : 1;
+                            for (int x = a; x <= b; x += step)
+                                if (depth < WALL_DIST(x)) row[x] = c;
+                        } else if (dither) {
+                            for (int x = a; x <= b; x += 2) row[x] = c;
+                        } else if (b - a >= 11 && c) {
+                            /* Zero-index byte stores have special 32X semantics. */
+                            fill_dither_span(row, a, b + 1, c, c);
+                        } else {
+                            for (int x = a; x <= b; ++x) row[x] = c;
+                        }
                     }
                 }
                 xl += xls; xs += xss;
@@ -7189,6 +7203,57 @@ void raycast_purge_sprite_cache(void) {
     purge_cache_range(standup_on_desk, sizeof standup_on_desk);
 }
 
+/* A scanline is linear in world space. If both endpoints lie in one
+ * map cell, every sample between them has the same darkness. Walk in
+ * 16-pixel jumps within a cell, resolving crossings at the original 2px
+ * sampling interval. A single rectangular floor zone is already clipped. */
+RAMTEXT static __attribute__((noinline, noclone)) void dark_plane_span(
+        uint8_t *row, int first, int end, fx_t wx, fx_t wy, fx_t dx, fx_t dy,
+        uint8_t color, int test_cells, int duplicate) {
+    while (first < end) {
+        int x = first;
+        int dark = 1;
+        if (test_cells) {
+            dark = cell_is_dark(wx, wy);
+            fx_t start_x = wx, start_y = wy;
+            while (x + 16 < end) {
+                fx_t nx = wx + dx * 16, ny = wy + dy * 16;
+                if (FX_INT(nx) != FX_INT(start_x) || FX_INT(ny) != FX_INT(start_y)) break;
+                wx = nx; wy = ny; x += 16;
+            }
+            do {
+                wx += dx * 2; wy += dy * 2; x += 2;
+            } while (x < end && FX_INT(wx) == FX_INT(start_x) && FX_INT(wy) == FX_INT(start_y));
+        } else {
+            x = end;
+        }
+        if (dark) {
+            for (int col = first; col < x; col += 2)
+                *(uint16_t *)(row + col) = WDUP(color);
+            if (duplicate)
+                for (int col = first; col < x; col += 2)
+                    *(uint16_t *)(row + duplicate * SCREEN_W + col) = WDUP(color);
+        }
+        first = x;
+    }
+}
+
+/* Project the integer grid crossings for one world axis. The caller
+ * guarantees |delta| >= FX_ONE, so the signed quotient fits DIVU. */
+RAMTEXT static __attribute__((noinline)) void ceiling_crossings(
+        uint8_t *row, int first, int end, fx_t left, fx_t delta, uint8_t color) {
+    int lo = FX_INT(left), hi = FX_INT(left + delta);
+    if (lo > hi) { int t = lo; lo = hi; hi = t; }
+    fx_t scale = diag_cfg[DIAG_CEIL_DIV_HW]
+        ? fx_div_hw((fx_t)SCREEN_W << FX_SHIFT, delta)
+        : FX_DIV((fx_t)SCREEN_W << FX_SHIFT, delta);
+    for (int target = lo + 1; target <= hi; ++target) {
+        fx_t num = target * FX_ONE - left;
+        int col = mul_hi32_s(num, scale);
+        if (col >= first && col < end) row[col] = color;
+    }
+}
+
 /* Drop-ceiling grid pass — called from the secondary SH-2's dispatch loop
  * after the primary writes the player snapshot and signals
  * MARS_CMD_CEILING on COMM4. Primary can also call this directly during
@@ -7296,50 +7361,19 @@ RAMTEXT void raycast_draw_ceiling_grid(int col_start, int col_end) {
          * routes it: a screen spanning <1 scaled unit of world-X is a rung. */
         fx_t dX = wxR_s - wxL_s;
         fx_t adX = dX < 0 ? -dX : dX;
-        if (adX >= FX_ONE) {
-            int lo = FX_INT(wxL_s), hi = FX_INT(wxR_s);
-            if (lo > hi) { int t = lo; lo = hi; hi = t; }
-            if (lo + 1 <= hi) {
-                /* |dX| >= FX_ONE, so the signed 64/32 quotient is
-                 * bounded by SCREEN_W<<16 and fits the hardware divider. */
-                fx_t scale = diag_cfg[DIAG_CEIL_DIV_HW]
-                    ? fx_div_hw((fx_t)SCREEN_W << FX_SHIFT, dX)
-                    : FX_DIV((fx_t)SCREEN_W << FX_SHIFT, dX);
-                for (int target = lo + 1; target <= hi; target++) {
-                    fx_t num = ((fx_t)target << FX_SHIFT) - wxL_s;
-                    int col = mul_hi32_s(num, scale);
-                    if (col >= col_start && col < col_end) row_p[col] = grid_c;
-                }
-            }
-        } else if (has_prev && FX_INT(wxL_s) != FX_INT(prev_wxL_s)) {
-            /* Rung row: flat full-width fill — word stores halve the uncached
-             * FB transactions (col_start/end are 4-aligned via the splits). */
-            uint16_t gw = WDUP(grid_c);
-            for (int col = col_start; col < col_end; col += 2)
-                *(uint16_t *)(row_p + col) = gw;
-        }
-
-        /* World-Y grid lines: same near-cardinal fix as X — band on small |dY|
-         * (near-horizontal rungs) instead of only exactly dY==0. */
         fx_t dY = wyR_s - wyL_s;
         fx_t adY = dY < 0 ? -dY : dY;
-        if (adY >= FX_ONE) {
-            int lo = FX_INT(wyL_s), hi = FX_INT(wyR_s);
-            if (lo > hi) { int t = lo; lo = hi; hi = t; }
-            if (lo + 1 <= hi) {
-                fx_t scale = diag_cfg[DIAG_CEIL_DIV_HW]
-                    ? fx_div_hw((fx_t)SCREEN_W << FX_SHIFT, dY)
-                    : FX_DIV((fx_t)SCREEN_W << FX_SHIFT, dY);
-                for (int target = lo + 1; target <= hi; target++) {
-                    fx_t num = ((fx_t)target << FX_SHIFT) - wyL_s;
-                    int col = mul_hi32_s(num, scale);
-                    if (col >= col_start && col < col_end) row_p[col] = grid_c;
-                }
-            }
-        } else if (has_prev && FX_INT(wyL_s) != FX_INT(prev_wyL_s)) {
-            uint16_t gw = WDUP(grid_c);   /* see the X-rung fill above */
-            for (int col = col_start; col < col_end; col += 2)
-                *(uint16_t *)(row_p + col) = gw;
+        /* A horizontal rung covers every crossing in this band with
+         * the same color. Keep the dark-room overlay after both paths. */
+        if (has_prev && ((adX < FX_ONE && FX_INT(wxL_s) != FX_INT(prev_wxL_s)) ||
+                         (adY < FX_ONE && FX_INT(wyL_s) != FX_INT(prev_wyL_s)))) {
+            for (int col = col_start; col < col_end; col += 4)
+                *(uint32_t *)(row_p + col) = LDUP(grid_c);
+        } else {
+            if (adX >= FX_ONE)
+                ceiling_crossings(row_p, col_start, col_end, wxL_s, dX, grid_c);
+            if (adY >= FX_ONE)
+                ceiling_crossings(row_p, col_start, col_end, wyL_s, dY, grid_c);
         }
 
         /* DARK ROOM ceiling. The base ceiling colour comes from the CLEAR pass
@@ -7378,10 +7412,7 @@ RAMTEXT void raycast_draw_ceiling_grid(int col_start, int col_end) {
                 int c0 = cA & ~1, c1 = cB | 1;
                 if (c1 > col_end - 1) c1 = col_end - 1;
                 fx_t dwx = wxL + stepX * c0, dwy = wyL + stepY * c0;
-                for (int col = c0; col <= c1; col += 2, dwx += stepX * 2, dwy += stepY * 2) {
-                    if (!cell_is_dark(dwx, dwy)) continue;
-                    *(uint16_t *)(row_p + col) = WDUP(ddk);
-                }
+                dark_plane_span(row_p, c0, c1 + 1, dwx, dwy, stepX, stepY, ddk, 1, 0);
             }
         }
 
@@ -8192,7 +8223,9 @@ RAMTEXT void raycast_draw_carpet(int col_start, int col_end) {
     if (horizon_y >= 0 && horizon_y < SCREEN_H) {
         uint8_t *hp = fb + (uintptr_t)horizon_y * SCREEN_W + col_start;
         uint8_t fogc = (uint8_t)(FLOOR_BASE + SHADE_LEVELS - 1);
-        for (int c = col_start; c < col_end; c++) *hp++ = fogc;
+        /* Viewport edges and the SH-2 split are four-pixel aligned. */
+        for (int c = col_start; c < col_end; c += 4, hp += 4)
+            *(uint32_t *)hp = LDUP(fogc);
     }
     /* VERT: floor-cast only the even rows (line table duplicates them down).
      * Halves the per-row DIVU + stain stamps. Start on the first even row past
@@ -8276,24 +8309,23 @@ RAMTEXT void raycast_draw_carpet(int col_start, int col_end) {
         int x_step = 4;
         if      (geo_shade >= 8) x_step = 16;
         else if (geo_shade >= 4) x_step = 8;
-        fx_t stepWX = stepX * x_step;
-        fx_t stepWY = stepY * x_step;
+        uint32_t stepWX = (uint32_t)stepX * x_step << 3;
+        uint32_t stepWY = (uint32_t)stepY * x_step << 3;
 
-        /* Pre-advance worldX/Y to col_start so this CPU only does the
-         * iterations covering its column range. col_start is a multiple
-         * of 4; we round it down to a multiple of x_step too. */
-        int x_start = (col_start / x_step) * x_step;
-        if (x_start < col_start) x_start += x_step;
-        int skip = x_start / x_step;
-        worldX += stepWX * skip;
-        worldY += stepWY * skip;
+        /* Round up to the global 4/8/16-pixel lattice, including splits
+         * inside a coarse sample. Advance by pixels, avoiding two divides. */
+        int x_start = (col_start + x_step - 1) & -x_step;
+        /* Put the stain coordinates in the high halfword for SH-2 SWAP.W. */
+        uint32_t stainX = (uint32_t)(worldX + stepX * x_start) << 3;
+        uint32_t stainY = (uint32_t)(worldY + stepY * x_start) << 3;
+        uint8_t *row = fb + y * SCREEN_W;
         for (int x = x_start; x < col_end; x += x_step) {
-            int wx = (int)(worldX >> 13) & 0xFF;
-            int wy = (int)(worldY >> 13) & 0xFF;
-            int hash = (wx * 73 + wy * 31) & 0xF;
-            if (hash < 6) fb[y * SCREEN_W + x] = dark_c;
-            worldX += stepWX;
-            worldY += stepWY;
+            /* Only four low bits survive: 73 == 9 and 31 == -1 mod 16. */
+            unsigned wx = stainX >> 16;
+            unsigned wy = stainY >> 16;
+            if (((wx * 9u - wy) & 15u) < 6u) row[x] = dark_c;
+            stainX += stepWX;
+            stainY += stepWY;
         }
 
         /* DARK ROOM floor: no fixtures overhead, so the carpet reads near fog.
@@ -8338,26 +8370,8 @@ RAMTEXT void raycast_draw_carpet(int col_start, int col_end) {
                 if (c1 > col_end - 1) c1 = col_end - 1;
                 uint8_t *drow = fb + y * SCREEN_W;
                 fx_t dwx = wx0 + stepX * c0, dwy = wy0 + stepY * c0;
-                /* CELL-RUN walk (UNLITF A/B, 2026-08-09: the zone fills were
-                 * 6,383 of the crawl's R:8,582 — dominated by a grid test per
-                 * 2px pair). A cell spans many pairs at any depth, so retest
-                 * only when the pair CROSSES a cell boundary and ride the
-                 * verdict across the run. Exact per-cell result, ~6-15x fewer
-                 * grid reads. */
-                int dcx = -0x7000, dcy = -0x7000, don = !test_dark;
-                for (int col = c0; col <= c1; col += 2, dwx += stepX * 2, dwy += stepY * 2) {
-                    if (test_dark) {
-                        int ncx = FX_INT(dwx), ncy = FX_INT(dwy);
-                        if (ncx != dcx || ncy != dcy) {
-                            dcx = ncx; dcy = ncy;
-                            don = cell_is_dark(dwx, dwy);
-                        }
-                        if (!don) continue;
-                    }
-                    *(uint16_t *)(drow + col) = WDUP(ddk);
-                    if (lod_pair)
-                        *(uint16_t *)(drow + lod_pair * SCREEN_W + col) = WDUP(ddk);
-                }
+                dark_plane_span(drow, c0, c1 + 1, dwx, dwy, stepX, stepY,
+                                ddk, test_dark, lod_pair);
             }
         }
         /* Lightless crawlspace floor: cells under a low (unlit) ceiling get no
@@ -8757,6 +8771,13 @@ __attribute__((used)) const char wall_profile_capability[8] = {
 static inline uint16_t wall_profile_clock(int enabled) {
     return enabled ? prof_frt_read() : 0;
 }
+_Static_assert(WALL_BASE == 1 && SHADE_LEVELS == 16, "packed wall palette");
+_Static_assert(WALL_TEX_HEIGHT <= WALL_TEX_HI_HEIGHT &&
+               PARTITION_TEX_HEIGHT <= WALL_TEX_HI_HEIGHT, "wall strip capacity");
+_Static_assert((WALL_TEX_HEIGHT | WALL_TEX_HI_HEIGHT | PARTITION_TEX_HEIGHT) % 4 == 0,
+               "wall column alignment");
+_Static_assert(WALL_PATTERN_MAX <= 8 && PARTITION_DETAIL <= 8, "wall detail range");
+
 RAMTEXT __attribute__((noinline,noclone)) void raycast_draw_walls(
     int col_start, int col_end, int audio_checkpoints) {
     uint16_t audio_clock = audio_checkpoints >= 2 ? prof_frt_read() : 0;
@@ -8765,8 +8786,9 @@ RAMTEXT __attribute__((noinline,noclone)) void raycast_draw_walls(
     int efg_kept = 0, runwalk = 0, ovl_cols = 0, promote_cols = 0;
     uint16_t ovl_px_acc = 0;          /* overlay pixel-loop ticks (setup = O - this) */
     /* Partition diag mode, hoisted once per pass (uncached read): 0 normal,
-     * 1 run-extent LUT, 2 slab gate off (diagnostic pricing). */
+     * 1 legacy run walk and scalar overlay, 2 slab gate off (diagnostic pricing). */
     int part_diag = SHARED_UC->part_diag;
+    const int table_gate = diag_cfg[DIAG_PEDGE_GATE_MASK];
     int ovl_acc = 0;                  /* FRT ticks in the see-over overlay (HUD O) */
     uint16_t dda_acc_ = 0;            /* FRT ticks inside the DDA ray walk */
     uint16_t lut_acc_ = 0, emit_acc_ = 0;   /* shade-LUT build / pixel emit */
@@ -9055,23 +9077,17 @@ RAMTEXT __attribute__((noinline,noclone)) void raycast_draw_walls(
              * partition in reach — the difference between a per-step tax on
              * every column of every frame and paying it only near partitions. */
             dda_steps++;
-            int gb = (side << 1) | (((side == 0) ? stepX : stepY) > 0);
-            /* SH-2 has no variable-shift instruction, so `cell >> gb` with a
-             * runtime gb compiles to a call to libgcc ___ashrsi3 ON EVERY DDA
-             * STEP. It is in the shipped ROM at _raycast_draw_walls+0xa42,
-             * right before the `tst #17` below. gate_both[] replaces the shift
-             * with one indexed byte load for the hot test; the shift still
-             * happens inside the branch, where it runs only near partitions.
-             * Measured on the SH7604 RTL bench: 89.7 -> 62.0 cycles per DDA
-             * step there, but that build spills four registers around the call
-             * and this one does not, so expect less here. */
-            static const uint8_t gate_both[4] = { 0x11, 0x22, 0x44, 0x88 };
             uint8_t cellv = pedge_cell[mapY][mapX];
-            int gate_hit = diag_cfg[DIAG_PEDGE_GATE_MASK]
-                         ? ((cellv & gate_both[gb]) != 0)
-                         : (((cellv >> gb) & 0x11) != 0);
-            if (gate_hit && part_diag != 2) {   /* diag 2: price the pass with no slabs */
-                uint8_t pgate = (uint8_t)(cellv >> gb);
+            /* Empty cells need neither a direction nor the SH-2 variable
+             * shift helper. Keep only the side and end-cap bits. */
+            int pgate = 0;
+            if (cellv) {
+                static const uint8_t gate_both[4] = { 0x11, 0x22, 0x44, 0x88 };
+                int gb = (side << 1) | ((side ? stepY : stepX) > 0);
+                if (!table_gate || (cellv & gate_both[gb]))
+                    pgate = (cellv >> gb) & 0x11;
+            }
+            if (pgate && part_diag != 2) {
                 if (pgate & 0x10) dda_fat++;
                 /* SIDE FACE: the DDA just crossed a flagged centerline — the
                  * slab's near face sits PART_HALF_THICK before it along the
@@ -9409,12 +9425,10 @@ RAMTEXT __attribute__((noinline,noclone)) void raycast_draw_walls(
         int  fg_n = 0;                     /* partials kept: 0..2, sorted near->far —
                                             * two slots so a counter doesn't erase the
                                             * divider visible over its top */
-        int  fg_style[2] = {0,0}, fg_height[2] = {0,0};
-        int  fg_side[2]  = {0,0}, fg_ax[2] = {0,0};
-        fx_t fg_t[2] = {0,0}, fg_wallhit[2] = {0,0};
-        fx_t fg_line[2] = {0,0};                   /* slab centerline world coord */
-        fx_t fg_fo[2]   = {0,0};                   /* slab band offset (flush shift) */
-        fx_t fg_ua[2] = {0,0}, fg_ub[2] = {0,0};   /* run extent along the line */
+        /* Only the first fg_n entries are read. Each contact initializes
+         * its face data, and only visible tops need run bounds. */
+        int fg_style[2], fg_height[2], fg_side[2], fg_ax[2];
+        fx_t fg_t[2], fg_wallhit[2], fg_line[2], fg_fo[2], fg_ua[2], fg_ub[2];
         /* Partial slabs -> band slots. The DDA delivered face/cap contacts
          * nearest-first, each with an EXACT t — no per-column intersection
          * math. The band and wood countertop hang off these. */
@@ -9434,7 +9448,7 @@ RAMTEXT __attribute__((noinline,noclone)) void raycast_draw_walls(
             fg_fo[k]   = SLAB_FO(ef);
             fg_style[k]  = ef & CM_PEDGE_SPOTTED;
             fg_height[k] = (CM_PEDGE_HCLASS(ef) == 1) ? 192 : 96;
-            {   /* Run extent along the line (countertop end clip):
+            if (fg_height[k] < eye_h) {   /* Run extent along the line (countertop end clip):
                  * walk the edge bytes both ways while the flag matches. */
                 int ex = efg_x[ei], ey = efg_y[ei], lo, hi;
                 if (part_diag != 1) {              /* DEFAULT: LUT, two byte reads.
@@ -9766,64 +9780,25 @@ RAMTEXT __attribute__((noinline,noclone)) void raycast_draw_walls(
             if (door_drawn) goto overlay_pass;
         }
 
-        /* DIVU latency hide #2: start tex_step = (tex_h*tile_y
-         * << 16) / lineHeight, then do detail_factor + shade_lut in
-         * parallel. The shade_lut loop alone is ~256 cycles, far
-         * exceeding the 39-cycle DIVU latency. */
-        divu_start_u32((uint32_t)((tex_h * tile_y) << FX_SHIFT),
-                       (uint32_t)draw_lineHeight);   /* texture maps over the drawn band */
-
-        int detail_factor;
-        if (spotted) {
-            /* Subtle up close, fading to nothing with distance — you only
-             * notice the dots on the near partition; far ones go plain yellow. */
-            if (perpDist < FX(2)) {
-                detail_factor = PARTITION_DETAIL;
-            } else if (perpDist < FX(3.5)) {
-                detail_factor = (int)(((FX(3.5) - perpDist) * PARTITION_DETAIL) / FX(1.5));
-                if (detail_factor < 0) detail_factor = 0;
-            } else {
-                detail_factor = 0;
-            }
-        } else if (perpDist < FX(2)) {
-            detail_factor = WALL_PATTERN_MAX;
-        } else if (perpDist < FX(3.5)) {
-            fx_t remaining = FX(3.5) - perpDist;
-            fx_t span      = FX(1.5);
-            detail_factor  = (int)((remaining * WALL_PATTERN_MAX) / span);
-            if (detail_factor < 0)               detail_factor = 0;
-            if (detail_factor > WALL_PATTERN_MAX) detail_factor = WALL_PATTERN_MAX;
-        } else {
-            detail_factor = 0;
+        /* Both motifs use the same distance fade. Each texel is 0..4,
+         * so detail below 4 contributes zero after the four-bit shift.
+         * Saturated walls also have a single possible palette index. */
+        int peak = spotted ? PARTITION_DETAIL : WALL_PATTERN_MAX;
+        int detail_factor = 0;
+        if (wall_shade < SHADE_LEVELS - 1 && perpDist < FX(3.5)) {
+            detail_factor = perpDist < FX(2) ? peak
+                : (int)(((FX(3.5) - perpDist) * peak) / FX(1.5));
+            if (detail_factor < 4) detail_factor = 0;
         }
-        /* Column-major wall_tex: tex_data[texX * tex_h ..] is the
-         * contiguous tex_h-byte strip this loop walks. Sized for the
-         * largest possible TEX_H (hi-res 64), tiny stack cost. */
-        const uint8_t *wall_col = tex_data + texX * tex_h;
-
-        /* Two-stage LUT build. wall_tex values are 0..4 (5 buckets
-         * from bake_wall.py --levels 5). Precompute the final palette
-         * byte for each bucket once per column, then the per-ty loop
-         * becomes a pure table indirection — no multiply, shift, or
-         * clamp per ty. At hi-res LOD (tex_h=64) this cuts ~5 cycles
-         * × 64 ty ≈ 320 cycles per column × 160 cols per CPU ≈ ~2ms
-         * per CPU per frame on wall-heavy scenes. */
-        uint8_t lut5[5];
-        /* Both chevron walls and the spotted partitions use the yellow
-         * WALL_BASE ramp — same color scheme, only the motif differs (the
-         * spotted partition just swaps the chevron texture for the dots). */
-        uint8_t lut_base = WALL_BASE;
-        for (int v = 0; v < 5; v++) {
-            int pattern = (v * detail_factor) >> 4;
-            int s = wall_shade + pattern;
-            if (s >= SHADE_LEVELS) s = SHADE_LEVELS - 1;
-            lut5[v] = (uint8_t)(lut_base + s);
-        }
-        uint8_t shade_lut[WALL_TEX_HI_HEIGHT];
-        if (detail_factor) {   /* uniform when faded — skip the build, flat-fill below */
-            { uint16_t lt_=prof_frt_read();
-            for (int ty = 0; ty < tex_h; ty++) shade_lut[ty] = lut5[wall_col[ty]];
-              lut_acc_ += (uint16_t)(prof_frt_read()-lt_); }
+        uint8_t shade_lut[WALL_TEX_HI_HEIGHT] __attribute__((aligned(4)));
+        if (detail_factor) {
+            /* Overlap the texture-step divide with strip expansion. */
+            divu_start_u32((uint32_t)((tex_h * tile_y) << FX_SHIFT),
+                           (uint32_t)draw_lineHeight);
+            const uint8_t *wall_col = tex_data + texX * tex_h;
+            uint16_t lt_ = prof_frt_read();
+            wall_expand_strip(shade_lut, wall_col, tex_h, wall_shade, detail_factor);
+            lut_acc_ += (uint16_t)(prof_frt_read() - lt_);
         }
 
         /* Baseboard molding: bottom ~3% of the wall in world space gets
@@ -9852,7 +9827,7 @@ RAMTEXT __attribute__((noinline,noclone)) void raycast_draw_walls(
         if (shadow_shade > SHADE_LEVELS - 1) shadow_shade = SHADE_LEVELS - 1;
         uint8_t shadow_color = (uint8_t)(mold_base + shadow_shade);
 
-        fx_t tex_step = (fx_t)divu_read();
+        fx_t tex_step = detail_factor ? (fx_t)divu_read() : 0;
         fx_t tex_pos  = (fx_t)(drawStart - wall_top) * tex_step;
         uint16_t em_=wall_profile_clock(wall_detail); em_valid_=1;
         uint8_t *p = (uint8_t *)fb + col + drawStart * SCREEN_W;
@@ -9892,10 +9867,10 @@ RAMTEXT __attribute__((noinline,noclone)) void raycast_draw_walls(
             if (total > 0) {
                 if (detail_factor == 0) {
                     if (hr >= 2) {
-                        uint32_t fl = LDUP(lut5[0]);
+                        uint32_t fl = LDUP(base_color);
                         for (int k = 0; k < total; k++) { *(uint32_t *)p = fl; p += SCREEN_W; }
                     } else {
-                        uint16_t fw = WDUP(lut5[0]);
+                        uint16_t fw = WDUP(base_color);
                         for (int k = 0; k < total; k++) { *(uint16_t *)p = fw; p += SCREEN_W; }
                     }
                 } else if (hr >= 2) {
@@ -9934,7 +9909,7 @@ RAMTEXT __attribute__((noinline,noclone)) void raycast_draw_walls(
             int y = (drawStart + 1) & ~1;              /* first even row >= drawStart */
             uint8_t *pv = (uint8_t *)fb + col + y * SCREEN_W;
             if (total > 0 && detail_factor == 0) {
-                uint8_t flat = lut5[0];
+                uint8_t flat = base_color;
                 for (; y <= wall_end; y += 2) { *pv = flat; pv += RS; }
             } else if (total > 0) {
                 fx_t tstep2 = tex_step << 1;
@@ -9955,7 +9930,7 @@ RAMTEXT __attribute__((noinline,noclone)) void raycast_draw_walls(
              * the per-pixel texture sampling — just fill. Advances p like the
              * textured path so the baseboard below lines up. Big win for far
              * walls and (64-tall) spotted partitions. */
-            uint8_t flat = lut5[0];
+            uint8_t flat = base_color;
             for (int k = 0; k < total; k++) { *p = flat; p += SCREEN_W; }
         } else if (total > 0) {
             int iters4 = total >> 2;
@@ -10209,6 +10184,8 @@ RAMTEXT __attribute__((noinline,noclone)) void raycast_draw_walls(
                     for (int j = 1; j < cstep; j++) PART_TOP(col + j) = pt;
                 }
                 if (fk && fde >= fg_clip) fde = fg_clip - 1;  /* behind near band */
+                /* Keep clipped faces that might still show a wooden lip. */
+                if (fds > fde && fht >= eye_h) continue;
                 /* Shade: distance ramp + uniform + N/S side-shade, then cell-
                  * light cap — matching the wall pass exactly so the arm reads
                  * one step darker than the (E/W-facing) stem, not the same. */
@@ -10228,58 +10205,45 @@ RAMTEXT __attribute__((noinline,noclone)) void raycast_draw_walls(
                     }
                 }
                 int fsh = surface_shade(ft, fsd, lit, lowceil_dark, room_dark);
-                /* Texture + detail (spotted dots fade with distance). */
-                const uint8_t *ftex; int ftw, fth, ftlx, ftly, fdetail;
-                if (fst) {
-                    ftex = (const uint8_t *)partition_tex_ram;
-                    ftw = PARTITION_TEX_WIDTH;  fth = PARTITION_TEX_HEIGHT;
-                    ftlx = PARTITION_TILE_X;    ftly = PARTITION_TILE_Y;
-                    if (ft < FX(2))        fdetail = PARTITION_DETAIL;
-                    else if (ft < FX(3.5)) { fdetail = (int)(((FX(3.5) - ft) * PARTITION_DETAIL) / FX(1.5)); if (fdetail < 0) fdetail = 0; }
-                    else                     fdetail = 0;
-                } else {
-                    /* Chevron: keep the 64x64 texture at ALL distances, like the
-                     * spotted branch above, and let fdetail carry the distance
-                     * fade. Half-height counters ONLY render through this overlay
-                     * path (they never promote to the main wall pass), so the
-                     * main pass's hi->lo LOD swap at WALL_LOD_THRESHOLD = FX(2)
-                     * was firing at arm's length here and dropping every counter
-                     * past 2 cells to the 16x16 wall_tex — a quarter-texel-density
-                     * "stair-stepped" look across the whole room. The swap only
-                     * ever paid off on genuinely distant FULL-height walls; on a
-                     * draw-bound partition the texture size is ~free. */
-                    ftex = (const uint8_t *)wall_tex_hi_ram;
-                    ftw = WALL_TEX_HI_WIDTH; fth = WALL_TEX_HI_HEIGHT;
-                    ftlx = WALL_TILE_HI_X;   ftly = WALL_TILE_HI_Y;
-                    if (ft < FX(2)) {
-                        fdetail = WALL_PATTERN_MAX;
-                    } else if (ft < FX(3.5)) {
-                        fdetail = (int)(((FX(3.5) - ft) * WALL_PATTERN_MAX) / FX(1.5));
-                        if (fdetail < 0) fdetail = 0;
-                        if (fdetail > WALL_PATTERN_MAX) fdetail = WALL_PATTERN_MAX;
-                    } else {
-                        fdetail = 0;
-                    }
-                }
-                fx_t fwh = fg_wallhit[fk] - ((fx_t)FX_INT(fg_wallhit[fk]) << FX_SHIFT);
-                int ftexX = (int)(((uint32_t)fwh * (uint32_t)(ftw * ftlx)) >> FX_SHIFT) & (ftw - 1);
-                const uint8_t *fcol = ftex + ftexX * fth;
-                uint8_t flut[5];
-                for (int v = 0; v < 5; v++) {
-                    int s = fsh + ((v * fdetail) >> 4);
-                    if (s >= SHADE_LEVELS) s = SHADE_LEVELS - 1;
-                    flut[v] = (uint8_t)(WALL_BASE + s);
-                }
+                /* Both overlay textures stay at high resolution, including
+                 * chevrons beyond the main wall's texture LOD threshold. */
+                int peak = fst ? PARTITION_DETAIL : WALL_PATTERN_MAX;
+                int fdetail = ft < FX(2) ? peak : ft < FX(3.5)
+                    ? (int)(((FX(3.5) - ft) * peak) / FX(1.5)) : 0;
+                if (fdetail < 4 || fsh == SHADE_LEVELS - 1) fdetail = 0;
                 int fbase_h  = fdlh >> 5; if (fbase_h < 1) fbase_h = 1;
                 int ftex_end = (fbot - fbase_h) - 1;     /* texture above, molding below */
                 if (ftex_end > fde) ftex_end = fde;
-                int fmask = fth - 1;
-                fx_t fstep = (fx_t)divu_u32((uint32_t)((fth * ftly) << FX_SHIFT),
-                                            (uint32_t)fdlh);
-                fx_t fpos  = (fx_t)(fds - ftop) * fstep;
                 uint8_t *fp = (uint8_t *)fb + col + fds * SCREEN_W;
                 int y = fds;
                 int frows = ftex_end - y + 1;
+                uint8_t flut[5];
+                flut[0] = (uint8_t)(WALL_BASE + fsh);
+                const uint8_t *fcol = 0;
+                int fmask = 0;
+                fx_t fstep = 0, fpos = 0;
+                if (frows > 0 && (fdetail || part_diag == 1)) {
+                    int fth = fst ? PARTITION_TEX_HEIGHT : WALL_TEX_HI_HEIGHT;
+                    int ftly = fst ? PARTITION_TILE_Y : WALL_TILE_HI_Y;
+                    divu_start_u32((uint32_t)((fth * ftly) << FX_SHIFT), (uint32_t)fdlh);
+                    int ftw = fst ? PARTITION_TEX_WIDTH : WALL_TEX_HI_WIDTH;
+                    int ftlx = fst ? PARTITION_TILE_X : WALL_TILE_HI_X;
+                    const uint8_t *ftex = fst ? (const uint8_t *)partition_tex_ram
+                                              : (const uint8_t *)wall_tex_hi_ram;
+                    uint32_t fwh = (uint32_t)fg_wallhit[fk] & (FX_ONE - 1);
+                    int ftexX = ((fwh * (ftw * ftlx)) >> FX_SHIFT) & (ftw - 1);
+                    fcol = ftex + ftexX * fth;
+                    fmask = fth - 1;
+                    /* Texels 0..4, detail 0..8: only bucket four can add
+                     * two levels. The saturated shade was folded above. */
+                    flut[1] = flut[0];
+                    flut[2] = flut[0] + (fdetail == 8);
+                    flut[3] = flut[0] + (fdetail >= 6);
+                    int top = flut[0] + (fdetail >> 2);
+                    flut[4] = top < WALL_BASE + SHADE_LEVELS ? top : WALL_BASE + SHADE_LEVELS - 1;
+                    fstep = (fx_t)divu_read();
+                    fpos = (fx_t)(fds - ftop) * fstep;
+                }
                 uint16_t ovl_px_t0 = prof_frt_read();
                 if (frows > 0 && fdetail == 0 && part_diag != 1) {
                     /* Zero detail: all five flut entries collapse to flut[0],
@@ -10414,8 +10378,7 @@ RAMTEXT __attribute__((noinline,noclone)) void raycast_draw_walls(
                     fx_t rem = (dirU >= 0) ? (fg_ub[fk] - uw) : (uw - fg_ua[fk]);
                     if (rem < 0) rem = 0;
                     fx_t dtn = (adirN > 64) ? fx_div_hw(depN, adirN) : (fx_t)FX(12);
-                    fx_t dte = (adirU > 64) ? fx_div_hw(rem,  adirU) : (fx_t)FX(12);
-                    fx_t dt  = dtn < dte ? dtn : dte;
+                    fx_t dt = dtn;
                     /* LIP clamp — the build-127 look. The physically-true chord
                      * runs the counter's whole length into the fog, rendering a
                      * wrong-contrast band along the top (bright over dark fog,
@@ -10423,6 +10386,11 @@ RAMTEXT __attribute__((noinline,noclone)) void raycast_draw_walls(
                      * thin wood lip at the front edge with the subtle gradient;
                      * the rest of the top belongs to the scene behind it. */
                     if (dt > FX(0.35)) dt = FX(0.35);
+                    /* A run end beyond the clipped chord cannot shorten it. */
+                    if (adirU > 64 && rem <= FX_MUL(dt, adirU)) {
+                        fx_t dte = fx_div_hw(rem, adirU);
+                        if (dte < dt) dt = dte;
+                    }
                     if (dt > 0) {
                         int flh_b = (int)divu_u32((uint32_t)(SCREEN_H << FX_SHIFT),
                                                   (uint32_t)(ft + dt));
@@ -10463,7 +10431,7 @@ RAMTEXT __attribute__((noinline,noclone)) void raycast_draw_walls(
                             int sfx   = s1 << 8;          /* back (top) -> front */
                             /* s1 >= s0 by the clamp above; negate the unsigned
                              * HW quotient instead of a signed soft divide. */
-                            int sstep = rows > 0
+                            int sstep = rows > 0 && s1 != s0
                                 ? -(int)divu_u32((uint32_t)((s1 - s0) << 8),
                                                  (uint32_t)rows) : 0;
                             uint8_t *cp = (uint8_t *)fb + col + cs0 * SCREEN_W;
@@ -10675,8 +10643,8 @@ RAMTEXT __attribute__((noinline,noclone)) void raycast_draw_walls(
  * stops calling fixed-range walls. */
 
 /* Profile counters. Both written by raycast_render, read by m_main.c
- * for the on-screen overlay. half = primary's parallel work
- * (clear+ceiling+carpet+walls of its column range); idle = time
+ * for the on-screen overlay. half = setup plus primary work through the wall
+ * coverage scan. Subtract PRE for parallel work. Idle = time
  * spent spinning on the secondary-done sync after that. */
 volatile uint16_t prof_primary_idle_ticks = 0;
 volatile uint16_t prof_primary_half_ticks = 0;
@@ -10857,6 +10825,24 @@ RAMTEXT void raycast_clear_half(int col_start, int col_end) {
  * frame then full. Pure frame-count, no compute cost. */
 #define DISSOLVE_STEPS 2
 #define DISSOLVE_DECAY 2
+
+/* Give more columns to the faster CPU. Above 12.5% imbalance follow motion
+ * quickly, otherwise damp the correction. Round to the nearest four
+ * columns before moving so either CPU gets the same response to jitter.
+ * The clear pass writes words. Keep at least 16 columns per CPU. */
+static int balance_split(int split, int primary, int secondary, int left, int right) {
+    int delta = primary - secondary;
+    int total = primary + secondary;
+    int gap = delta < 0 ? -delta : delta;
+    int shift = (gap * (SCREEN_W / 2)) / total;
+    if (gap * 8 <= total) shift >>= 1;
+    if (shift > 64) shift = 64;
+    shift = (shift + 2) & ~3;
+    split += delta < 0 ? shift : -shift;
+    if (split < left + 16) return left + 16;
+    if (split > right - 16) return right - 16;
+    return split;
+}
 
 void raycast_render(void) {
     uint16_t prof_start = prof_frt_read();
@@ -11141,48 +11127,16 @@ void raycast_render(void) {
 
     __asm__ __volatile__("" ::: "memory");
 
-    /* Single dispatch: secondary does clear + ceiling + carpet + walls for
-     * cols 160..319, primary does the same for cols 0..159 in parallel.
-     * Column ownership eliminates the previous CEILING→WALLS sequential
-     * dependency (primary used to idle ~26ms waiting for secondary's ceiling
-     * before walls could start). One sync point at the end. */
-    /* Adaptive load balance: nudge the split column to equalize last frame's
-     * primary (H) and secondary (S) half-render FRT times. Feedback controller,
-     * no per-column cost model — converges in a few frames as the view changes.
-     * On emulators H/S read 0, so split stays at SCREEN_W/2 (static 50/50). */
+    /* Both CPUs clear and draw planes and walls in parallel. Compare only
+     * that interval. The primary HUD timer also includes setup and the VDP
+     * fill before the secondary is dispatched. Subtract modulo the FRT. */
     static int split = SCREEN_W / 2;
     if (!ultra_twin) {   /* twin reuses the partner frame's split unchanged */
-        int h = (int)prof_primary_half_ticks;            /* last frame, primary  */
+        int h = (uint16_t)(prof_primary_half_ticks - prof_pre_ticks);
         int s = (int)SHARED_UC->secondary_render_ticks;  /* last frame, secondary */
-        int sum = h + s;
-        if (sum > 500) {                                 /* valid FRT reading */
-            int shift = ((h - s) * SCREEN_W) / (sum << 1);  /* full balancing step */
-            /* Barrier-lag experiment (cfg byte [11]): the damped +/-16 nudge
-             * tracks a walking scene too slowly — the accounting harness
-             * measured the primary idling up to 14ms at this barrier in
-             * motion while converged frames idle ~0. Above ~12.5% imbalance
-             * take the FULL balancing step (clamp 64); the damped crawl
-             * remains the small-signal behavior, so stability at equilibrium
-             * is unchanged. */
-            int lim = 16;
-            { int d = h - s; if (d < 0) d = -d;
-              if (d * 8 > sum) lim = 64;                 /* >12.5% out: full step */
-              else shift >>= 1; }                        /* near balance: damp */
-            if      (shift >  lim) shift =  lim;
-            else if (shift < -lim) shift = -lim;
-            split -= shift;                              /* h>s: primary overloaded -> shrink */
-            /* Clamp was [64, 256] — but the pinned-split matrix measured a
-             * ~7x per-column cost spread across the screen at counter poses
-             * (leftmost overlay+door columns ~650 ticks/col vs ~94 at the
-             * right), so true balance can want a split well under 64. The
-             * controller kept pushing into the old clamp and stuck there,
-             * one CPU 1.8x busier than the other. 16 keeps the 4-px word
-             * alignment and a nonzero share for each CPU. */
-            if      (split < g_vp_x0 + 16)  split = g_vp_x0 + 16;
-            else if (split > g_vp_x1 - 16)  split = g_vp_x1 - 16;
-            split &= ~3;                                 /* clear pass writes 4-px words */
-        }
-        /* Measurement byte [17]: pin the split so a probe run draws exactly
+        if (h + s > 500)
+            split = balance_split(split, h, s, g_vp_x0, g_vp_x1);
+        /* Measurement byte [9]: pin the split so a probe run draws exactly
          * the same columns whatever the secondary is doing — the adaptive
          * controller otherwise rebalances against the probe's synthetic
          * time and silently changes the primary's workload. */
@@ -11299,21 +11253,8 @@ void raycast_render(void) {
             int p = (int)prof_pass_slab + (int)prof_pass_lights
                   + (int)prof_pass_sprite;           /* last frame, primary  */
             int s = (int)SHARED_UC->secondary_tail_ticks;
-            int sum = p + s;
-            if (sum > 200) {                         /* valid FRT reading */
-                int shift = ((p - s) * SCREEN_W) / (sum << 1);
-                int lim = 16;                        /* same gain law as the
-                                                      * wall controller above */
-                { int d2 = p - s; if (d2 < 0) d2 = -d2;
-                  if (d2 * 8 > sum) lim = 64;
-                  else shift >>= 1; }
-                if      (shift >  lim) shift =  lim;
-                else if (shift < -lim) shift = -lim;
-                tail_split -= shift;
-                if      (tail_split < 16)            tail_split = 16;
-                else if (tail_split > SCREEN_W - 16) tail_split = SCREEN_W - 16;
-                tail_split &= ~3;
-            }
+            if (p + s > 200)
+                tail_split = balance_split(tail_split, p, s, 0, SCREEN_W);
             sprite_split = tail_split;
         }
     }

@@ -139,11 +139,9 @@ enum {
     DIAG_FURNITURE_NEAR_REJECT = 38,
     /* Furniture benchmark only: 1 crosses the near plane, 2 is behind it. */
     DIAG_FURNITURE_NEAR_POSE   = 39,
-    /* DDA partition gate: 0 shifts pedge_cell by the runtime crossing index,
-     * 1 tests it against a 4-entry mask table instead. SH-2 has no variable
-     * shift, so the shift path calls libgcc ___ashrsi3 once per DDA step
-     * (visible in the shipped ROM at _raycast_draw_walls+0xa42). Both paths
-     * produce the same gate decision. Default 0 until measured. */
+    /* Empty cells bypass both paths. For nonempty cells, 0 shifts the
+     * crossing bits directly, 1 tests a mask first to skip the SH-2
+     * variable shift helper when neither bit is set. */
     DIAG_PEDGE_GATE_MASK       = 40,
     /* 68K text-channel instrument: counts round-trips, cells and the 68K's
      * own service time across the HU span (md_main.c command 26).  Costs 7

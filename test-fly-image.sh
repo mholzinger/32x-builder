@@ -35,7 +35,7 @@ check /config  "config"                    '"readonly"'
 check /maps    "maps list"                 '"maps"'
 check /auth/user "auth state"              '"oauth"'
 if curl -s --max-time 10 -X POST -H 'Content-Type: application/json' \
-     -d '{"name":"FLYSMOKE","w":8,"h":8,"grid":["########","#......#","#......#","#......#","#......#","#......#","#......#","########"],"spawn":{"x":4.5,"y":4.5,"facing":"N"},"crawls":[],"partitions":[],"decals":[],"lights":[],"options":{"place_outlets":0,"place_exit_door":0,"lobby_ceiling":0}}' \
+     -d '{"name":"FLYSMOKE","author":"flysmoke","w":8,"h":8,"grid":["########","#......#","#......#","#......#","#......#","#......#","#......#","########"],"spawn":{"x":4.5,"y":4.5,"facing":"N"},"crawls":[],"partitions":[],"decals":[],"lights":[],"options":{"place_outlets":0,"place_exit_door":0,"lobby_ceiling":0}}' \
      "http://localhost:$PORT/submit_url" | grep -q '"ok": *true'; then
     echo "✅ /submit_url (lint + URL build)"
 else

@@ -497,40 +497,6 @@ def bake_sprite_route():
     })
 
 
-@app.route("/submit_sprite_pr", methods=["POST"])
-def submit_sprite_pr():
-    """Signed-in sprite submit: commits the baked tex.h AND the updated
-    registry.json on one branch, opens the PR as the user."""
-    token, login = session.get("gh_token"), session.get("gh_login")
-    if not (token and login):
-        return jsonify({"error": "not signed in"}), 401
-    j = request.get_json(force=True, silent=True) or {}
-    sprite_id = re.sub(r"[^a-z0-9_]", "", (j.get("id") or ""))[:16]
-    texh, reg_text = j.get("tex_h") or "", j.get("registry") or ""
-    texh_hi = j.get("tex_h_hi") or ""
-    if not (sprite_id and texh and reg_text):
-        return jsonify({"error": "incomplete bundle — re-bake and retry"}), 400
-    files = [("sh_src/spr_%s_tex.h" % sprite_id, texh)]
-    if texh_hi:
-        files.append(("sh_src/spr_%s_tex_hi.h" % sprite_id, texh_hi))
-    files.append(("registry.json", reg_text))
-    try:
-        pr = github_pr.open_files_pr(
-            token, login, config.GITHUB_REPO, config.GITHUB_BRANCH,
-            files,
-            title="Community sprite: %s" % sprite_id,
-            body=("New community standee **%s** by @%s, baked and submitted "
-                  "from the [hosted editor](https://backrooms-32x-project.fly.dev/). "
-                  "Two files: the palette-indexed texture and its registry "
-                  "entries. CI regenerates sprite_defs.h; once merged the "
-                  "standee is placeable in maps." % (sprite_id, login)),
-            branch="sprite-" + sprite_id)
-    except github_pr.GitHubError as e:
-        return jsonify({"ok": False, "errors": [str(e)]}), 502
-    return jsonify({"ok": True, "pr_url": pr["url"], "pr_number": pr["number"],
-                    "existing": pr["existing"]})
-
-
 @app.route("/maps")
 def maps_list():
     return jsonify({"maps": _list_maps()})
@@ -643,6 +609,13 @@ def _lint_submission(model):
     model = dict(model)
     model["name"] = (model.get("name") or "untitled").upper()[:16]
     this_name = model["name"]
+
+    # A community map with a blank author credits -BACKROOMS- rather than the
+    # person who drew it, so the lint rejects it. When they are signed in the
+    # GitHub identity is the authoritative answer, so fill it in rather than
+    # bouncing the submission back over a field they already proved.
+    if not (model.get("author") or "").strip():
+        model["author"] = session.get("gh_login") or ""
 
     with open(config.REGISTRY) as fh:
         reg = json.load(fh)

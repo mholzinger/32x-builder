@@ -757,6 +757,21 @@ function buildNextSel() {
   }
 }
 
+/* The map's author. A community map with a blank author credits -BACKROOMS-
+   rather than the person who drew it, so the lint rejects it; this keeps the
+   field, the model and the signed-in GitHub identity in step. */
+function syncAuthor() {
+  const el = $('#map-author');
+  if (!el || !ME.model) return;
+  ME.model.author = el.value.trim().slice(0, 24);
+}
+function showAuthor() {
+  const el = $('#map-author');
+  if (!el) return;
+  if (!el.value.trim() && ME.model && ME.model.author) el.value = ME.model.author;
+  if (!el.value.trim() && ME.ghUser) el.value = ME.ghUser;   // prefill from sign-in
+  syncAuthor();
+}
 function syncName() {
   const name = ($('#map-name').value.trim() || ME.model.name || 'untitled');
   ME.model.name = name.toUpperCase().slice(0, 16);
@@ -776,13 +791,13 @@ async function refreshList() {
 }
 async function doNew(size) {
   const r = await jget('/new?w=' + size + '&h=' + size);
-  ME.model = r.model; ME.name = null; $('#map-name').value = ME.model.name;
+  ME.model = r.model; ME.name = null; $('#map-name').value = ME.model.name; showAuthor();
   fitCell(); status('new ' + size + '×' + size); buildPalette(); buildNextSel(); draw(); saveWip();
 }
 async function doLoad(name) {
   const r = await jget('/maps/' + name);
   if (r.error) { status('load error: ' + r.error); return; }
-  ME.model = r.model; ME.name = name; $('#map-name').value = ME.model.name;
+  ME.model = r.model; ME.name = name; $('#map-name').value = ME.model.name; showAuthor();
   $('#map-list').value = name;
   const tag = ME.model.protected || (ME.model.role && ME.model.role !== 'community')
     ? '  — protected: edits Export as your own community copy' : '';
@@ -834,6 +849,7 @@ async function refreshAuth() {
   const j = await jget('/auth/user').catch(() => ({}));
   ME.ghOAuth = !!j.oauth;
   ME.ghUser = j.login || null;
+  showAuthor();                     // blank author <- GitHub login
   el.textContent = '';
   if (!ME.ghOAuth) return;          // instance without OAuth: manual flow only
   if (ME.ghUser) {
@@ -1086,7 +1102,7 @@ function doImport(file) {
     const r = await fetch('/parse', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: reader.result });
     const j = await r.json();
     if (j.error) { status('import error: ' + j.error); return; }
-    ME.model = j.model; ME.name = null; $('#map-name').value = ME.model.name;
+    ME.model = j.model; ME.name = null; $('#map-name').value = ME.model.name; showAuthor();
     fitCell(); buildPalette(); buildNextSel(); draw(); saveWip(); announceBudget('imported ' + (file.name || 'map'));
   };
   reader.readAsText(file);
@@ -1113,6 +1129,7 @@ function wireFileBar() {
   };
   /* A rename changes what "itself" means, so re-filter the picker. */
   $('#map-name').oninput = () => { if (ME.model) { syncName(); buildNextSel(); } };
+  $('#map-author').oninput = syncAuthor;
   $('#btn-submit').onclick = doSubmit;
   $('#btn-import').onclick = () => $('#file-import').click();
   $('#file-import').onchange = e => { if (e.target.files[0]) doImport(e.target.files[0]); e.target.value = ''; };
@@ -1171,7 +1188,7 @@ async function init() {
   await step('firstmap', async () => {
     const wip = loadWip();
     if (wip && wip.model) {
-      ME.model = wip.model; ME.name = wip.name; $('#map-name').value = ME.model.name;
+      ME.model = wip.model; ME.name = wip.name; $('#map-name').value = ME.model.name; showAuthor();
       fitCell(); status('restored your in-progress map'); buildPalette(); draw();
     } else {
       await doNew(16);
@@ -1290,17 +1307,19 @@ init();
        all there, each shrunk into a corner of one decal. Say so, and offer the
        per-mark bake right here. */
     showSheetChoice(j);
-    /* Palette headroom: the shared game holds 14 sprite palettes TOTAL. Say so
-       at bake time, because it decides where this asset should live. */
+    /* Palette headroom. The console holds a fixed number of sprite palette
+       blocks, and a fork starts as a copy of this repo, so a contributor
+       inherits whatever is already spent. Say that plainly rather than
+       promising them a clean arena they do not get. */
     if (j.arena) {
       const a = j.arena, m = $s('spr-arena');
       m.style.display = '';
       m.textContent = a.left > 3
-        ? 'Shared game: ' + a.left + ' of ' + a.cap + ' sprite palettes left. ' +
-          'In your own copy you have all ' + a.cap + '.'
-        : 'Shared game: only ' + a.left + ' of ' + a.cap + ' sprite palettes left — ' +
-          'the console holds no more. Save this to your own copy instead, where ' +
-          'the whole budget is yours.';
+        ? 'Palette: ' + a.left + ' of ' + a.cap + ' sprite blocks free. Your copy '
+          + 'starts from this one, and the budget is then yours to spend.'
+        : 'Palette: only ' + a.left + ' of ' + a.cap + ' sprite blocks free. Your '
+          + 'copy inherits that, so drop sprites you do not want from its '
+          + 'registry.json to make room.';
     }
     $s('spr-msg').textContent = 'baked \u2014 now try it in the map (step 6)';
   });
@@ -1352,8 +1371,10 @@ init();
     ME.layer = 'decals'; ME.decalKind = bundle.id;
     buildPalette();
     status(bundle.mount === 'wall'
-      ? 'wall decal armed — click a wall EDGE to mount it (ships after the PR merges)'
-      : 'standee armed — click a cell to place it (ships after the PR merges)');
+      ? 'wall decal armed — click a wall EDGE to mount it (this session only '
+        + 'until you save it to your copy)'
+      : 'standee armed — click a cell to place it (this session only '
+        + 'until you save it to your copy)');
   });
   $s('spr-download').addEventListener('click', () => {
     if (!bundle) return;
@@ -1365,7 +1386,7 @@ init();
     dl('spr_' + bundle.id + '_tex.h', bundle.tex_h);
     if (bundle.tex_h_hi) dl('spr_' + bundle.id + '_tex_hi.h', bundle.tex_h_hi);
     dl('registry.json', bundle.registry);
-    status('bundle downloaded — see SPRITES.md for the PR steps');
+    status('bundle downloaded — see SPRITES.md for the manual steps');
   });
   $s('spr-fork').addEventListener('click', async () => {
     if (!bundle) return;
@@ -1378,31 +1399,14 @@ init();
     const j = await r.json().catch(() => ({}));
     if (j.ok) {
       $s('spr-msg').innerHTML = 'saved to <a href="' + j.repo_url +
-        '" target="_blank">' + j.fork + ' ↗</a> — your next build has it';
-    } else if (r.status === 401) {
-      $s('spr-msg').textContent = 'sign in with GitHub (top right) first';
-    } else {
-      $s('spr-msg').textContent = (j.errors || [j.error || 'failed']).join('; ');
-    }
-  });
-  $s('spr-submit').addEventListener('click', async () => {
-    if (!bundle) return;
-    $s('spr-msg').textContent = 'opening PR…';
-    const r = await fetch('/submit_sprite_pr', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id: bundle.id, tex_h: bundle.tex_h,
-                             tex_h_hi: bundle.tex_h_hi || '',
-                             registry: bundle.registry }) });
-    const j = await r.json();
-    if (j.ok) {
-      $s('spr-msg').innerHTML = '<a href="' + j.pr_url + '" target="_blank">PR #'
-        + j.pr_number + ' opened ↗</a>';
+        '" target="_blank">' + j.fork + ' ↗</a> — <a href="' +
+        j.actions_url + '" target="_blank">your ROM is building ↗</a>';
     } else if (r.status === 401) {
       /* Actionable, not a dead end: the sign-in is one click from here. */
-      $s('spr-msg').textContent = 'this opens a PR under your GitHub account — ';
+      $s('spr-msg').textContent = 'this saves the sprite to your own copy — ';
       const b = document.createElement('button');
       b.className = 'status-act'; b.textContent = 'Sign in with GitHub';
-      b.title = 'Or use ⬇ Bundle to download the files and PR them yourself.';
+      b.title = 'Or use ⬇ Bundle to download the files and add them yourself.';
       b.onclick = goSignIn;
       $s('spr-msg').append(b);
     } else {

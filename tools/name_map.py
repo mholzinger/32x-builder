@@ -77,22 +77,28 @@ def main():
     text = open(a.mapfile, encoding="utf-8").read()
 
     cur = (field(text, "name") or "").strip()
-    if cur.upper() not in PLACEHOLDERS and not a.force:
-        print("name_map: %s is already called %r, nothing to do "
-              "(--force to override)" % (a.mapfile, cur))
+    had_author = field(text, "author")
+    # A map can need the author backfilled WITHOUT needing a name: every one of
+    # the five maps in the queue arrived already named but with no author: line
+    # at all, which credits -BACKROOMS- instead of the person who built it.
+    # Renaming and crediting are separate jobs; do whichever is missing.
+    rename = a.force or cur.upper() in PLACEHOLDERS
+    if not rename and had_author:
+        print("name_map: %s is already called %r and credits %s, nothing to do "
+              "(--force to rename anyway)" % (a.mapfile, cur, had_author))
         return 0
 
-    new = name_for(text, a.author)
+    new = name_for(text, a.author) if rename else cur
     out = text
 
     # name: — present or not, the file must end up with exactly one.
-    if re.search(r"(?m)^name:", out):
-        out = re.sub(r"(?m)^name:[ \t]*.*$", "name: " + new, out, count=1)
-    else:
-        out = re.sub(r"(?m)^(size:)", "name: %s\n\\1" % new, out, count=1)
+    if rename:
+        if re.search(r"(?m)^name:", out):
+            out = re.sub(r"(?m)^name:[ \t]*.*$", "name: " + new, out, count=1)
+        else:
+            out = re.sub(r"(?m)^(size:)", "name: %s\n\\1" % new, out, count=1)
 
     # author: — only filled when missing, never overwritten.
-    had_author = field(text, "author")
     if not had_author:
         if re.search(r"(?m)^role:", out):
             out = re.sub(r"(?m)^(role:[ \t]*.*)$", "\\1\nauthor: %s" % a.author,
@@ -101,10 +107,12 @@ def main():
             out = re.sub(r"(?m)^(size:)", "author: %s\n\\1" % a.author, out, count=1)
 
     # The leading `# <filename>` comment, so it matches where the file lands.
-    newbase = new.lower() + ".map"
-    out = re.sub(r"(?m)\A#[ \t]*\S*\.map[ \t]*$", "# " + newbase, out, count=1)
-
-    newpath = os.path.join(os.path.dirname(a.mapfile), newbase)
+    if rename:
+        newbase = new.lower().replace(" ", "_") + ".map"
+        out = re.sub(r"(?m)\A#[ \t]*.*\.map[ \t]*$", "# " + newbase, out, count=1)
+        newpath = os.path.join(os.path.dirname(a.mapfile), newbase)
+    else:
+        newpath = a.mapfile
 
     print("  name:   %-14s -> %s" % (cur or "<none>", new))
     print("  author: %-14s -> %s" % (had_author or "<none>",

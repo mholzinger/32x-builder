@@ -966,7 +966,9 @@
   "mike": "maintainer",
   "mike holzinger": "maintainer",
   "double k": "doublek",
-  "doublek": "doublek"
+  "doublek": "doublek",
+  "axolotlinahoodie-hub": "theducklab",
+  "sjsiii1978-ship-it": "sjsiii1978"
  },
  "limits": {
   "_doc": "must match the engine caps (max_standups tracks raycast.c MAX_STANDUPS — the loader silently drops standalone decals past it); the codegen rejects maps that exceed these. max_desks 8 + max_chairs 21 + 3 neanderthals + max_pvms 2 = 34 of max_standups 36, two slots spare. PVM budget is DELIBERATELY 2 (Mike 2026-08-08: they feel expensive); procgen guarantees exactly 1 per generated level. max_dim tracks the ENGINE grid (raycast.h MAP_W/H) — 64x64 was tried and reverted (too sparse to walk), so authored maps cap at 32 until the engine grid grows again.",

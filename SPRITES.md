@@ -1,15 +1,25 @@
 # Community sprites: put your own standee in the Backrooms
 
-Any transparent PNG can become a free-standing cardboard-style standee that
-ships in the ROM and is placeable in community maps — same pipeline as
-community maps: bake → PR → CI builds → next release has it.
+Any transparent PNG can become a free-standing cardboard-style standee,
+placeable in maps and rendered by the engine with real distance fog and
+occlusion. Bake it in the browser, save it to your own copy of the game, and
+your copy's CI hands you back a ROM with your art in it.
 
-**Where it ships.** A baked sprite is tiered `community`, which means it
-compiles into `backrooms-community.32x` and into your own
-`backrooms-<yourname>.32x`, and community maps can place it freely. The
-flagship `backrooms.32x` carries first-party assets only; the maintainer
-promotes a sprite into it by changing `"tier": "community"` to `"core"` in
-`registry.json`. See the tier table in the [README](README.md).
+**Where it ships, and why that is your repo.** Sprites and maps work
+differently here, and it is worth two paragraphs.
+
+A map is just a file. Send it to me and it drops into the shared game
+alongside everyone else's.
+
+A sprite is a claim on the console's palette. The 32X holds a fixed number of
+sprite palette blocks, and every sprite takes one for good. That is a hard
+ceiling in the hardware, not a policy I can relax, and a shared ROM full of
+everybody's sprites runs out after a handful of people. So sprites live in
+**your** copy of the game, where the whole budget is yours and nobody is
+rationing it. Maps come to me. Sprites stay with you.
+
+Which is the better deal anyway: no review, no waiting on me, and you can
+spend the entire palette on one drawing if you want to.
 
 ## The easy way: the hosted editor
 
@@ -31,16 +41,25 @@ promotes a sprite into it by changing `"tier": "community"` to `"core"` in
 3. **Place in this map** arms it as a decal: standees drop on an open
    cell, wall decals mount on a wall *edge*. Then **▶ Walk** the map and
    judge your import in first person — before it even ships.
-4. **🚀 Submit sprite PR** (signed in with GitHub) opens a two-file pull
-   request under your name: the baked texture and its registry entries.
-   Or **⬇ Bundle** downloads both files for a manual PR.
+4. **Save to my copy & build** (signed in with GitHub) forks the game to your
+   account if you have not already, commits your sprite, and your fork's CI
+   builds you a ROM with it in. The message links both your repo and the
+   running build. Or **Bundle (.h + registry)** downloads the two files to add
+   to a checkout by hand.
 
-Two places it can go. **🏠 Save to my copy** commits it to your own fork,
-where the community palette arena is yours alone — spend all ~14 sprite slots
-on your own art, split a drawing into as many assets as you want, and your
-fork's CI builds you a ROM with them in it. **🚀 Submit sprite PR** offers it
-to the main game instead; once that merges, the next `build-N` release renders
-your standee and every mapper can place it.
+**First time?** GitHub switches Actions off on brand-new forks until you say
+otherwise, so your first save commits fine but builds nothing. Open the
+**Actions** tab on your fork once and click the green button. After that every
+save builds.
+
+**What you inherit.** Your fork starts as a copy of this repo, so it comes with
+whatever palette blocks are already spent here, and the editor tells you how
+many are free at bake time. They are yours to reclaim: delete sprites you do
+not want from your fork's `registry.json` and the blocks come back.
+
+Your sprite compiles into `backrooms-community.32x`. The flagship
+`backrooms.32x` carries first-party assets only. See the tier table in the
+[README](README.md).
 
 ## The CLI way
 
@@ -56,7 +75,7 @@ make        # regenerates sprite_defs.h; the sprite is now placeable
 
 One command writes `sh_src/spr_<id>_tex.h` and registers the sprite in
 `registry.json` (both `assets.sprites` and `decals.kinds`). Commit those two
-files in your PR.
+files to your own fork.
 
 ## What the bake does (and its limits)
 
@@ -82,6 +101,7 @@ files in your PR.
 
 - Strong silhouette + clear midtones survive 16 shades; subtle color
   gradients won't.
-- Keep it in the spirit of the place. Maintainers review PRs before merge.
-- Kind numbers are assigned automatically; if two sprite PRs race, the
-  second just rebases (re-run the bake or bump the `kind` by one).
+- Your copy, your call on what belongs in it. Nobody reviews a sprite in your
+  own fork.
+- Kind numbers are assigned automatically. In your own fork nothing races
+  them.

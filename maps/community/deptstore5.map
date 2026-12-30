@@ -3,6 +3,7 @@ name: DEPT STORE 5
 size: 16x16
 spawn: 3.5, 15.5 facing=N
 role: community
+author: SmokeMonsterPacks
 next: SEPULCHRE 14
 
 [grid]

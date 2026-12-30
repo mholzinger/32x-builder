@@ -23,6 +23,7 @@
     <button id="btn-new">New map</button>
     <span class="sep"></span>
     <label>Name <input id="map-name" maxlength="16" size="14" placeholder="MYMAP"></label>
+    <label title="Who gets the credit in the game's CREDITS screen and in the map list. Filled in from your GitHub account when you are signed in. A blank one credits -BACKROOMS- instead of you, so the lint asks for it.">By <input id="map-author" maxlength="24" size="12" placeholder="your name"></label>
     <label title="Story chain: where the EXIT DOOR leads. Pick another map to link them into a sequence; leave as — and the exit drops you into a procedurally generated level. Links by map name, so you can decide the order later.">Next
       <select id="map-next"><option value="">— procedural —</option></select>
     </label>
@@ -93,12 +94,11 @@
         <div id="spr-arena" style="display:none;font-size:10px;opacity:.85;margin:4px 0"></div>
         <div id="spr-sheet" style="display:none;font-size:11px;background:#3a3626;border-radius:4px;padding:6px;margin:4px 0"></div>
         <div id="spr-actions" style="display:none">
-          <label style="font-size:11px"><b>6.</b> Try it before submitting</label>
+          <label style="font-size:11px"><b>6.</b> Try it first</label>
           <button id="spr-try" title="Arms your sprite as a placeable item for THIS session. Standee: click an open cell. Wall decal: click a wall edge. Then hit ▶ Walk and look at it in first person.">Place in this map</button>
-          <label style="font-size:11px"><b>7.</b> Happy with it?</label>
-          <button id="spr-download" title="Downloads the two files a pull request needs (the texture header + registry.json), for a manual PR — see SPRITES.md">&#11015; Bundle (.h + registry)</button>
-          <button id="spr-fork" title="Commit this sprite to YOUR copy of the game. Your fork, your asset budget — no review, and your next build has it.">&#127968; Save to my copy</button>
-          <button id="spr-submit" class="primary" title="Signed in with GitHub (top right): opens the two-file pull request under your own name. Once merged, the sprite ships in the next release.">&#128640; Submit sprite PR</button>
+          <label style="font-size:11px"><b>7.</b> Happy with it? It goes in <i>your</i> copy of the game</label>
+          <button id="spr-download" title="Downloads the two files (the texture header + registry.json) to add to a checkout by hand — see SPRITES.md">&#11015; Bundle (.h + registry)</button>
+          <button id="spr-fork" class="primary" title="Signed in with GitHub (top right): commits the sprite to YOUR copy of the game and your fork builds you a ROM with it in. Your repo, your palette budget, no review, no waiting on anyone.">&#127968; Save to my copy &amp; build</button>
         </div>
         <div id="spr-msg" style="font-size:11px"></div>
       </div>

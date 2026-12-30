@@ -224,22 +224,6 @@
     "glyph": "⧉",
     "color": "#b8b0a4",
     "label": "torneffect (community wall decal)"
-   },
-   {
-    "id": "reddoor",
-    "kind": 16,
-    "z": 0.5,
-    "glyph": "⧉",
-    "color": "#b8b0a4",
-    "label": "reddoor (community wall decal)"
-   },
-   {
-    "id": "whitedoor",
-    "kind": 17,
-    "z": 0.5,
-    "glyph": "⧉",
-    "color": "#b8b0a4",
-    "label": "whitedoor (community wall decal)"
    }
   ]
  },
@@ -795,109 +779,6 @@
     ],
     "world_h": 0.79,
     "world_hw": 0.3271,
-    "z": 0.5,
-    "transparent": 1,
-    "decode": "offset",
-    "flags": [
-     "artpal"
-    ],
-    "tier": "community"
-   },
-   {
-    "id": "reddoor",
-    "kind": 16,
-    "mount": "wall",
-    "tex": "spr_reddoor_tex.h",
-    "sym": "spr_reddoor_tex",
-    "base": 240,
-    "pal": [
-     [
-      13,
-      1,
-      2
-     ],
-     [
-      16,
-      1,
-      1
-     ],
-     [
-      15,
-      4,
-      4
-     ],
-     [
-      16,
-      5,
-      5
-     ],
-     [
-      23,
-      21,
-      12
-     ],
-     [
-      29,
-      28,
-      19
-     ]
-    ],
-    "world_h": 1.0,
-    "world_hw": 0.2969,
-    "z": 0.5,
-    "transparent": 1,
-    "decode": "offset",
-    "flags": [
-     "artpal"
-    ],
-    "tier": "community"
-   },
-   {
-    "id": "whitedoor",
-    "kind": 17,
-    "mount": "wall",
-    "tex": "spr_whitedoor_tex.h",
-    "sym": "spr_whitedoor_tex",
-    "base": 248,
-    "pal": [
-     [
-      13,
-      1,
-      2
-     ],
-     [
-      16,
-      1,
-      1
-     ],
-     [
-      23,
-      22,
-      12
-     ],
-     [
-      27,
-      27,
-      27
-     ],
-     [
-      28,
-      28,
-      28
-     ],
-     [
-      31,
-      31,
-      30
-     ],
-     [
-      31,
-      31,
-      31
-     ]
-    ],
-    "world_h": 1.0,
-    "world_hw": 0.2969,
     "z": 0.5,
     "transparent": 1,
     "decode": "offset",
